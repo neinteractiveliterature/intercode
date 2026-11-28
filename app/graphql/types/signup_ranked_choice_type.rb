@@ -29,6 +29,7 @@ module Types
     end
     field :requested_bucket_key, # rubocop:disable GraphQL/ExtractType
           String,
+          resolve_batch: :batch_requested_bucket_key,
           null: true,
           deprecation_reason: "Use requestedBucket instead" do
       description "The bucket that this choice is trying to sign up in (or null, if it's a no-preference signup)"
@@ -42,7 +43,10 @@ module Types
         convention)
       MARKDOWN
     end
-    field :simulated_skip_reason, Types::SimulatedSkipReasonType, null: true do
+    field :simulated_skip_reason,
+          Types::SimulatedSkipReasonType,
+          resolve_batch: :batch_simulated_skip_reason,
+          null: true do
       description "If this choice would be skipped if executed now, the reason why.  If it wouldn't, null."
     end
     field :state, Types::SignupRankedChoiceStateType, null: false do
@@ -63,12 +67,17 @@ module Types
       MARKDOWN
     end
 
-    def simulated_skip_reason
-      dataloader.with(Sources::SimulatedSkipReason, object.user_con_profile).load(object)
+    batch_resolver :simulated_skip_reason do |choices, context|
+      requests =
+        choices.map do |choice|
+          context.dataloader.with(Sources::SimulatedSkipReason, choice.user_con_profile).request(choice)
+        end
+      requests.map(&:load)
     end
 
-    def requested_bucket_key
-      requested_bucket&.key
+    batch_resolver :requested_bucket_key do |records, context|
+      buckets = context.dataload_all(Sources::ActiveRecordAssociation, SignupRankedChoice, :requested_bucket, records)
+      buckets.map { |bucket| bucket&.key }
     end
   end
 end

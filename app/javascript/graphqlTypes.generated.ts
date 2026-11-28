@@ -215,17 +215,25 @@ export type AcceptSignupRequestPayload = {
   signup_request: SignupRequest;
 };
 
+/** An uploaded file */
 export type ActiveStorageAttachment = {
   __typename: 'ActiveStorageAttachment';
+  /** The size of the file in bytes */
   byte_size: Scalars['Int']['output'];
+  /** The MIME type of the file */
   content_type: Scalars['String']['output'];
+  /** The name the file was uploaded with */
   filename: Scalars['String']['output'];
+  /** The ID of this file */
   id: Scalars['ID']['output'];
+  /** A URL for a copy of this image no larger than the given size */
   resized_url?: Maybe<Scalars['String']['output']>;
+  /** A URL for downloading the file */
   url: Scalars['String']['output'];
 };
 
 
+/** An uploaded file */
 export type ActiveStorageAttachmentResized_UrlArgs = {
   maxHeight: Scalars['Int']['input'];
   maxWidth: Scalars['Int']['input'];
@@ -330,22 +338,33 @@ export type CancelOrderPayload = {
   order: Order;
 };
 
+/** How many signups of a state were a person's nth choice */
 export type ChoiceCount = {
   __typename: 'ChoiceCount';
+  /** Which choice this was, counting from 1 */
   choice: Scalars['Int']['output'];
+  /** The number of signups */
   count: Scalars['Int']['output'];
+  /** The state of the signups */
   state: SignupState;
 };
 
 export type CmsContent = CmsLayout | CmsPartial | Page;
 
+/** A named set of CMS content, used to grant permissions on all of it at once */
 export type CmsContentGroup = {
   __typename: 'CmsContentGroup';
+  /** The content in this group */
   contents: Array<CmsContent>;
+  /** Whether you can delete this group */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** Whether you can edit this group */
   current_ability_can_update: Scalars['Boolean']['output'];
+  /** The ID of this content group */
   id: Scalars['ID']['output'];
+  /** The name of this group */
   name: Scalars['String']['output'];
+  /** The permissions granted on this group */
   permissions: Array<Permission>;
 };
 
@@ -365,20 +384,31 @@ export enum CmsContentTypeIndicator {
   Page = 'Page'
 }
 
+/** A file uploaded to a CMS site */
 export type CmsFile = {
   __typename: 'CmsFile';
+  /** Whether you can delete this file */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** The uploaded file */
   file: ActiveStorageAttachment;
+  /** The ID of this CMS file */
   id: Scalars['ID']['output'];
 };
 
+/** A saved GraphQL query that CMS content can run */
 export type CmsGraphqlQuery = {
   __typename: 'CmsGraphqlQuery';
+  /** Notes about this query, visible only to people who can edit it */
   admin_notes?: Maybe<Scalars['String']['output']>;
+  /** Whether you can delete this query */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** Whether you can edit this query */
   current_ability_can_update: Scalars['Boolean']['output'];
+  /** The ID of this query */
   id: Scalars['ID']['output'];
+  /** The name CMS content uses to refer to this query */
   identifier: Scalars['String']['output'];
+  /** The GraphQL document */
   query: Scalars['String']['output'];
 };
 
@@ -643,15 +673,22 @@ export type CmsParentTypeaheadSearchCmsContentArgs = {
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** A reusable piece of Liquid that CMS content can include */
 export type CmsPartial = {
   __typename: 'CmsPartial';
+  /** Notes about this partial, visible only to people who can edit it */
   admin_notes?: Maybe<Scalars['String']['output']>;
+  /** The Liquid source of this partial */
   content?: Maybe<Scalars['String']['output']>;
   /** The rendered content of this partial, in HTML format */
   content_html: Scalars['String']['output'];
+  /** Whether you can delete this partial */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** Whether you can edit this partial */
   current_ability_can_update: Scalars['Boolean']['output'];
+  /** The ID of this partial */
   id: Scalars['ID']['output'];
+  /** The name CMS content uses to include this partial */
   name?: Maybe<Scalars['String']['output']>;
 };
 
@@ -674,12 +711,18 @@ export type CmsPartialInput = {
   name?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** A named value that CMS content can read */
 export type CmsVariable = {
   __typename: 'CmsVariable';
+  /** Whether you can delete this variable */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** Whether you can edit this variable */
   current_ability_can_update: Scalars['Boolean']['output'];
+  /** The ID of this variable */
   id: Scalars['ID']['output'];
+  /** The name of this variable */
   key: Scalars['String']['output'];
+  /** The value, encoded as JSON */
   value_json: Scalars['String']['output'];
 };
 
@@ -935,6 +978,7 @@ export type Convention = CmsParent & {
   /** The type of signup automation used for this convention. */
   signup_automation_mode: SignupAutomationMode;
   signup_changes_paginated: SignupChangesPagination;
+  /** The number of signups in one state */
   signup_counts_by_state: Array<SignupCountByState>;
   /** The signup mode used for this convention. */
   signup_mode: SignupMode;
@@ -3318,15 +3362,21 @@ export type EventProposalsPagination = PaginationInterface & {
   total_pages: Scalars['Int']['output'];
 };
 
+/** The tickets provided by one event */
 export type EventProvidedTicketList = {
   __typename: 'EventProvidedTicketList';
+  /** The event that provided the tickets */
   provided_by_event: Event;
+  /** The tickets it provided */
   tickets: Array<Ticket>;
 };
 
+/** An event with how many of its signups were each choice */
 export type EventWithChoiceCounts = {
   __typename: 'EventWithChoiceCounts';
+  /** The counts of signups by choice and state */
   choice_counts: Array<ChoiceCount>;
+  /** The event */
   event: Event;
 };
 
@@ -3635,11 +3685,16 @@ export type MarkOrderPaidPayload = {
   order: Order;
 };
 
+/** An event-specific limit on how many tickets of a type the event can provide */
 export type MaximumEventProvidedTicketsOverride = {
   __typename: 'MaximumEventProvidedTicketsOverride';
+  /** The event this limit applies to */
   event: Event;
+  /** The ID of this override */
   id: Scalars['ID']['output'];
+  /** The number of tickets the event can provide */
   override_value: Scalars['Int']['output'];
+  /** The kind of ticket this limit applies to */
   ticket_type: TicketType;
 };
 
@@ -4938,9 +4993,12 @@ export type OrderInput = {
   payment_note?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** How many of something have been ordered in orders of one status */
 export type OrderQuantityByStatus = {
   __typename: 'OrderQuantityByStatus';
+  /** The number ordered */
   quantity: Scalars['Int']['output'];
+  /** The status of the orders */
   status: Scalars['String']['output'];
 };
 
@@ -6128,11 +6186,16 @@ export type RunsPagination = PaginationInterface & {
   total_pages: Scalars['Int']['output'];
 };
 
+/** How many of a product were sold at a particular price */
 export type SalesCountByProductAndPaymentAmount = {
   __typename: 'SalesCountByProductAndPaymentAmount';
+  /** The number sold */
   count: Scalars['Int']['output'];
+  /** The price paid for each */
   payment_amount: Money;
+  /** The product that was sold */
   product: Product;
+  /** The status of the orders counted */
   status: OrderStatus;
 };
 
@@ -6398,9 +6461,12 @@ export type SignupChangesPagination = PaginationInterface & {
   total_pages: Scalars['Int']['output'];
 };
 
+/** The number of signups in one state */
 export type SignupCountByState = {
   __typename: 'SignupCountByState';
+  /** The number of signups */
   count: Scalars['Int']['output'];
+  /** The state */
   state: SignupState;
 };
 
@@ -6758,16 +6824,23 @@ export type StaffPositionInput = {
   visible?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
+/** A Stripe account that receives payments for a convention */
 export type StripeAccount = {
   __typename: 'StripeAccount';
+  /** A link for setting up the account on Stripe */
   account_onboarding_link: Scalars['String']['output'];
+  /** Whether the account can accept charges */
   charges_enabled: Scalars['Boolean']['output'];
+  /** The name of the account as shown in Stripe */
   display_name?: Maybe<Scalars['String']['output']>;
+  /** The email address of the account */
   email?: Maybe<Scalars['String']['output']>;
+  /** The ID of this Stripe account */
   id: Scalars['ID']['output'];
 };
 
 
+/** A Stripe account that receives payments for a convention */
 export type StripeAccountAccount_Onboarding_LinkArgs = {
   base_url: Scalars['String']['input'];
 };
@@ -6859,10 +6932,14 @@ export type Ticket = {
   user_con_profile: UserConProfile;
 };
 
+/** How many tickets of a type were sold at a particular price */
 export type TicketCountByTypeAndPaymentAmount = {
   __typename: 'TicketCountByTypeAndPaymentAmount';
+  /** The number of tickets */
   count: Scalars['Int']['output'];
+  /** The price paid for each */
   payment_amount: Money;
+  /** The kind of ticket */
   ticket_type: TicketType;
 };
 

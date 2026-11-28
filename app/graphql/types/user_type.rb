@@ -8,7 +8,11 @@ class Types::UserType < Types::BaseObject
   authorize_record
 
   field :email, String, null: true, description: "The user's email address"
-  field :event_proposals, [Types::EventProposalType], null: false, description: "The event proposals owned by this user"
+  field :event_proposals,
+        [Types::EventProposalType],
+        resolve_batch: :batch_event_proposals,
+        null: false,
+        description: "The event proposals owned by this user"
   field :first_name, String, null: true, description: "The user's first name"
   field :id, ID, null: false, description: "The unique ID of this user"
   field :last_name, String, null: true, description: "The user's last name"
@@ -19,12 +23,12 @@ class Types::UserType < Types::BaseObject
     description "All of the UserConProfiles owned by this user"
   end
 
-  def event_proposals
-    event_proposals = dataloader.with(Sources::ActiveRecordAssociation, User, :event_proposals).load(object)
+  batch_resolver :event_proposals do |users, context|
+    proposals_by_user = context.dataload_all(Sources::ActiveRecordAssociation, User, :event_proposals, users)
 
     # avoid n+1 in the policy check
-    ::ActiveRecord::Associations::Preloader.new(records: event_proposals, associations: :owner).call
+    ::ActiveRecord::Associations::Preloader.new(records: proposals_by_user.flat_map(&:to_a), associations: :owner).call
 
-    event_proposals.select { |p| policy(p).read? }
+    proposals_by_user.map { |proposals| proposals.select { |proposal| policy_for(context, proposal).read? } }
   end
 end

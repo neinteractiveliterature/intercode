@@ -29,7 +29,7 @@ class Types::OrderType < Types::BaseObject
         description: "The person who placed this order"
 
   # rubocop:disable-next GraphQL/ExtractType
-  field :payment_intent_client_secret, String, null: false do
+  field :payment_intent_client_secret, String, resolve_each: true, null: false do
     description <<~MARKDOWN
       Generates a Stripe PaymentIntent for this order and returns the client secret from that
       PaymentIntent. This can be used to start a payment on the client side, for example using
@@ -37,19 +37,19 @@ class Types::OrderType < Types::BaseObject
     MARKDOWN
   end
 
-  def payment_intent_client_secret
-    description = object.order_entries.map(&:describe_products).to_sentence
-    convention = object.user_con_profile.convention
+  each_resolver :payment_intent_client_secret do |record, _context|
+    description = record.order_entries.map(&:describe_products).to_sentence
+    convention = record.user_con_profile.convention
     intent =
       Stripe::PaymentIntent.create(
         {
-          amount: object.total_price.fractional,
+          amount: record.total_price.fractional,
           capture_method: "manual",
-          currency: object.total_price.currency,
+          currency: record.total_price.currency,
           description: "#{description} for #{convention.name}",
           statement_descriptor_suffix: SubmitOrderService.statement_descriptor_suffix(convention),
           metadata: {
-            order_id: object.id
+            order_id: record.id
           }
         },
         stripe_account: convention.stripe_account_id

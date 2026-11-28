@@ -75,11 +75,12 @@ class Types::EventCategoryType < Types::BaseObject
         description: "The plural of the team member name"
   pagination_field :events_paginated, Types::EventsPaginationType, Types::EventFiltersInputType, camelize: false
 
-  def events_paginated(sort: nil, page: nil, per_page: nil, filters: nil)
+  # rubocop:disable-next Metrics/ParameterLists
+  each_resolver :events_paginated do |record, context, sort: nil, page: nil, per_page: nil, filters: nil|
     Tables::EventsTableResultsPresenter.new(
-      base_scope: object.events,
-      convention:,
-      pundit_user:,
+      base_scope: record.events,
+      convention: record.convention,
+      pundit_user: context[:pundit_user],
       filters: filters.to_h,
       sort:
     ).paginate(page:, per_page:)

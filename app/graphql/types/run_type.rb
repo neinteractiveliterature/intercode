@@ -22,7 +22,7 @@ class Types::RunType < Types::BaseObject
   field :ends_at, Types::DateType, null: false do
     description "The time at which this run finishes"
   end
-  field :event, Types::EventType, null: false, description: "The event this is a run of"
+  field :event, Types::EventType, resolve_batch: :batch_event, null: false, description: "The event this is a run of"
   field :grouped_signup_counts,
         [Types::GroupedSignupCountType],
         resolve_batch: :batch_grouped_signup_counts,
@@ -56,9 +56,7 @@ class Types::RunType < Types::BaseObject
   end
   field :room_names,
         [String],
-        dataload: {
-          with: Sources::RunRoomNames
-        },
+        resolve_batch: :batch_room_names,
         null: false,
         description: "The names of all the rooms this run takes place in"
   field :rooms, [Types::RoomType], association_model: Run, null: false, description: "The rooms this run takes place in"
@@ -72,7 +70,7 @@ class Types::RunType < Types::BaseObject
         resolve_batch: :batch_signup_count_by_state_and_bucket_key_and_counted,
         null: false,
         deprecation_reason: "Please use grouped_signup_counts instead"
-  field :signups_paginated, Types::SignupsPaginationType, null: false do
+  field :signups_paginated, Types::SignupsPaginationType, resolve_each: true, null: false do
     description "The signups for this run"
 
     argument :filters, Types::SignupFiltersInputType, required: false do
@@ -93,39 +91,26 @@ class Types::RunType < Types::BaseObject
     description "The number of signups currently on the waitlist for this run"
   end
 
-  # Resolvers for values computed from a run's signup counts.  Defines the methods that each engine uses.
+  # Resolvers for values computed from a run's signup counts
   def self.signup_count_resolver(name, &)
-    define_singleton_method :"batch_#{name}" do |runs, context|
-      context.dataload_all(Sources::SignupCount, runs).map(&)
-    end
-
-    define_method name do
-      yield(dataloader.with(Sources::SignupCount).load(object))
-    end
+    batch_resolver(name) { |runs, context| context.dataload_all(Sources::SignupCount, runs).map(&) }
   end
 
   # Resolvers for the current user's own records for a run
   def self.my_records_resolver(name, source)
-    define_singleton_method :"batch_#{name}" do |runs, context|
+    batch_resolver name do |runs, context|
       next runs.map { [] } unless context[:current_user]
       context.dataload_all(source, context[:current_user], runs)
     end
-
-    define_method name do
-      return [] unless context[:current_user]
-      dataloader.with(source, context[:current_user]).load(object)
-    end
   end
 
-  def event
-    event = dataloader.with(Sources::ActiveRecordAssociation, Run, :event).load(object)
-    dataloader.with(Sources::ActiveRecordAssociation, Event, :convention).load(event)
-    event
+  batch_resolver :event do |runs, context|
+    events = context.dataload_all(Sources::ActiveRecordAssociation, Run, :event, runs)
+    context.dataload_all(Sources::ActiveRecordAssociation, Event, :convention, events)
+    events
   end
 
-  def room_names
-    dataloader.with(Sources::RunRoomNames).load(object)
-  end
+  source_resolver :room_names, Sources::RunRoomNames
 
   signup_count_resolver :confirmed_signup_count do |presenter|
     presenter.signup_count(state: "confirmed", counted: true)
@@ -155,19 +140,12 @@ class Types::RunType < Types::BaseObject
 
   my_records_resolver :my_signup_ranked_choices, Sources::MySignupRankedChoices
 
-  def self.batch_current_ability_can_signup_summary_run(runs, context)
-    keys = runs.map { |run| [context[:pundit_user], :signup_summary, run.id] }
-    context.dataload_all(Sources::ModelPermission, Run, keys)
-  end
+  model_permission_resolver :current_ability_can_signup_summary_run, Run, :signup_summary
 
-  def current_ability_can_signup_summary_run
-    dataloader.with(Sources::ModelPermission, Run).load([pundit_user, :signup_summary, object.id])
-  end
+  each_resolver :signups_paginated do |record, context, **args|
+    scope = record.signups.includes(:user_con_profile)
 
-  def signups_paginated(**args)
-    scope = object.signups.includes(:user_con_profile)
-
-    Tables::SignupsTableResultsPresenter.new(scope, pundit_user, args[:filters].to_h, args[:sort]).paginate(
+    Tables::SignupsTableResultsPresenter.new(scope, context[:pundit_user], args[:filters].to_h, args[:sort]).paginate(
       page: args[:page],
       per_page: args[:per_page]
     )
@@ -180,11 +158,11 @@ class Types::RunType < Types::BaseObject
     null: false
   )
 
-  def signup_changes_paginated(**args)
+  each_resolver :signup_changes_paginated do |record, context, **args|
     scope =
       SignupChangePolicy::Scope.new(
-        pundit_user,
-        object.signup_changes.includes(
+        context[:pundit_user],
+        record.signup_changes.includes(
           user_con_profile: %i[convention team_members staff_positions],
           run: {
             event: :convention

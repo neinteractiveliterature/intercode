@@ -18,7 +18,7 @@ class Types::EventType < Types::BaseObject
     argument :start, Types::DateType, required: false, description: "Only return runs that start after this time"
   end
 
-  field :run, Types::RunType, null: false, description: "A single run of this event by ID" do
+  field :run, Types::RunType, resolve_batch: :batch_run, null: false, description: "A single run of this event by ID" do
     argument :id, ID, required: false, description: "The ID of the run to return"
   end
 
@@ -39,6 +39,7 @@ class Types::EventType < Types::BaseObject
 
   field :maximum_event_provided_tickets_overrides,
         [Types::MaximumEventProvidedTicketsOverrideType],
+        resolve_batch: :batch_maximum_event_provided_tickets_overrides,
         null: false,
         description: "Overrides for the maximum number of tickets this event can provide"
 
@@ -69,9 +70,17 @@ class Types::EventType < Types::BaseObject
         null: true,
         description: "The registration policy for this event"
 
-  field :slots_limited, Boolean, null: true, description: "Whether this event has a limited number of slots"
+  field :slots_limited,
+        Boolean,
+        resolve_batch: :batch_slots_limited,
+        null: true,
+        description: "Whether this event has a limited number of slots"
 
-  field :total_slots, Integer, null: true, description: "The total number of slots available for this event"
+  field :total_slots,
+        Integer,
+        resolve_batch: :batch_total_slots,
+        null: true,
+        description: "The total number of slots available for this event"
 
   field :short_blurb_html,
         String,
@@ -79,7 +88,11 @@ class Types::EventType < Types::BaseObject
         null: true,
         description: "The short blurb for this event rendered as HTML"
 
-  field :description_html, String, null: true, description: "The description of this event rendered as HTML"
+  field :description_html,
+        String,
+        resolve_batch: :batch_description_html,
+        null: true,
+        description: "The description of this event rendered as HTML"
 
   field :admin_notes, String, null: true, description: "Admin-only notes about this event" do
     authorize_action :read_admin_notes
@@ -93,12 +106,17 @@ class Types::EventType < Types::BaseObject
 
   field :form_response_changes,
         [Types::FormResponseChangeType],
+        resolve_batch: :batch_form_response_changes,
         null: false,
         description: "The history of changes to this event's form response" do
     authorize_action :update
   end
 
-  field :images, [Types::ActiveStorageAttachmentType], null: false, description: "Images attached to this event"
+  field :images,
+        [Types::ActiveStorageAttachmentType],
+        resolve_batch: :batch_images,
+        null: false,
+        description: "Images attached to this event"
 
   field :age_restrictions,
         String,
@@ -124,7 +142,7 @@ class Types::EventType < Types::BaseObject
   field :created_at, Types::DateType, null: true, description: "When this event was created"
   field :description, String, null: true, description: "The full description of this event"
   field :email, String, null: true, description: "The contact email for this event"
-  field :form, Types::FormType, resolve_batch: :preload_forms, null: true, description: "The form used for this event"
+  field :form, Types::FormType, resolve_batch: :batch_form, null: true, description: "The form used for this event"
   field :length_seconds, Integer, null: false, description: "The length of this event in seconds"
   field :organization, String, null: true, description: "The organization running this event"
   field :participant_communications,
@@ -154,59 +172,48 @@ class Types::EventType < Types::BaseObject
     context.dataload_all(Sources::ActiveRecordAssociation, EventCategory, :event_form, categories)
   end
 
-  def form
-    event_category = dataloader.with(Sources::ActiveRecordAssociation, Event, :event_category).load(object)
-    dataloader.with(Sources::ActiveRecordAssociation, EventCategory, :event_form).load(event_category)
+  batch_resolver :form do |records, context|
+    preload_forms(records, context)
   end
 
-  def self.batch_runs(events, context, start: nil, finish: nil, exclude_conflicts: nil)
+  batch_resolver :runs do |events, context, start: nil, finish: nil, exclude_conflicts: nil|
     context.dataload_all(Sources::EventRuns, start, finish, exclude_conflicts, context[:pundit_user], events)
   end
 
-  def runs(**args)
-    dataloader.with(Sources::EventRuns, args[:start], args[:finish], args[:exclude_conflicts], pundit_user).load(object)
+  batch_resolver :run do |events, context, **args|
+    Array.new(events.size, context.dataloader.with(Sources::ModelById, Run).load(args[:id]))
   end
 
-  def run(**args)
-    dataloader.with(Sources::ModelById, Run).load(args[:id])
-  end
-
-  def self.batch_team_members(events, context)
+  batch_resolver :team_members do |events, context|
     team_members_by_event = context.dataload_all(Sources::EventTeamMembers, context[:pundit_user], events)
     return team_members_by_event unless context[:query_from_liquid]
 
     team_members_by_event.map { |team_members| team_members.select(&:display?) }
   end
 
-  def team_members
-    team_members = dataloader.with(Sources::EventTeamMembers, pundit_user).load(object)
-    context[:query_from_liquid] ? team_members.select(&:display?) : team_members
+  batch_resolver :maximum_event_provided_tickets_overrides do |events, context|
+    overrides =
+      context.dataload_all(Sources::ActiveRecordAssociation, Event, :maximum_event_provided_tickets_overrides, events)
+    overrides.map { |event_overrides| event_overrides.select { |override| policy_for(context, override).read? } }
   end
 
-  def maximum_event_provided_tickets_overrides
-    meptos =
-      dataloader.with(Sources::ActiveRecordAssociation, Event, :maximum_event_provided_tickets_overrides).load(object)
-    meptos.select { |mepto| policy(mepto).read? }
+  batch_resolver :slots_limited do |events, context|
+    policies = context.dataload_all(Sources::ActiveRecordAssociation, Event, :registration_policy, events)
+    context.dataload_all(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets, policies.compact)
+    policies.map(&:slots_limited?)
   end
 
-  # rubocop:disable-next Naming/PredicateMethod
-  def slots_limited
-    policy = registration_policy
-    dataloader.with(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets).load(policy)
-    policy.slots_limited?
-  end
-
-  def total_slots
-    policy = registration_policy
-    dataloader.with(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets).load(policy)
-    policy.total_slots
+  batch_resolver :total_slots do |events, context|
+    policies = context.dataload_all(Sources::ActiveRecordAssociation, Event, :registration_policy, events)
+    context.dataload_all(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets, policies.compact)
+    policies.map(&:total_slots)
   end
 
   def self.short_blurb_markdown_key(event)
     [[event, "short_blurb_html"], event.short_blurb, event.images_attachments.index_by { |att| att.filename.to_s }]
   end
 
-  def self.batch_short_blurb_html(events, context)
+  batch_resolver :short_blurb_html do |events, context|
     attachments = context.dataload_all(Sources::ActiveRecordAssociation, Event, :images_attachments, events)
     context.dataload_all(
       Sources::ActiveRecordAssociation,
@@ -218,22 +225,20 @@ class Types::EventType < Types::BaseObject
     context.dataload_all(Sources::Markdown, "event", "No information provided", context[:controller], keys)
   end
 
-  def short_blurb_html
-    attachments = dataloader.with(Sources::ActiveRecordAssociation, Event, :images_attachments).load(object)
-    _blobs = dataloader.with(Sources::ActiveRecordAssociation, ActiveStorage::Attachment, :blob).load_all(attachments)
-
-    dataloader.with(Sources::Markdown, "event", "No information provided", context[:controller]).load(
-      self.class.short_blurb_markdown_key(object)
+  batch_resolver :description_html do |events, context|
+    attachments = context.dataload_all(Sources::ActiveRecordAssociation, Event, :images_attachments, events)
+    context.dataload_all(
+      Sources::ActiveRecordAssociation,
+      ActiveStorage::Attachment,
+      :blob,
+      attachments.flat_map(&:to_a)
     )
-  end
-
-  def description_html
-    attachments = dataloader.with(Sources::ActiveRecordAssociation, Event, :images_attachments).load(object)
-    _blobs = dataloader.with(Sources::ActiveRecordAssociation, ActiveStorage::Attachment, :blob).load_all(attachments)
-
-    dataloader.with(Sources::Markdown, "event", "No information provided", context[:controller]).load(
-      [[object, "description_html"], object.description, object.images_attachments.index_by { |att| att.filename.to_s }]
-    )
+    keys =
+      events.map do |event|
+        images = event.images_attachments.index_by { |attachment| attachment.filename.to_s }
+        [[event, "description_html"], event.description, images]
+      end
+    context.dataload_all(Sources::Markdown, "event", "No information provided", context[:controller], keys)
   end
 
   def self.can_read_my_rating?(event, context)
@@ -241,7 +246,7 @@ class Types::EventType < Types::BaseObject
     EventRatingPolicy.new(context[:pundit_user], rating).read?
   end
 
-  def self.batch_my_rating(events, context)
+  batch_resolver :my_rating do |events, context|
     profile = context[:user_con_profile]
     return Array.new(events.size) unless profile
 
@@ -250,19 +255,10 @@ class Types::EventType < Types::BaseObject
     events.map { |event| ratings[event] }
   end
 
-  def my_rating
-    return nil unless user_con_profile
-    return nil unless self.class.can_read_my_rating?(object, context)
-
-    dataloader.with(Sources::EventRating, user_con_profile).load(object)
+  batch_resolver :form_response_changes do |records, context|
+    changes = context.dataload_all(Sources::ActiveRecordAssociation, Event, :form_response_changes, records)
+    changes.map { |record_changes| CompactingFormResponseChangesPresenter.new(record_changes).compacted_changes }
   end
 
-  def form_response_changes
-    changes = dataloader.with(Sources::ActiveRecordAssociation, Event, :form_response_changes).load(object)
-    CompactingFormResponseChangesPresenter.new(changes).compacted_changes
-  end
-
-  def images
-    dataloader.with(Sources::ActiveStorageAttachment, Event, :images).load(object)
-  end
+  source_resolver :images, Sources::ActiveStorageAttachment, Event, :images
 end

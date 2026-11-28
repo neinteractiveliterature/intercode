@@ -6,12 +6,18 @@ class Types::SignupType < Types::BaseObject
 
   field :age_restrictions_check,
         String,
+        resolve_batch: :batch_age_restrictions_check,
         null: false,
         camelize: false,
         description: "Whether the signed-up attendee meets the event's age restrictions, if any"
-  field :bucket, Types::RegistrationPolicyBucketType, null: true, description: "The bucket assigned to this signup"
+  field :bucket,
+        Types::RegistrationPolicyBucketType,
+        resolve_batch: :batch_bucket,
+        null: true,
+        description: "The bucket assigned to this signup"
   field :bucket_key,
         String,
+        resolve_batch: :batch_bucket_key,
         null: true,
         camelize: false,
         deprecation_reason: "Use bucket instead",
@@ -28,6 +34,7 @@ class Types::SignupType < Types::BaseObject
   end
   field :requested_bucket_key, # rubocop:disable GraphQL/ExtractType
         String,
+        resolve_batch: :batch_requested_bucket_key,
         null: true,
         camelize: false,
         deprecation_reason: "Use requestedBucket instead" do
@@ -36,7 +43,7 @@ class Types::SignupType < Types::BaseObject
   end
   field :state, Types::SignupStateType, null: false, description: "The state of this signup"
 
-  field :choice, Int, null: true do
+  field :choice, Int, resolve_batch: :batch_choice, null: true do
     description "The order in which this signup was made, among the attendee's other counted signups"
     authorize { |_value, _args, context| Pundit.policy(context[:pundit_user], context[:convention]).view_reports? }
   end
@@ -44,9 +51,10 @@ class Types::SignupType < Types::BaseObject
         Types::DateType,
         null: true,
         description: "When this signup will expire, if it's being held temporarily"
-  field :run, Types::RunType, null: false, description: "The run this signup is for"
+  field :run, Types::RunType, resolve_batch: :batch_run, null: false, description: "The run this signup is for"
   field :user_con_profile,
         Types::UserConProfileType,
+        resolve_batch: :batch_user_con_profile,
         null: false,
         camelize: false,
         description: "The profile of the person who is signed up"
@@ -60,56 +68,51 @@ class Types::SignupType < Types::BaseObject
   field :created_at, Types::DateType, null: false, camelize: false, description: "When this signup was created"
   field :updated_at, Types::DateType, null: false, camelize: false, description: "When this signup was last updated"
 
-  association_loaders Signup, :run, :user_con_profile
-
   # Why not just do this as an authorized hook?  We need it to be safe to ask for this data even if
   # you can't actually read it
-  def bucket
-    loaded_bucket = dataloader.with(Sources::ActiveRecordAssociation, Signup, :bucket).load(object)
-    return unless loaded_bucket&.expose_attendees? || policy(object).read_requested_bucket_key?
-    loaded_bucket
+  batch_resolver :bucket do |signups, context|
+    buckets = context.dataload_all(Sources::ActiveRecordAssociation, Signup, :bucket, signups)
+    signups
+      .zip(buckets)
+      .map do |signup, bucket|
+        bucket if bucket&.expose_attendees? || policy_for(context, signup).read_requested_bucket_key?
+      end
   end
 
-  def bucket_key
-    bucket&.key
+  batch_resolver :bucket_key do |signups, context|
+    batch_bucket(signups, context).map { |bucket| bucket&.key }
   end
 
-  def requested_bucket_key
-    requested_bucket&.key
+  batch_resolver :requested_bucket_key do |signups, context|
+    buckets = context.dataload_all(Sources::ActiveRecordAssociation, Signup, :requested_bucket, signups)
+    buckets.map { |bucket| bucket&.key }
   end
 
-  def run
-    dataloader.with(Sources::ModelById, Run).load(object.run_id)
+  batch_resolver :run do |signups, context|
+    context.dataload_all(Sources::ModelById, Run, signups.map(&:run_id))
   end
 
-  def user_con_profile
+  batch_resolver :user_con_profile do |signups, context|
     # team_members and staff_positions are needed by UserConProfilePolicy to authorize each profile
-    dataloader.with(Sources::ModelById, UserConProfile, includes: %i[convention team_members staff_positions]).load(
-      object.user_con_profile_id
-    )
+    source =
+      context.dataloader.with(Sources::ModelById, UserConProfile, includes: %i[convention team_members staff_positions])
+    source.load_all(signups.map(&:user_con_profile_id))
   end
 
-  def choice
-    dataloader.with(Sources::SignupChoice).load(object)
-  end
+  source_resolver :choice, Sources::SignupChoice
 
-  def self.batch_waitlist_position(signups, context)
+  batch_resolver :waitlist_position do |signups, context|
     waitlisted = signups.select(&:waitlisted?)
     positions = waitlisted.zip(context.dataload_all(Sources::WaitlistPosition, waitlisted)).to_h
     signups.map { |signup| positions[signup] }
   end
 
-  def waitlist_position
-    return nil unless object.waitlisted?
-    dataloader.with(Sources::WaitlistPosition).load(object)
-  end
-
-  def age_restrictions_check
+  batch_resolver :age_restrictions_check do |signups, context|
     # preload everything the check reads, so that it doesn't query once per signup
     %i[run event user_con_profile].each do |association|
-      dataloader.with(Sources::ActiveRecordAssociation, Signup, association).load(object)
+      context.dataload_all(Sources::ActiveRecordAssociation, Signup, association, signups)
     end
-    object.age_restrictions_check
+    signups.map(&:age_restrictions_check)
   end
 
   each_resolver :counted do |signup, _context|

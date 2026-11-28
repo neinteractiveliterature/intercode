@@ -1340,11 +1340,11 @@
         {
           "kind": "OBJECT",
           "name": "ActiveStorageAttachment",
-          "description": null,
+          "description": "An uploaded file",
           "fields": [
             {
               "name": "byte_size",
-              "description": null,
+              "description": "The size of the file in bytes",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -1360,7 +1360,7 @@
             },
             {
               "name": "content_type",
-              "description": null,
+              "description": "The MIME type of the file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -1376,7 +1376,7 @@
             },
             {
               "name": "filename",
-              "description": null,
+              "description": "The name the file was uploaded with",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -1392,7 +1392,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -1408,11 +1408,11 @@
             },
             {
               "name": "resized_url",
-              "description": null,
+              "description": "A URL for a copy of this image no larger than the given size",
               "args": [
                 {
                   "name": "maxHeight",
-                  "description": null,
+                  "description": "The tallest the image may be, in pixels",
                   "type": {
                     "kind": "NON_NULL",
                     "name": null,
@@ -1428,7 +1428,7 @@
                 },
                 {
                   "name": "maxWidth",
-                  "description": null,
+                  "description": "The widest the image may be, in pixels",
                   "type": {
                     "kind": "NON_NULL",
                     "name": null,
@@ -1453,7 +1453,7 @@
             },
             {
               "name": "url",
-              "description": null,
+              "description": "A URL for downloading the file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2014,11 +2014,11 @@
         {
           "kind": "OBJECT",
           "name": "ChoiceCount",
-          "description": null,
+          "description": "How many signups of a state were a person's nth choice",
           "fields": [
             {
               "name": "choice",
-              "description": null,
+              "description": "Which choice this was, counting from 1",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2034,7 +2034,7 @@
             },
             {
               "name": "count",
-              "description": null,
+              "description": "The number of signups",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2050,7 +2050,7 @@
             },
             {
               "name": "state",
-              "description": null,
+              "description": "The state of the signups",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2099,11 +2099,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsContentGroup",
-          "description": null,
+          "description": "A named set of CMS content, used to grant permissions on all of it at once",
           "fields": [
             {
               "name": "contents",
-              "description": null,
+              "description": "The content in this group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2127,7 +2127,7 @@
             },
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2143,7 +2143,7 @@
             },
             {
               "name": "current_ability_can_update",
-              "description": null,
+              "description": "Whether you can edit this group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2159,7 +2159,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this content group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2175,7 +2175,7 @@
             },
             {
               "name": "name",
-              "description": null,
+              "description": "The name of this group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2191,7 +2191,7 @@
             },
             {
               "name": "permissions",
-              "description": null,
+              "description": "The permissions granted on this group",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2333,11 +2333,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsFile",
-          "description": null,
+          "description": "A file uploaded to a CMS site",
           "fields": [
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2353,7 +2353,7 @@
             },
             {
               "name": "file",
-              "description": null,
+              "description": "The uploaded file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2369,7 +2369,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this CMS file",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2392,11 +2392,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsGraphqlQuery",
-          "description": null,
+          "description": "A saved GraphQL query that CMS content can run",
           "fields": [
             {
               "name": "admin_notes",
-              "description": null,
+              "description": "Notes about this query, visible only to people who can edit it",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -2408,7 +2408,7 @@
             },
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this query",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2424,7 +2424,7 @@
             },
             {
               "name": "current_ability_can_update",
-              "description": null,
+              "description": "Whether you can edit this query",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2440,7 +2440,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this query",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2456,7 +2456,7 @@
             },
             {
               "name": "identifier",
-              "description": null,
+              "description": "The name CMS content uses to refer to this query",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2472,7 +2472,7 @@
             },
             {
               "name": "query",
-              "description": null,
+              "description": "The GraphQL document",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3486,11 +3486,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsPartial",
-          "description": null,
+          "description": "A reusable piece of Liquid that CMS content can include",
           "fields": [
             {
               "name": "admin_notes",
-              "description": null,
+              "description": "Notes about this partial, visible only to people who can edit it",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -3502,7 +3502,7 @@
             },
             {
               "name": "content",
-              "description": null,
+              "description": "The Liquid source of this partial",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -3530,7 +3530,7 @@
             },
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this partial",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3546,7 +3546,7 @@
             },
             {
               "name": "current_ability_can_update",
-              "description": null,
+              "description": "Whether you can edit this partial",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3562,7 +3562,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this partial",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3578,7 +3578,7 @@
             },
             {
               "name": "name",
-              "description": null,
+              "description": "The name CMS content uses to include this partial",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -3673,11 +3673,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsVariable",
-          "description": null,
+          "description": "A named value that CMS content can read",
           "fields": [
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this variable",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3693,7 +3693,7 @@
             },
             {
               "name": "current_ability_can_update",
-              "description": null,
+              "description": "Whether you can edit this variable",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3709,7 +3709,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this variable",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3725,7 +3725,7 @@
             },
             {
               "name": "key",
-              "description": null,
+              "description": "The name of this variable",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -3741,7 +3741,7 @@
             },
             {
               "name": "value_json",
-              "description": null,
+              "description": "The value, encoded as JSON",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -5968,7 +5968,7 @@
             },
             {
               "name": "signup_counts_by_state",
-              "description": null,
+              "description": "The number of signups in one state",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16866,11 +16866,11 @@
         {
           "kind": "OBJECT",
           "name": "EventProvidedTicketList",
-          "description": null,
+          "description": "The tickets provided by one event",
           "fields": [
             {
               "name": "provided_by_event",
-              "description": null,
+              "description": "The event that provided the tickets",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16886,7 +16886,7 @@
             },
             {
               "name": "tickets",
-              "description": null,
+              "description": "The tickets it provided",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16917,11 +16917,11 @@
         {
           "kind": "OBJECT",
           "name": "EventWithChoiceCounts",
-          "description": null,
+          "description": "An event with how many of its signups were each choice",
           "fields": [
             {
               "name": "choice_counts",
-              "description": null,
+              "description": "The counts of signups by choice and state",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16945,7 +16945,7 @@
             },
             {
               "name": "event",
-              "description": null,
+              "description": "The event",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -18782,11 +18782,11 @@
         {
           "kind": "OBJECT",
           "name": "MaximumEventProvidedTicketsOverride",
-          "description": null,
+          "description": "An event-specific limit on how many tickets of a type the event can provide",
           "fields": [
             {
               "name": "event",
-              "description": null,
+              "description": "The event this limit applies to",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -18802,7 +18802,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this override",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -18818,7 +18818,7 @@
             },
             {
               "name": "override_value",
-              "description": null,
+              "description": "The number of tickets the event can provide",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -18834,7 +18834,7 @@
             },
             {
               "name": "ticket_type",
-              "description": null,
+              "description": "The kind of ticket this limit applies to",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -25820,11 +25820,11 @@
         {
           "kind": "OBJECT",
           "name": "OrderQuantityByStatus",
-          "description": null,
+          "description": "How many of something have been ordered in orders of one status",
           "fields": [
             {
               "name": "quantity",
-              "description": null,
+              "description": "The number ordered",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -25840,7 +25840,7 @@
             },
             {
               "name": "status",
-              "description": null,
+              "description": "The status of the orders",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -32036,11 +32036,11 @@
         {
           "kind": "OBJECT",
           "name": "SalesCountByProductAndPaymentAmount",
-          "description": null,
+          "description": "How many of a product were sold at a particular price",
           "fields": [
             {
               "name": "count",
-              "description": null,
+              "description": "The number sold",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -32056,7 +32056,7 @@
             },
             {
               "name": "payment_amount",
-              "description": null,
+              "description": "The price paid for each",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -32072,7 +32072,7 @@
             },
             {
               "name": "product",
-              "description": null,
+              "description": "The product that was sold",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -32088,7 +32088,7 @@
             },
             {
               "name": "status",
-              "description": null,
+              "description": "The status of the orders counted",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -33580,11 +33580,11 @@
         {
           "kind": "OBJECT",
           "name": "SignupCountByState",
-          "description": null,
+          "description": "The number of signups in one state",
           "fields": [
             {
               "name": "count",
-              "description": null,
+              "description": "The number of signups",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -33600,7 +33600,7 @@
             },
             {
               "name": "state",
-              "description": null,
+              "description": "The state",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -35429,15 +35429,15 @@
         {
           "kind": "OBJECT",
           "name": "StripeAccount",
-          "description": null,
+          "description": "A Stripe account that receives payments for a convention",
           "fields": [
             {
               "name": "account_onboarding_link",
-              "description": null,
+              "description": "A link for setting up the account on Stripe",
               "args": [
                 {
                   "name": "base_url",
-                  "description": null,
+                  "description": "The URL of the site to return to afterwards",
                   "type": {
                     "kind": "NON_NULL",
                     "name": null,
@@ -35466,7 +35466,7 @@
             },
             {
               "name": "charges_enabled",
-              "description": null,
+              "description": "Whether the account can accept charges",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -35482,7 +35482,7 @@
             },
             {
               "name": "display_name",
-              "description": null,
+              "description": "The name of the account as shown in Stripe",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -35494,7 +35494,7 @@
             },
             {
               "name": "email",
-              "description": null,
+              "description": "The email address of the account",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -35506,7 +35506,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this Stripe account",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -36042,11 +36042,11 @@
         {
           "kind": "OBJECT",
           "name": "TicketCountByTypeAndPaymentAmount",
-          "description": null,
+          "description": "How many tickets of a type were sold at a particular price",
           "fields": [
             {
               "name": "count",
-              "description": null,
+              "description": "The number of tickets",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -36062,7 +36062,7 @@
             },
             {
               "name": "payment_amount",
-              "description": null,
+              "description": "The price paid for each",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -36078,7 +36078,7 @@
             },
             {
               "name": "ticket_type",
-              "description": null,
+              "description": "The kind of ticket",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
