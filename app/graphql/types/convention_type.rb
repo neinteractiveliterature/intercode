@@ -53,7 +53,7 @@ class Types::ConventionType < Types::BaseObject
     description "How this convention site will handle incoming emails to its domain."
   end
   field :ends_at, Types::DateType, null: true, description: "When this convention ends."
-  field :event, Types::EventType, null: false do
+  field :event, Types::EventType, resolve_each: true, null: false do
     argument :id, ID, required: true, description: "The ID of the event to find"
 
     description <<~MARKDOWN
@@ -61,7 +61,7 @@ class Types::ConventionType < Types::BaseObject
       convention, or the event is no longer active, errors out.
     MARKDOWN
   end
-  field :event_categories, [Types::EventCategoryType], null: false do
+  field :event_categories, [Types::EventCategoryType], resolve_each: true, null: false do
     argument :current_ability_can_read_event_proposals, Boolean, required: false, camelize: false do
       description "If true, will only return EventCategories where the current user is allowed to read event proposals."
     end
@@ -145,7 +145,7 @@ class Types::ConventionType < Types::BaseObject
     description "The schedule of how many signups are allowed in this convention and when."
   end
   field :maximum_tickets, Integer, null: true, description: "The maximum number of tickets this convention can sell." # rubocop:disable GraphQL/ExtractType
-  field :my_profile, Types::UserConProfileType, null: true do
+  field :my_profile, Types::UserConProfileType, resolve_each: true, null: true do
     description <<~MARKDOWN
       Returns the convention-specific profile for the current user within this convention. If no
       user is signed in, returns null.
@@ -317,14 +317,14 @@ class Types::ConventionType < Types::BaseObject
   field :stripe_account_ready_to_charge, Boolean, null: false do # rubocop:disable GraphQL/ExtractType
     description "Is this convention's Stripe account in a state where the convention can accept payments?"
   end
-  field :stripe_publishable_key, String, null: true do # rubocop:disable GraphQL/ExtractType
+  field :stripe_publishable_key, String, resolve_static: true, null: true do # rubocop:disable GraphQL/ExtractType
     description "The publishable key of this convention's Stripe account."
   end
   field :ticket_mode, Types::TicketModeType, null: false do
     description "The mode used for ticket behaviors in this convention."
   end
   field :ticket_name, String, null: false, description: "The word this convention uses for 'ticket'."
-  field :ticket_name_plural, String, null: false, camelize: true do
+  field :ticket_name_plural, String, resolve_each: true, null: false, camelize: true do
     description "The word this convention uses for 'tickets'."
   end
   field :ticket_types,
@@ -348,7 +348,7 @@ class Types::ConventionType < Types::BaseObject
   field :user_activity_alerts, [Types::UserActivityAlertType], association_model: Convention, null: false do # rubocop:disable GraphQL/ExtractType
     description "All the UserActivityAlerts in this convention."
   end
-  field :user_con_profile, Types::UserConProfileType, null: false do
+  field :user_con_profile, Types::UserConProfileType, resolve_each: true, null: false do
     argument :id, ID, required: true, description: "The ID of the UserConProfile to find."
 
     description <<~MARKDOWN
@@ -392,16 +392,19 @@ class Types::ConventionType < Types::BaseObject
     ).paginate(page: args[:page], per_page: args[:per_page])
   end
 
-  def event(id:)
-    object.events.active.find(id)
+  each_resolver :event do |convention, _context, id:|
+    convention.events.active.find(id)
   end
 
-  def event_categories(**args)
-    event_categories = dataloader.with(Sources::ActiveRecordAssociation, Convention, :event_categories).load(object)
+  # This checks permission using the convention of the request rather than the one queried
+  each_resolver :event_categories do |convention, context, **args|
+    event_categories =
+      context.dataloader.with(Sources::ActiveRecordAssociation, Convention, :event_categories).load(convention)
 
     if args[:current_ability_can_read_event_proposals]
       event_categories.select do |category|
-        policy(EventProposal.new(event_category: category, convention:, status: "proposed")).read?
+        proposal = EventProposal.new(event_category: category, convention: context[:convention], status: "proposed")
+        policy_for(context, proposal).read?
       end
     else
       # reading #proposable? will attempt to n+1 these if we don't do this
@@ -476,14 +479,13 @@ class Types::ConventionType < Types::BaseObject
     MailingListsPresenter.new(object)
   end
 
-  def my_profile
-    @my_profile ||=
-      if object == context[:convention]
-        # Avoids redundant database queries
-        context[:user_con_profile]
-      elsif context[:user]
-        object.user_con_profiles.find_by(user_id: context[:user].id)
-      end
+  each_resolver :my_profile do |convention, context|
+    if convention == context[:convention]
+      # Avoids redundant database queries
+      context[:user_con_profile]
+    elsif context[:user]
+      convention.user_con_profiles.find_by(user_id: context[:user].id)
+    end
   end
 
   def my_signups
@@ -624,20 +626,20 @@ class Types::ConventionType < Types::BaseObject
     convention.staff_positions.find(id)
   end
 
-  def stripe_publishable_key
+  static_resolver :stripe_publishable_key do |_context|
     Rails.configuration.stripe[:publishable_key]
   end
 
-  def ticket_name_plural
-    object.ticket_name.pluralize
+  each_resolver :ticket_name_plural do |convention, _context|
+    convention.ticket_name.pluralize
   end
 
   def user_activity_alert(id:)
     dataloader.with(Sources::ModelById, UserActivityAlert, where: { convention_id: object.id }).load(id)
   end
 
-  def user_con_profile(id:)
-    object.user_con_profiles.find(id)
+  each_resolver :user_con_profile do |convention, _context, id:|
+    convention.user_con_profiles.find(id)
   end
 
   def user_con_profile_by_user_id(user_id:)
@@ -655,6 +657,10 @@ class Types::ConventionType < Types::BaseObject
       args[:filters].to_h,
       args[:sort]
     ).paginate(page: args[:page], per_page: args[:per_page])
+  end
+
+  def self.batch_cms_navigation_items(conventions, context)
+    context.dataload_all(Sources::ActiveRecordAssociation, Convention, :cms_navigation_items, conventions)
   end
 
   association_loaders Convention,

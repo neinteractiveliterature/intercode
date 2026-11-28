@@ -388,25 +388,37 @@ export type CmsGraphqlQueryInput = {
   query?: InputMaybe<Scalars['String']['input']>;
 };
 
+/** The template wrapped around the pages of a CMS site */
 export type CmsLayout = {
   __typename: 'CmsLayout';
+  /** Notes about this layout, visible only to people who can edit it */
   admin_notes?: Maybe<Scalars['String']['output']>;
+  /** The Liquid template of this layout */
   content?: Maybe<Scalars['String']['output']>;
+  /** This layout rendered for a path, ready to hold the app */
   content_html?: Maybe<Scalars['String']['output']>;
+  /** This layout rendered with placeholders where the app's content goes */
   content_html_with_placeholders?: Maybe<Scalars['String']['output']>;
+  /** Whether you can delete this layout */
   current_ability_can_delete: Scalars['Boolean']['output'];
+  /** Whether you can edit this layout */
   current_ability_can_update: Scalars['Boolean']['output'];
+  /** The ID of this layout */
   id: Scalars['ID']['output'];
+  /** The name of this layout */
   name?: Maybe<Scalars['String']['output']>;
+  /** The CSS classes for the navigation bar when this layout is used */
   navbar_classes?: Maybe<Scalars['String']['output']>;
 };
 
 
+/** The template wrapped around the pages of a CMS site */
 export type CmsLayoutContent_HtmlArgs = {
   path?: InputMaybe<Scalars['String']['input']>;
 };
 
 
+/** The template wrapped around the pages of a CMS site */
 export type CmsLayoutContent_Html_With_PlaceholdersArgs = {
   path?: InputMaybe<Scalars['String']['input']>;
 };
@@ -3649,9 +3661,12 @@ export type MergeUsersPayload = {
   user: User;
 };
 
+/** An amount of money in a particular currency */
 export type Money = {
   __typename: 'Money';
+  /** The ISO code of the currency */
   currency_code: Scalars['String']['output'];
+  /** The amount in the currency's smallest unit, such as cents */
   fractional: Scalars['Int']['output'];
 };
 
@@ -5167,14 +5182,19 @@ export enum PricingStrategy {
   ScheduledValue = 'scheduled_value'
 }
 
+/** How a price is determined, which may change over time */
 export type PricingStructure = {
   __typename: 'PricingStructure';
+  /** The price at a given time, defaulting to now */
   price?: Maybe<Money>;
+  /** The way the price is determined */
   pricing_strategy: PricingStrategy;
+  /** The settings for the pricing strategy */
   value: PricingStructureValue;
 };
 
 
+/** How a price is determined, which may change over time */
 export type PricingStructurePriceArgs = {
   time?: InputMaybe<Scalars['Date']['input']>;
 };

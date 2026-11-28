@@ -2542,11 +2542,11 @@
         {
           "kind": "OBJECT",
           "name": "CmsLayout",
-          "description": null,
+          "description": "The template wrapped around the pages of a CMS site",
           "fields": [
             {
               "name": "admin_notes",
-              "description": null,
+              "description": "Notes about this layout, visible only to people who can edit it",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -2558,7 +2558,7 @@
             },
             {
               "name": "content",
-              "description": null,
+              "description": "The Liquid template of this layout",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -2570,11 +2570,11 @@
             },
             {
               "name": "content_html",
-              "description": null,
+              "description": "This layout rendered for a path, ready to hold the app",
               "args": [
                 {
                   "name": "path",
-                  "description": null,
+                  "description": "The URL path being rendered",
                   "type": {
                     "kind": "SCALAR",
                     "name": "String",
@@ -2595,11 +2595,11 @@
             },
             {
               "name": "content_html_with_placeholders",
-              "description": null,
+              "description": "This layout rendered with placeholders where the app's content goes",
               "args": [
                 {
                   "name": "path",
-                  "description": null,
+                  "description": "The URL path being rendered",
                   "type": {
                     "kind": "SCALAR",
                     "name": "String",
@@ -2620,7 +2620,7 @@
             },
             {
               "name": "current_ability_can_delete",
-              "description": null,
+              "description": "Whether you can delete this layout",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2636,7 +2636,7 @@
             },
             {
               "name": "current_ability_can_update",
-              "description": null,
+              "description": "Whether you can edit this layout",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2652,7 +2652,7 @@
             },
             {
               "name": "id",
-              "description": null,
+              "description": "The ID of this layout",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -2668,7 +2668,7 @@
             },
             {
               "name": "name",
-              "description": null,
+              "description": "The name of this layout",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -2680,7 +2680,7 @@
             },
             {
               "name": "navbar_classes",
-              "description": null,
+              "description": "The CSS classes for the navigation bar when this layout is used",
               "args": [],
               "type": {
                 "kind": "SCALAR",
@@ -18975,11 +18975,11 @@
         {
           "kind": "OBJECT",
           "name": "Money",
-          "description": null,
+          "description": "An amount of money in a particular currency",
           "fields": [
             {
               "name": "currency_code",
-              "description": null,
+              "description": "The ISO code of the currency",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -18995,7 +18995,7 @@
             },
             {
               "name": "fractional",
-              "description": null,
+              "description": "The amount in the currency's smallest unit, such as cents",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -27225,15 +27225,15 @@
         {
           "kind": "OBJECT",
           "name": "PricingStructure",
-          "description": null,
+          "description": "How a price is determined, which may change over time",
           "fields": [
             {
               "name": "price",
-              "description": null,
+              "description": "The price at a given time, defaulting to now",
               "args": [
                 {
                   "name": "time",
-                  "description": null,
+                  "description": "The time to price at",
                   "type": {
                     "kind": "SCALAR",
                     "name": "Date",
@@ -27254,7 +27254,7 @@
             },
             {
               "name": "pricing_strategy",
-              "description": null,
+              "description": "The way the price is determined",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -27270,7 +27270,7 @@
             },
             {
               "name": "value",
-              "description": null,
+              "description": "The settings for the pricing strategy",
               "args": [],
               "type": {
                 "kind": "NON_NULL",

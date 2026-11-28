@@ -13,13 +13,19 @@ class Types::PageType < Types::BaseObject
     MARKDOWN
   end
   field :content, String, null: true, description: "The content of this page, in Liquid format"
-  field :content_html, String, null: false, description: "The rendered content of this page, in HTML format"
+  field :content_html,
+        String,
+        resolve_each: true,
+        null: false,
+        description: "The rendered content of this page, in HTML format"
   field :current_ability_can_delete,
         Boolean,
+        resolve_batch: :batch_current_ability_can_delete,
         null: false,
         description: "Is the user making this request allowed to delete this page?"
   field :current_ability_can_update, # rubocop:disable GraphQL/ExtractType
         Boolean,
+        resolve_batch: :batch_current_ability_can_update,
         null: false,
         description: "Is the user making this request allowed to update this page?"
   field :hidden_from_search,
@@ -50,12 +56,23 @@ class Types::PageType < Types::BaseObject
   end
   field :slug, String, null: true, description: "The URL portion after `/pages/` at which this page can be viewed"
 
-  def content_html
-    dataloader.with(Sources::CmsPageContent, cms_rendering_context_for_cms_parent(object.parent)).load(object)
+  each_resolver :content_html do |page, context|
+    rendering_context = ContextAccessors.cms_rendering_context(context, page.parent)
+    context.dataloader.with(Sources::CmsPageContent, rendering_context).load(page)
+  end
+
+  def self.batch_current_ability_can_update(pages, context)
+    keys = pages.map { |page| [context[:pundit_user], :update, page.id] }
+    context.dataload_all(Sources::ModelPermission, Page, [:parent], keys)
   end
 
   def current_ability_can_update
     dataloader.with(Sources::ModelPermission, Page, [:parent]).load([pundit_user, :update, object.id])
+  end
+
+  def self.batch_current_ability_can_delete(pages, context)
+    keys = pages.map { |page| [context[:pundit_user], :destroy, page.id] }
+    context.dataload_all(Sources::ModelPermission, Page, [:parent], keys)
   end
 
   def current_ability_can_delete

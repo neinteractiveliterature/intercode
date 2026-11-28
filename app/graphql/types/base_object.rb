@@ -1,5 +1,5 @@
 # frozen_string_literal: true
-class Types::BaseObject < GraphQL::Schema::Object # rubocop:disable GraphQL/ObjectDescription
+class Types::BaseObject < GraphQL::Schema::Object
   include ContextAccessors
 
   def self.association_loader(model_class, association)
@@ -13,8 +13,26 @@ class Types::BaseObject < GraphQL::Schema::Object # rubocop:disable GraphQL/Obje
     associations.each { |association| association_loader model_class, association }
   end
 
-  def self.pagination_field(name, pagination_type, filters_input_type, **options, &block)
-    field name, pagination_type, null: false, **options do
+  # The policy for a record as the current user, for class methods that don't have ContextAccessors#policy
+  def self.policy_for(context, record)
+    Pundit.policy(context[:pundit_user], record)
+  end
+
+  # For a field whose value depends only on the request.  The block is the class method that execute_next calls (declare
+  # the field with resolve_static: true), and the method for the original engine delegates to it.
+  def self.static_resolver(name, &)
+    define_singleton_method(name, &)
+    define_method(name) { |**args| self.class.public_send(name, context, **args) }
+  end
+
+  # Like static_resolver, for a field computed from one object.  Declare the field with resolve_each: true.
+  def self.each_resolver(name, &)
+    define_singleton_method(name, &)
+    define_method(name) { |**args| self.class.public_send(name, object, context, **args) }
+  end
+
+  def self.pagination_field(name, pagination_type, filters_input_type, **, &block)
+    field(name, pagination_type, null: false, **) do
       argument :filters, filters_input_type, required: false do
         description "Filters to restrict what items will appear in the result set."
       end

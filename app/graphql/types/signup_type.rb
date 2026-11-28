@@ -18,6 +18,7 @@ class Types::SignupType < Types::BaseObject
         description: "The key of the bucket assigned to this signup"
   field :counted,
         Boolean,
+        resolve_each: true,
         null: false,
         description: "Whether this signup counts towards the event's and attendee's signup totals"
   field :id, ID, null: false, description: "The ID of this signup"
@@ -51,6 +52,7 @@ class Types::SignupType < Types::BaseObject
         description: "The profile of the person who is signed up"
   field :waitlist_position,
         Int,
+        resolve_batch: :batch_waitlist_position,
         null: true,
         camelize: false,
         description: "This signup's position on the waitlist, if it's waitlisted"
@@ -91,6 +93,12 @@ class Types::SignupType < Types::BaseObject
     dataloader.with(Sources::SignupChoice).load(object)
   end
 
+  def self.batch_waitlist_position(signups, context)
+    waitlisted = signups.select(&:waitlisted?)
+    positions = waitlisted.zip(context.dataload_all(Sources::WaitlistPosition, waitlisted)).to_h
+    signups.map { |signup| positions[signup] }
+  end
+
   def waitlist_position
     return nil unless object.waitlisted?
     dataloader.with(Sources::WaitlistPosition).load(object)
@@ -104,7 +112,7 @@ class Types::SignupType < Types::BaseObject
     object.age_restrictions_check
   end
 
-  def counted # rubocop:disable Naming/PredicateMethod
-    !!object.counted
+  each_resolver :counted do |signup, _context|
+    !!signup.counted
   end
 end

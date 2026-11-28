@@ -22,7 +22,11 @@ class Types::EventType < Types::BaseObject
     argument :id, ID, required: false, description: "The ID of the run to return"
   end
 
-  field :team_members, [Types::TeamMemberType], null: false, description: "The team members (GMs) of this event"
+  field :team_members,
+        [Types::TeamMemberType],
+        resolve_batch: :batch_team_members,
+        null: false,
+        description: "The team members (GMs) of this event"
 
   field :provided_tickets, [Types::TicketType], null: false, description: "Tickets provided by this event" do
     authorize do |value, _args, context|
@@ -120,7 +124,7 @@ class Types::EventType < Types::BaseObject
   field :created_at, Types::DateType, null: true, description: "When this event was created"
   field :description, String, null: true, description: "The full description of this event"
   field :email, String, null: true, description: "The contact email for this event"
-  field :form, Types::FormType, null: true, description: "The form used for this event"
+  field :form, Types::FormType, resolve_batch: :preload_forms, null: true, description: "The form used for this event"
   field :length_seconds, Integer, null: false, description: "The length of this event in seconds"
   field :organization, String, null: true, description: "The organization running this event"
   field :participant_communications,
@@ -165,6 +169,13 @@ class Types::EventType < Types::BaseObject
 
   def run(**args)
     dataloader.with(Sources::ModelById, Run).load(args[:id])
+  end
+
+  def self.batch_team_members(events, context)
+    team_members_by_event = context.dataload_all(Sources::EventTeamMembers, context[:pundit_user], events)
+    return team_members_by_event unless context[:query_from_liquid]
+
+    team_members_by_event.map { |team_members| team_members.select(&:display?) }
   end
 
   def team_members

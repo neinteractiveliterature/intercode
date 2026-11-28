@@ -28,7 +28,7 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :convention_by_request_host_if_present, Types::ConventionType, null: true do
+  field :convention_by_request_host_if_present, Types::ConventionType, resolve_static: true, null: true do
     description <<~MARKDOWN
       Returns the convention associated with the domain name of this HTTP request. If one is not
       present, returns null.
@@ -66,13 +66,13 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :current_user, Types::UserType, null: true do
+  field :current_user, Types::UserType, resolve_static: true, null: true do
     description <<~MARKDOWN
     Returns the currently signed-in user. If no user is signed in, returns null.
   MARKDOWN
   end
 
-  field :cms_parent_by_request_host, Types::CmsParent, null: false do
+  field :cms_parent_by_request_host, Types::CmsParent, resolve_static: true, null: false do
     description <<~MARKDOWN
       Returns the CMS parent object associated with the domain name of this HTTP request. In a
       convention domain, this is the `Convention` itself. Otherwise, it's the `RootSite`.
@@ -88,14 +88,14 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :current_ability, Types::AbilityType, null: false do
+  field :current_ability, Types::AbilityType, resolve_static: true, null: false do
     description <<~MARKDOWN
       Returns the ability object for the current user's permissions, or an ability object for an
       anonymous user if no user is currently signed in.
     MARKDOWN
   end
 
-  field :assumed_identity_from_profile, Types::UserConProfileType, null: true do
+  field :assumed_identity_from_profile, Types::UserConProfileType, resolve_static: true, null: true do
     description <<~MARKDOWN
       If the current user is an assumed identity (using the "become user" feature), this returns
       the actual profile of the signed-in account. If not, returns null.
@@ -115,7 +115,7 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :has_oauth_applications, Boolean, null: false do
+  field :has_oauth_applications, Boolean, resolve_static: true, null: false do
     description <<~MARKDOWN
       Returns whether or not this instance of Intercode has any third-party OAuth2 applications
       set up. If not, the UI will not show the "Authorized Applications" menu item to users.
@@ -163,17 +163,17 @@ represented as a JSON object."
   MARKDOWN
   end
 
-  field :root_site, Types::RootSiteType, null: false do
+  field :root_site, Types::RootSiteType, resolve_static: true, null: false do
     description <<~MARKDOWN
     Returns the singleton RootSite object, which is a CMS parent.
   MARKDOWN
   end
 
-  field :default_currency_code, String, null: false do
+  field :default_currency_code, String, resolve_static: true, null: false do
     description "Returns the default currency for this site"
   end
 
-  field :supported_currency_codes, [String], null: false do
+  field :supported_currency_codes, [String], resolve_static: true, null: false do
     description "Returns a list of all supported currency codes"
   end
 
@@ -211,7 +211,7 @@ represented as a JSON object."
     self.class.resolve_convention_by_request_host(context)
   end
 
-  def convention_by_request_host_if_present
+  static_resolver :convention_by_request_host_if_present do |context|
     context[:convention]
   end
 
@@ -291,20 +291,20 @@ represented as a JSON object."
     Doorkeeper.config.application_model.authorized_for(current_user)
   end
 
-  def current_user
+  static_resolver :current_user do |context|
     context[:current_user]
   end
 
-  def cms_parent_by_request_host
-    context[:convention] || root_site
+  static_resolver :cms_parent_by_request_host do |context|
+    context[:convention] || RootSite.instance
   end
 
   def cms_parent_by_domain(domain:)
     Convention.find_by(domain:) || root_site
   end
 
-  def current_ability
-    pundit_user
+  static_resolver :current_ability do |context|
+    context[:pundit_user]
   end
 
   def notification_events
@@ -327,7 +327,7 @@ represented as a JSON object."
       end
   end
 
-  def assumed_identity_from_profile
+  static_resolver :assumed_identity_from_profile do |context|
     context[:assumed_identity_from_profile]
   end
 
@@ -337,7 +337,7 @@ represented as a JSON object."
     context[:cadmus_renderer].render(Liquid::Template.parse(partial.content), :html)
   end
 
-  def has_oauth_applications # rubocop:disable Naming/PredicateMethod, Naming/PredicatePrefix
+  static_resolver :has_oauth_applications do |_context|
     Doorkeeper.config.application_model.any?
   end
 
@@ -359,15 +359,15 @@ represented as a JSON object."
     policy_scope(Organization.all)
   end
 
-  def root_site
+  static_resolver :root_site do |_context|
     RootSite.instance
   end
 
-  def default_currency_code
+  static_resolver :default_currency_code do |_context|
     Money.default_currency.iso_code
   end
 
-  def supported_currency_codes
+  static_resolver :supported_currency_codes do |_context|
     ["EUR"] + EuCentralBank::CURRENCIES
   end
 

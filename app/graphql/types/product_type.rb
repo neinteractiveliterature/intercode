@@ -13,7 +13,11 @@ class Types::ProductType < Types::BaseObject
         null: false,
         description: "The convention this product belongs to"
   field :description, String, null: true, description: "A description of the product in Liquid template format"
-  field :description_html, String, null: true, description: "The rendered HTML description of the product"
+  field :description_html,
+        String,
+        resolve_each: true,
+        null: true,
+        description: "The rendered HTML description of the product"
   field :id, ID, null: false, description: "The unique identifier for this product"
   field :image, Types::ActiveStorageAttachmentType, null: true, description: "The product image attachment"
   field :image_url,
@@ -42,9 +46,9 @@ class Types::ProductType < Types::BaseObject
         null: true,
         description: "The ticket type this product provides, if any"
 
-  def description_html
-    return nil unless object.description_template
-    cadmus_renderer.render(object.description_template, :html)
+  each_resolver :description_html do |product, context|
+    next nil unless product.description_template
+    context[:cadmus_renderer].render(product.description_template, :html)
   end
 
   def clickwrap_agreement_html
