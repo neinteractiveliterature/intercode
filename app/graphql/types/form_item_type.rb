@@ -24,6 +24,7 @@ class Types::FormItemType < Types::BaseObject
         description: "An explanation of this item shown to people filling out the form"
   field :rendered_properties,
         Types::JSON,
+        resolve_each: true,
         null: false,
         description: "The item's settings, with any Markdown rendered as HTML"
   field :visibility,
@@ -41,7 +42,7 @@ class Types::FormItemType < Types::BaseObject
     object.properties || {}
   end
 
-  def rendered_properties
-    FormItemPresenter.new(object, cadmus_renderer).rendered_properties
+  each_resolver :rendered_properties do |form_item, context|
+    FormItemPresenter.new(form_item, context[:cadmus_renderer]).rendered_properties
   end
 end

@@ -327,15 +327,63 @@ input CmsGraphqlQueryInput {
   query: String
 }
 
+"""
+The template wrapped around the pages of a CMS site
+"""
 type CmsLayout {
+  """
+  Notes about this layout, visible only to people who can edit it
+  """
   admin_notes: String
+
+  """
+  The Liquid template of this layout
+  """
   content: String
-  content_html(path: String): String
-  content_html_with_placeholders(path: String): String
+
+  """
+  This layout rendered for a path, ready to hold the app
+  """
+  content_html(
+    """
+    The URL path being rendered
+    """
+    path: String
+  ): String
+
+  """
+  This layout rendered with placeholders where the app's content goes
+  """
+  content_html_with_placeholders(
+    """
+    The URL path being rendered
+    """
+    path: String
+  ): String
+
+  """
+  Whether you can delete this layout
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  Whether you can edit this layout
+  """
   current_ability_can_update: Boolean!
+
+  """
+  The ID of this layout
+  """
   id: ID!
+
+  """
+  The name of this layout
+  """
   name: String
+
+  """
+  The CSS classes for the navigation bar when this layout is used
+  """
   navbar_classes: String
 }
 
@@ -5107,8 +5155,18 @@ type MergeUsersPayload {
   user: User!
 }
 
+"""
+An amount of money in a particular currency
+"""
 type Money {
+  """
+  The ISO code of the currency
+  """
   currency_code: String!
+
+  """
+  The amount in the currency's smallest unit, such as cents
+  """
   fractional: Int!
 }
 
@@ -7056,9 +7114,28 @@ enum PricingStrategy {
   scheduled_value
 }
 
+"""
+How a price is determined, which may change over time
+"""
 type PricingStructure {
-  price(time: Date): Money
+  """
+  The price at a given time, defaulting to now
+  """
+  price(
+    """
+    The time to price at
+    """
+    time: Date
+  ): Money
+
+  """
+  The way the price is determined
+  """
   pricing_strategy: PricingStrategy!
+
+  """
+  The settings for the pricing strategy
+  """
   value: PricingStructureValue!
 }
 

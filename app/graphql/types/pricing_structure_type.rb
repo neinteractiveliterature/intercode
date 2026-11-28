@@ -1,13 +1,18 @@
 # frozen_string_literal: true
 class Types::PricingStructureType < Types::BaseObject
-  field :price, Types::MoneyType, null: true do
-    argument :time, Types::DateType, required: false
+  description "How a price is determined, which may change over time"
+  field :price,
+        Types::MoneyType,
+        resolve_each: true,
+        null: true,
+        description: "The price at a given time, defaulting to now" do
+    argument :time, Types::DateType, required: false, description: "The time to price at"
   end
-  field :pricing_strategy, Types::PricingStrategyType, null: false
-  field :value, Types::PricingStructureValueType, null: false
+  field :pricing_strategy, Types::PricingStrategyType, null: false, description: "The way the price is determined"
+  field :value, Types::PricingStructureValueType, null: false, description: "The settings for the pricing strategy"
 
-  def price(**args)
-    object.price(**args)
+  each_resolver :price do |pricing_structure, _context, **args|
+    pricing_structure.price(**args)
   rescue StandardError
     nil
   end

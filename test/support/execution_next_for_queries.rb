@@ -12,6 +12,15 @@ module ExecutionNextForQueries
     false
   end
 
+  # execute_legacy goes through multiplex, which mustn't send it to the new engine
+  def execute_legacy(...)
+    previous = Thread.current[:graphql_force_legacy]
+    Thread.current[:graphql_force_legacy] = true
+    super
+  ensure
+    Thread.current[:graphql_force_legacy] = previous
+  end
+
   def execute(query_str = nil, **kwargs)
     query = query_str || kwargs[:query]
     return super if query.nil? || ExecutionNextForQueries.mutation?(query)
@@ -20,6 +29,7 @@ module ExecutionNextForQueries
   end
 
   def multiplex(queries, **)
+    return super if Thread.current[:graphql_force_legacy]
     return super if queries.any? { |query| ExecutionNextForQueries.mutation?(query[:query].to_s) }
 
     multiplex_next(queries, **)
