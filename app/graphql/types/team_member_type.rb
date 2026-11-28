@@ -7,9 +7,10 @@ class Types::TeamMemberType < Types::BaseObject
 
   field :display_team_member,
         Boolean,
+        resolve_each: true,
         null: false,
         description: "Whether to list this person publicly as part of the team"
-  field :email, String, null: true, description: "This person's email address, if you are signed in"
+  field :email, String, resolve_each: true, null: true, description: "This person's email address, if you are signed in"
   field :event,
         Types::EventType,
         association_model: TeamMember,
@@ -43,9 +44,8 @@ class Types::TeamMemberType < Types::BaseObject
     object.receive_signup_email.upcase
   end
 
-  # rubocop:disable-next Naming/PredicateMethod
-  def display_team_member
-    !!object.display
+  each_resolver :display_team_member do |team_member, _context|
+    !!team_member.display
   end
 
   # rubocop:disable-next Naming/PredicateMethod
@@ -58,8 +58,8 @@ class Types::TeamMemberType < Types::BaseObject
     !!object.receive_con_email
   end
 
-  def email
-    return nil unless current_user
-    object.email
+  each_resolver :email do |team_member, context|
+    next nil unless context[:current_user]
+    team_member.email
   end
 end

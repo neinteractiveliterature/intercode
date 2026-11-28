@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+# rubocop:disable-next Metrics/ModuleLength
 module Types::CmsParent
   include Types::BaseInterface
   field_class Types::BaseField
@@ -11,6 +12,21 @@ module Types::CmsParent
       when Convention
         Types::ConventionType
       end
+    end
+  end
+
+  # Class methods that execute_next calls on the implementing types.  CmsParentImplementation's instance methods, for
+  # the original engine, delegate to these.  Each implementing type defines batch_cms_navigation_items itself.
+  resolver_methods do
+    def resolve_cms_page(cms_parent, _context, id: nil, slug: nil, root_page: false)
+      return cms_parent.root_page if root_page
+      return cms_parent.pages.find(id) if id
+      cms_parent.pages.find_by!(slug:)
+    end
+
+    def resolve_effective_cms_layout(cms_parent, _context, path:)
+      convention = cms_parent.is_a?(Convention) ? cms_parent : nil
+      CmsContentFinder.new(convention).effective_cms_layout(path)
     end
   end
 
@@ -54,7 +70,7 @@ module Types::CmsParent
   MARKDOWN
   end
 
-  field :cms_page, Types::PageType, null: false do
+  field :cms_page, Types::PageType, resolve_each: :resolve_cms_page, null: false do
     argument :id, ID, required: false, description: "The ID of the page to find."
     argument :slug, String, required: false, description: "The unique slug of the page to find."
     argument :root_page, Boolean, required: false, description: "If true, returns the root page for this domain."
@@ -91,7 +107,10 @@ module Types::CmsParent
   MARKDOWN
   end
 
-  field :cms_navigation_items, [Types::CmsNavigationItemType], null: false do
+  field :cms_navigation_items,
+        [Types::CmsNavigationItemType],
+        resolve_batch: :batch_cms_navigation_items,
+        null: false do
     description <<~MARKDOWN
     Returns all CMS navigation items within the current domain.
   MARKDOWN
@@ -103,7 +122,7 @@ module Types::CmsParent
     MARKDOWN
   end
 
-  field :effective_cms_layout, Types::CmsLayoutType, null: false do
+  field :effective_cms_layout, Types::CmsLayoutType, resolve_each: :resolve_effective_cms_layout, null: false do
     argument :path, String, required: true, description: "The path to find the effective layout for."
 
     description <<~MARKDOWN

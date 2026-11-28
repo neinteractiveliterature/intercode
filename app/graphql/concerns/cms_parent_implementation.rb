@@ -4,19 +4,16 @@ module CmsParentImplementation
     object.cms_content_groups.find(id)
   end
 
-  def cms_page(id: nil, slug: nil, root_page: false)
-    return object.root_page if root_page
-    return object.pages.find(id) if id
-    object.pages.find_by!(slug:)
+  def cms_page(**args)
+    self.class.resolve_cms_page(object, context, **args)
   end
 
   def block_partial(name:)
     Types::CmsPartialBlockName.retrieve(name:, cms_parent: object)
   end
 
-  def effective_cms_layout(path:)
-    convention = object.is_a?(Convention) ? object : nil
-    CmsContentFinder.new(convention).effective_cms_layout(path)
+  def effective_cms_layout(**args)
+    self.class.resolve_effective_cms_layout(object, context, **args)
   end
 
   def full_text_search(query:)

@@ -67,7 +67,12 @@ class Types::EventCategoryType < Types::BaseObject
         camelize: false,
         description: "What team members of these events are called, such as \"GM\""
   # rubocop:disable-next GraphQL/ExtractType
-  field :team_member_name_plural, String, null: false, camelize: true, description: "The plural of the team member name"
+  field :team_member_name_plural,
+        String,
+        resolve_each: true,
+        null: false,
+        camelize: true,
+        description: "The plural of the team member name"
   pagination_field :events_paginated, Types::EventsPaginationType, Types::EventFiltersInputType, camelize: false
 
   def events_paginated(sort: nil, page: nil, per_page: nil, filters: nil)
@@ -80,7 +85,7 @@ class Types::EventCategoryType < Types::BaseObject
     ).paginate(page:, per_page:)
   end
 
-  def team_member_name_plural
-    object.team_member_name.pluralize
+  each_resolver :team_member_name_plural do |category, _context|
+    category.team_member_name.pluralize
   end
 end

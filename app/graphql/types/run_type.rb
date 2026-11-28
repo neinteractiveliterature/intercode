@@ -13,7 +13,10 @@ class Types::RunType < Types::BaseObject
   field :confirmed_signup_count, Integer, resolve_batch: :batch_confirmed_signup_count, null: false do # rubocop:disable GraphQL/ExtractType
     description "The number of confirmed signups (regardless of bucket) for this run"
   end
-  field :current_ability_can_signup_summary_run, Boolean, null: false do
+  field :current_ability_can_signup_summary_run,
+        Boolean,
+        resolve_batch: :batch_current_ability_can_signup_summary_run,
+        null: false do
     description "Whether or not the current user is allowed to request a signup summary of this run"
   end
   field :ends_at, Types::DateType, null: false do
@@ -151,6 +154,11 @@ class Types::RunType < Types::BaseObject
   my_records_resolver :my_signup_requests, Sources::MySignupRequests
 
   my_records_resolver :my_signup_ranked_choices, Sources::MySignupRankedChoices
+
+  def self.batch_current_ability_can_signup_summary_run(runs, context)
+    keys = runs.map { |run| [context[:pundit_user], :signup_summary, run.id] }
+    context.dataload_all(Sources::ModelPermission, Run, keys)
+  end
 
   def current_ability_can_signup_summary_run
     dataloader.with(Sources::ModelPermission, Run).load([pundit_user, :signup_summary, object.id])

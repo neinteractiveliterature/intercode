@@ -58,12 +58,16 @@ class Types::UserConProfileType < Types::BaseObject
       If this profile has a pending order, returns that order. Otherwise, returns null.
     MARKDOWN
   end
-  field :email, String, null: true, description: "This user profile's email address." do
+  field :email, String, resolve_batch: :batch_email, null: true, description: "This user profile's email address." do
     authorize_action :read_email
   end
   field :first_name, String, null: false, description: "This user profile's first name."
   field :gravatar_enabled, Boolean, null: false, description: "Has this user enabled Gravatars for this profile?"
-  field :gravatar_url, String, null: false, description: "The URL of this profile's Gravatar." # rubocop:disable GraphQL/ExtractType
+  field :gravatar_url,
+        String,
+        resolve_batch: :batch_gravatar_url,
+        null: false,
+        description: "The URL of this profile's Gravatar." # rubocop:disable GraphQL/ExtractType
   field :id, ID, null: false, description: "The ID of this profile."
   field :last_name, String, null: false, description: "This user profile's last name."
   field :name, String, null: false, description: "This user profile's full name, including their nickname if present."
@@ -97,7 +101,7 @@ class Types::UserConProfileType < Types::BaseObject
   field :show_nickname_in_bio, Boolean, null: true do
     description "Should this profile's bio use the nickname as part of their name?"
   end
-  field :signup_constraints, Types::UserSignupConstraintsType, null: false do
+  field :signup_constraints, Types::UserSignupConstraintsType, resolve_each: true, null: false do
     description "The current constraints on signups for this user at this convention."
   end
   field :signup_ranked_choices, [Types::SignupRankedChoiceType], association_model: UserConProfile, null: false do
@@ -116,7 +120,7 @@ class Types::UserConProfileType < Types::BaseObject
   field :team_members, [Types::TeamMemberType], null: false do
     description "All the team memberships this profile is in."
   end
-  field :ticket, Types::TicketType, null: true do
+  field :ticket, Types::TicketType, resolve_batch: :batch_ticket, null: true do
     description "This profile's convention ticket, if present."
   end
   field :user_id, ID, null: false do
@@ -169,6 +173,25 @@ class Types::UserConProfileType < Types::BaseObject
     filter_private_attrs(super)
   end
 
+  def self.batch_users(profiles, context)
+    context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :user, profiles)
+  end
+
+  def self.batch_email(profiles, context)
+    batch_users(profiles, context).map(&:email)
+  end
+
+  # gravatar_url reads the profile's user, so that has to be loaded first
+  def self.batch_gravatar_url(profiles, context)
+    batch_users(profiles, context)
+    profiles.map(&:gravatar_url)
+  end
+
+  def self.batch_ticket(profiles, context)
+    tickets = context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :ticket, profiles)
+    tickets.map { |ticket| ticket && policy_for(context, ticket).read? ? ticket : nil }
+  end
+
   def email
     dataloader.with(Sources::ActiveRecordAssociation, UserConProfile, :user).load(object).email
   end
@@ -182,8 +205,8 @@ class Types::UserConProfileType < Types::BaseObject
     self.class.resolve_current_pending_order(object, context)
   end
 
-  def signup_constraints
-    UserSignupConstraints.new(object)
+  each_resolver :signup_constraints do |profile, _context|
+    UserSignupConstraints.new(profile)
   end
 
   def staff_positions
