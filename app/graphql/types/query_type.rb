@@ -17,7 +17,10 @@ class Types::QueryType < Types::BaseObject
     argument :id, ID, required: true, description: "The ID of the email route to find."
   end
 
-  field :convention_by_request_host, Types::ConventionType, null: false do
+  field :convention_by_request_host,
+        Types::ConventionType,
+        resolve_static: :resolve_convention_by_request_host,
+        null: false do
     description <<~MARKDOWN
       Returns the convention associated with the domain name of this HTTP request. If one is not
       present, the request will error out. (For a version that will return null instead of
@@ -196,12 +199,16 @@ represented as a JSON object."
     Convention.find_by!(domain:)
   end
 
-  def convention_by_request_host
+  def self.resolve_convention_by_request_host(context)
     unless context[:convention]
       raise ActiveRecord::RecordNotFound,
             "The host name #{context[:controller].request.host} does not belong to a convention"
     end
     context[:convention]
+  end
+
+  def convention_by_request_host
+    self.class.resolve_convention_by_request_host(context)
   end
 
   def convention_by_request_host_if_present

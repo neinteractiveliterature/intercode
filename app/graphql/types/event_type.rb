@@ -8,7 +8,7 @@ class Types::EventType < Types::BaseObject
 
   field :id, ID, null: false, description: "The ID of this event"
 
-  field :runs, [Types::RunType], null: false, description: "The runs of this event" do
+  field :runs, [Types::RunType], resolve_batch: :batch_runs, null: false, description: "The runs of this event" do
     argument :exclude_conflicts,
              Boolean,
              required: false,
@@ -69,7 +69,11 @@ class Types::EventType < Types::BaseObject
 
   field :total_slots, Integer, null: true, description: "The total number of slots available for this event"
 
-  field :short_blurb_html, String, null: true, description: "The short blurb for this event rendered as HTML"
+  field :short_blurb_html,
+        String,
+        resolve_batch: :batch_short_blurb_html,
+        null: true,
+        description: "The short blurb for this event rendered as HTML"
 
   field :description_html, String, null: true, description: "The description of this event rendered as HTML"
 
@@ -77,7 +81,11 @@ class Types::EventType < Types::BaseObject
     authorize_action :read_admin_notes
   end
 
-  field :my_rating, Integer, null: true, description: "The current user's rating for this event (1 or -1)"
+  field :my_rating,
+        Integer,
+        resolve_batch: :batch_my_rating,
+        null: true,
+        description: "The current user's rating for this event (1 or -1)"
 
   field :form_response_changes,
         [Types::FormResponseChangeType],
@@ -136,9 +144,19 @@ class Types::EventType < Types::BaseObject
         null: false,
         description: "The category of this event"
 
+  # Loads what #form needs for several events at once
+  def self.preload_forms(events, context)
+    categories = context.dataload_all(Sources::ActiveRecordAssociation, Event, :event_category, events)
+    context.dataload_all(Sources::ActiveRecordAssociation, EventCategory, :event_form, categories)
+  end
+
   def form
     event_category = dataloader.with(Sources::ActiveRecordAssociation, Event, :event_category).load(object)
     dataloader.with(Sources::ActiveRecordAssociation, EventCategory, :event_form).load(event_category)
+  end
+
+  def self.batch_runs(events, context, start: nil, finish: nil, exclude_conflicts: nil)
+    context.dataload_all(Sources::EventRuns, start, finish, exclude_conflicts, context[:pundit_user], events)
   end
 
   def runs(**args)
@@ -173,12 +191,28 @@ class Types::EventType < Types::BaseObject
     policy.total_slots
   end
 
+  def self.short_blurb_markdown_key(event)
+    [[event, "short_blurb_html"], event.short_blurb, event.images_attachments.index_by { |att| att.filename.to_s }]
+  end
+
+  def self.batch_short_blurb_html(events, context)
+    attachments = context.dataload_all(Sources::ActiveRecordAssociation, Event, :images_attachments, events)
+    context.dataload_all(
+      Sources::ActiveRecordAssociation,
+      ActiveStorage::Attachment,
+      :blob,
+      attachments.flat_map(&:to_a)
+    )
+    keys = events.map { |event| short_blurb_markdown_key(event) }
+    context.dataload_all(Sources::Markdown, "event", "No information provided", context[:controller], keys)
+  end
+
   def short_blurb_html
     attachments = dataloader.with(Sources::ActiveRecordAssociation, Event, :images_attachments).load(object)
     _blobs = dataloader.with(Sources::ActiveRecordAssociation, ActiveStorage::Attachment, :blob).load_all(attachments)
 
     dataloader.with(Sources::Markdown, "event", "No information provided", context[:controller]).load(
-      [[object, "short_blurb_html"], object.short_blurb, object.images_attachments.index_by { |att| att.filename.to_s }]
+      self.class.short_blurb_markdown_key(object)
     )
   end
 
@@ -191,9 +225,23 @@ class Types::EventType < Types::BaseObject
     )
   end
 
+  def self.can_read_my_rating?(event, context)
+    rating = EventRating.new(user_con_profile: context[:user_con_profile], event:)
+    EventRatingPolicy.new(context[:pundit_user], rating).read?
+  end
+
+  def self.batch_my_rating(events, context)
+    profile = context[:user_con_profile]
+    return Array.new(events.size) unless profile
+
+    readable = events.select { |event| can_read_my_rating?(event, context) }
+    ratings = readable.zip(context.dataload_all(Sources::EventRating, profile, readable)).to_h
+    events.map { |event| ratings[event] }
+  end
+
   def my_rating
     return nil unless user_con_profile
-    return nil unless EventRatingPolicy.new(pundit_user, EventRating.new(user_con_profile:, event: object)).read?
+    return nil unless self.class.can_read_my_rating?(object, context)
 
     dataloader.with(Sources::EventRating, user_con_profile).load(object)
   end

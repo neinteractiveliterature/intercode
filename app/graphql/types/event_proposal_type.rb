@@ -54,6 +54,12 @@ class Types::EventProposalType < Types::BaseObject
         null: false,
         description: "The convention attendee who submitted this proposal"
 
+  # Loads what #form needs for several proposals at once
+  def self.preload_forms(proposals, context)
+    categories = context.dataload_all(Sources::ActiveRecordAssociation, EventProposal, :event_category, proposals)
+    context.dataload_all(Sources::ActiveRecordAssociation, EventCategory, :event_proposal_form, categories)
+  end
+
   def form
     event_category = dataloader.with(Sources::ActiveRecordAssociation, EventProposal, :event_category).load(object)
     dataloader.with(Sources::ActiveRecordAssociation, EventCategory, :event_proposal_form).load(event_category)

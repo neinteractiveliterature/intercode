@@ -15066,7 +15066,7 @@
             },
             {
               "name": "current_user_form_item_viewer_role",
-              "description": null,
+              "description": "The role you have when reading this response, which decides which values you can see",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -15082,7 +15082,7 @@
             },
             {
               "name": "current_user_form_item_writer_role",
-              "description": null,
+              "description": "The role you have when changing this response, which decides which values you can edit",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -15162,11 +15162,11 @@
             },
             {
               "name": "form_response_attrs_json",
-              "description": null,
+              "description": "The values of this form response, keyed by form item identifier",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
@@ -15195,11 +15195,11 @@
             },
             {
               "name": "form_response_attrs_json_with_rendered_markdown",
-              "description": null,
+              "description": "The values of this form response, with Markdown values rendered as HTML",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
@@ -16326,7 +16326,7 @@
             },
             {
               "name": "current_user_form_item_viewer_role",
-              "description": null,
+              "description": "The role you have when reading this response, which decides which values you can see",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16342,7 +16342,7 @@
             },
             {
               "name": "current_user_form_item_writer_role",
-              "description": null,
+              "description": "The role you have when changing this response, which decides which values you can edit",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -16398,11 +16398,11 @@
             },
             {
               "name": "form_response_attrs_json",
-              "description": null,
+              "description": "The values of this form response, keyed by form item identifier",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
@@ -16431,11 +16431,11 @@
             },
             {
               "name": "form_response_attrs_json_with_rendered_markdown",
-              "description": null,
+              "description": "The values of this form response, with Markdown values rendered as HTML",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
@@ -41263,7 +41263,7 @@
             },
             {
               "name": "current_user_form_item_viewer_role",
-              "description": null,
+              "description": "The role you have when reading this response, which decides which values you can see",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -41279,7 +41279,7 @@
             },
             {
               "name": "current_user_form_item_writer_role",
-              "description": null,
+              "description": "The role you have when changing this response, which decides which values you can edit",
               "args": [],
               "type": {
                 "kind": "NON_NULL",
@@ -41323,11 +41323,11 @@
             },
             {
               "name": "form_response_attrs_json",
-              "description": null,
+              "description": "The values of this form response, keyed by form item identifier",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
@@ -41356,11 +41356,11 @@
             },
             {
               "name": "form_response_attrs_json_with_rendered_markdown",
-              "description": null,
+              "description": "The values of this form response, with Markdown values rendered as HTML",
               "args": [
                 {
                   "name": "itemIdentifiers",
-                  "description": null,
+                  "description": "Only include these form items",
                   "type": {
                     "kind": "LIST",
                     "name": null,
