@@ -8,7 +8,7 @@ require "prism"
 #
 # This only covers what queries can reach, since mutations stay on the original engine.  It also can't tell whether a
 # field with no resolver method works on the new engine: one backed by a Hash needs hash_key:, for example.  Running the
-# tests with GRAPHQL_EXECUTION_NEXT=1 is how to find those.
+# tests with GRAPHQL_EXECUTION_NEXT=1 is how to find those, and CI does.
 class ExecutionNextCoverageTest < ActiveSupport::TestCase
   # Execution modes that don't depend on a resolver method on an instance of the type.  resolve_legacy_instance_method
   # is deliberately missing: it can't batch Dataloader calls, and GraphQL-Ruby plans to remove it.
