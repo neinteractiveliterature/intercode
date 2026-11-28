@@ -61,21 +61,7 @@ class Types::PageType < Types::BaseObject
     context.dataloader.with(Sources::CmsPageContent, rendering_context).load(page)
   end
 
-  def self.batch_current_ability_can_update(pages, context)
-    keys = pages.map { |page| [context[:pundit_user], :update, page.id] }
-    context.dataload_all(Sources::ModelPermission, Page, [:parent], keys)
-  end
+  model_permission_resolver :current_ability_can_update, Page, :update, includes: [:parent]
 
-  def current_ability_can_update
-    dataloader.with(Sources::ModelPermission, Page, [:parent]).load([pundit_user, :update, object.id])
-  end
-
-  def self.batch_current_ability_can_delete(pages, context)
-    keys = pages.map { |page| [context[:pundit_user], :destroy, page.id] }
-    context.dataload_all(Sources::ModelPermission, Page, [:parent], keys)
-  end
-
-  def current_ability_can_delete
-    dataloader.with(Sources::ModelPermission, Page, [:parent]).load([pundit_user, :destroy, object.id])
-  end
+  model_permission_resolver :current_ability_can_delete, Page, :destroy, includes: [:parent]
 end

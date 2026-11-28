@@ -11,7 +11,7 @@ class Types::MailingListsType < Types::BaseObject
     authorize_action :read_team_members_mailing_list
   end
 
-  field :team_members, Types::MailingListsResultType, null: false do
+  field :team_members, Types::MailingListsResultType, resolve_each: true, null: false do
     description <<~MARKDOWN
       The team members of active events, or the event's own email address for events that have one set as their
       convention mail destination.
@@ -38,7 +38,7 @@ class Types::MailingListsType < Types::BaseObject
     authorize_action :read_user_con_profiles_mailing_list
   end
 
-  field :whos_free, Types::MailingListsResultType, null: false do
+  field :whos_free, Types::MailingListsResultType, resolve_each: true, null: false do
     description <<~MARKDOWN
       Ticketed attendees who have opted in to "who's free" emails and aren't signed up for anything during the given
       time span.
@@ -48,11 +48,11 @@ class Types::MailingListsType < Types::BaseObject
     authorize_action :read_user_con_profiles_mailing_list
   end
 
-  def team_members(event_category_ids: nil)
-    object.team_members(event_category_ids:)
+  each_resolver :team_members do |record, _context, event_category_ids: nil|
+    record.team_members(event_category_ids:)
   end
 
-  def whos_free(start:, finish:)
-    object.whos_free(ScheduledValue::Timespan.new(start:, finish:))
+  each_resolver :whos_free do |record, _context, start:, finish:|
+    record.whos_free(ScheduledValue::Timespan.new(start:, finish:))
   end
 end

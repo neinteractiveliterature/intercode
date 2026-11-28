@@ -42,13 +42,13 @@ module Types::CmsParent
 
   field :id, ID, null: false, description: "The ID of this object."
 
-  field :cms_content_groups, [Types::CmsContentGroupType], null: false do
+  field :cms_content_groups, [Types::CmsContentGroupType], resolve_batch: :batch_cms_content_groups, null: false do
     description <<~MARKDOWN
     Returns all CMS content groups within the current domain.
   MARKDOWN
   end
 
-  field :cms_content_group, Types::CmsContentGroupType, null: false do
+  field :cms_content_group, Types::CmsContentGroupType, resolve_each: true, null: false do
     argument :id, ID, required: true, description: "The ID of the CMS content group to find."
 
     description <<~MARKDOWN
@@ -83,7 +83,7 @@ module Types::CmsParent
     MARKDOWN
   end
 
-  field :cms_layouts, [Types::CmsLayoutType], null: false do
+  field :cms_layouts, [Types::CmsLayoutType], resolve_batch: :batch_cms_layouts, null: false do
     description <<~MARKDOWN
     Returns all CMS layouts within the current domain.
   MARKDOWN
@@ -116,7 +116,7 @@ module Types::CmsParent
   MARKDOWN
   end
 
-  field :default_layout, Types::CmsLayoutType, null: false do
+  field :default_layout, Types::CmsLayoutType, resolve_batch: :batch_default_layout, null: false do
     description <<~MARKDOWN
       Returns the default CMS layout used in this domain.
     MARKDOWN
@@ -132,7 +132,7 @@ module Types::CmsParent
     MARKDOWN
   end
 
-  field :full_text_search, Types::SearchResultType, null: false do
+  field :full_text_search, Types::SearchResultType, resolve_each: true, null: false do
     argument :query, String, required: true, description: "The text to search for."
 
     description <<~MARKDOWN
@@ -140,7 +140,7 @@ module Types::CmsParent
   MARKDOWN
   end
 
-  field :liquid_assigns, [Types::LiquidAssign], null: false do
+  field :liquid_assigns, [Types::LiquidAssign], resolve_each: true, null: false do
     description <<~MARKDOWN
       Returns all the Liquid assigns for regular CMS page rendering in the current domain name.
       This is a combination of globally-accessible Liquid assigns and domain-specific user-defined
@@ -148,13 +148,13 @@ module Types::CmsParent
     MARKDOWN
   end
 
-  field :block_partial, Types::CmsPartialType, null: true do
+  field :block_partial, Types::CmsPartialType, resolve_each: true, null: true do
     description "Returns the content block partial for the given content block name"
 
     argument :name, Types::CmsPartialBlockName, required: true, description: "The name of the content block"
   end
 
-  field :preview_markdown, String, null: false do
+  field :preview_markdown, String, resolve_each: true, null: false do
     argument :markdown, String, required: true, description: "The Markdown content to render."
     argument :event_id,
              ID,
@@ -170,7 +170,7 @@ module Types::CmsParent
   MARKDOWN
   end
 
-  field :preview_liquid, String, null: false do
+  field :preview_liquid, String, resolve_each: true, null: false do
     argument :content, String, required: true, description: "The Liquid content to render."
 
     description <<~MARKDOWN
@@ -189,11 +189,11 @@ module Types::CmsParent
     end
   end
 
-  field :root_page, Types::PageType, null: false do
+  field :root_page, Types::PageType, resolve_batch: :batch_root_page, null: false do
     description "The CMS page used for the root path (/) of this domain."
   end
 
-  field :typeahead_search_cms_content, [Types::CmsContentType], null: false do
+  field :typeahead_search_cms_content, [Types::CmsContentType], resolve_each: true, null: false do
     argument :name,
              String,
              required: false,

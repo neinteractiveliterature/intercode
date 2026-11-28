@@ -1,55 +1,82 @@
 # frozen_string_literal: true
 require "test_helper"
+require "prism"
 
 # GraphQL-Ruby's new engine (execute_next) doesn't call a type's resolver method unless the field says how to.  Without
 # that it calls the method on the underlying object instead, which skips whatever the resolver method does (including
-# any filtering) without raising an error.  So every such field has to be converted before the new engine serves real
-# requests.
-#
-# execution_next_pending_fields.txt lists the fields that still need converting.  It should only ever get shorter, and
-# the new engine must not be turned on until it's empty.  After converting fields, regenerate it with:
-#
-#   UPDATE_PENDING_FIELDS=1 bin/rails test test/graphql/execution_next_coverage_test.rb
+# any filtering) without raising an error.
 #
 # This only covers what queries can reach, since mutations stay on the original engine.  It also can't tell whether a
-# field with no resolver method works on the new engine (for example, one backed by a Hash).  Running the tests with
-# GRAPHQL_EXECUTION_NEXT=1 is how to find those.
+# field with no resolver method works on the new engine: one backed by a Hash needs hash_key:, for example.  Running the
+# tests with GRAPHQL_EXECUTION_NEXT=1 is how to find those.
 class ExecutionNextCoverageTest < ActiveSupport::TestCase
-  PENDING_FIELDS_PATH = File.expand_path("execution_next_pending_fields.txt", __dir__)
-
   # Execution modes that don't depend on a resolver method on an instance of the type.  resolve_legacy_instance_method
   # is deliberately missing: it can't batch Dataloader calls, and GraphQL-Ruby plans to remove it.
   CONVERTED_MODES = %i[resolve_static resolve_each resolve_batch dataload hash_key dig].freeze
 
-  test "the list of fields still to be converted for execute_next is accurate" do
-    pending = pending_fields
-    File.write(PENDING_FIELDS_PATH, pending.map { |name| "#{name}\n" }.join) if ENV["UPDATE_PENDING_FIELDS"]
-    listed = File.readlines(PENDING_FIELDS_PATH, chomp: true)
+  # Modes where execute_next calls a class method, which the original engine's instance method has to share
+  CLASS_METHOD_MODES = %i[resolve_static resolve_each resolve_batch].freeze
 
-    assert_empty pending - listed,
-                 "These fields have a resolver method but don't tell execute_next how to use it.  Add " \
-                   "resolve_static:, resolve_each:, resolve_batch: or dataload: to each one"
-    assert_empty listed - pending, "These fields no longer need converting.  See the top of this file"
+  test "every field with a resolver method tells execute_next how to use it" do
+    unconverted = fields_reachable_from_queries.filter { |type, field| needs_conversion?(type, field) }
+
+    assert_empty field_names(unconverted), "Add resolve_static:, resolve_each:, resolve_batch: or dataload: to these"
+  end
+
+  # Two implementations of a field can drift apart, so that what a viewer may see depends on the engine
+  test "the original engine's resolver methods go through the class methods execute_next uses" do
+    separate =
+      fields_reachable_from_queries.filter do |type, field|
+        CLASS_METHOD_MODES.include?(field.execution_mode) && separate_implementation?(type, field.resolver_method)
+      end
+
+    assert_empty field_names(separate),
+                 "Move the logic into the class method, for example with each_resolver or batch_resolver"
   end
 
   private
 
-  def pending_fields
-    object_types_reachable_from_queries
-      .flat_map do |type|
-        type.fields.values.filter_map do |field|
-          "#{type.graphql_name}.#{field.graphql_name}" if needs_conversion?(type, field)
-        end
-      end
-      .sort
+  def field_names(fields)
+    fields.map { |type, field| "#{type.graphql_name}.#{field.graphql_name}" }.sort
+  end
+
+  def fields_reachable_from_queries
+    object_types_reachable_from_queries.flat_map { |type| type.fields.values.map { |field| [type, field] } }
   end
 
   def needs_conversion?(type, field)
     return false if CONVERTED_MODES.include?(field.execution_mode)
     return true if field.resolver
 
-    method_name = field.resolver_method
-    type.method_defined?(method_name) && !GraphQL::Schema::Object.method_defined?(method_name)
+    resolver_method?(type, field.resolver_method)
+  end
+
+  def resolver_method?(type, name)
+    type.method_defined?(name) && !GraphQL::Schema::Object.method_defined?(name)
+  end
+
+  # Whether the instance method does its own work, rather than calling something on the class
+  def separate_implementation?(type, name)
+    return false unless resolver_method?(type, name)
+
+    file, line = type.instance_method(name).source_location
+    definition_at(file, line).exclude?("self.class")
+  end
+
+  # The source of the def or define_method starting on a line
+  def definition_at(file, line)
+    @syntax_trees ||= {}
+    queue = [@syntax_trees[file] ||= Prism.parse_file(file).value]
+    while (node = queue.shift)
+      return node.slice if defines_method?(node) && node.location.start_line == line
+
+      queue.concat(node.compact_child_nodes)
+    end
+    raise "No method definition found at #{file}:#{line}"
+  end
+
+  def defines_method?(node)
+    node.is_a?(Prism::DefNode) || (node.is_a?(Prism::CallNode) && node.name == :define_method)
   end
 
   def object_types_reachable_from_queries

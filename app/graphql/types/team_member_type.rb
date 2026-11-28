@@ -19,17 +19,20 @@ class Types::TeamMemberType < Types::BaseObject
   field :id, ID, null: false, description: "The ID of this team member"
   field :receive_con_email,
         Boolean,
+        resolve_each: true,
         null: false,
         camelize: false,
         description: "Whether this person gets email from the convention about the event"
   # rubocop:disable-next GraphQL/ExtractType
   field :receive_signup_email,
         Types::ReceiveSignupEmailType,
+        resolve_each: true,
         null: false,
         camelize: false,
         description: "Which signup notifications this person gets by email"
   field :show_email,
         Boolean,
+        resolve_each: true,
         null: false,
         camelize: false,
         description: "Whether to show this person's email address on the event page"
@@ -40,22 +43,20 @@ class Types::TeamMemberType < Types::BaseObject
         camelize: false,
         description: "The profile of this team member"
 
-  def receive_signup_email
-    object.receive_signup_email.upcase
+  each_resolver :receive_signup_email do |record, _context|
+    record.receive_signup_email.upcase
   end
 
   each_resolver :display_team_member do |team_member, _context|
     !!team_member.display
   end
 
-  # rubocop:disable-next Naming/PredicateMethod
-  def show_email
-    !!object.show_email
+  each_resolver :show_email do |record, _context|
+    !!record.show_email
   end
 
-  # rubocop:disable-next Naming/PredicateMethod
-  def receive_con_email
-    !!object.receive_con_email
+  each_resolver :receive_con_email do |record, _context|
+    !!record.receive_con_email
   end
 
   each_resolver :email do |team_member, context|

@@ -1,20 +1,29 @@
 # frozen_string_literal: true
 class Types::StripeAccountType < Types::BaseObject
-  field :id, ID, null: false
+  description "A Stripe account that receives payments for a convention"
+  field :id, ID, null: false, description: "The ID of this Stripe account"
 
-  field :account_onboarding_link, String, null: false do
-    argument :base_url, String, required: true, camelize: false
+  field :account_onboarding_link,
+        String,
+        resolve_each: true,
+        null: false,
+        description: "A link for setting up the account on Stripe" do
+    argument :base_url,
+             String,
+             required: true,
+             camelize: false,
+             description: "The URL of the site to return to afterwards"
   end
 
-  field :charges_enabled, Boolean, null: false
-  field :display_name, String, null: true
-  field :email, String, null: true, hash_key: "email"
+  field :charges_enabled, Boolean, null: false, description: "Whether the account can accept charges"
+  field :display_name, String, resolve_each: true, null: true, description: "The name of the account as shown in Stripe"
+  field :email, String, null: true, hash_key: "email", description: "The email address of the account"
 
-  def display_name
-    object.settings&.dashboard&.display_name
+  each_resolver :display_name do |record, _context|
+    record.settings&.dashboard&.display_name
   end
 
-  def account_onboarding_link(base_url:)
+  each_resolver :account_onboarding_link do |record, _context, base_url:|
     refresh_url = URI.parse(base_url)
     refresh_url.path = "/stripe_account/refresh"
 
@@ -22,7 +31,7 @@ class Types::StripeAccountType < Types::BaseObject
     return_url.path = "/stripe_account/return"
 
     Stripe::AccountLink.create(
-      { account: object.id, refresh_url: refresh_url.to_s, return_url: return_url.to_s, type: "account_onboarding" }
+      { account: record.id, refresh_url: refresh_url.to_s, return_url: return_url.to_s, type: "account_onboarding" }
     ).url
   end
 end

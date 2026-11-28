@@ -4,7 +4,7 @@ class Types::TicketType < Types::BaseObject
   field :convention,
         Types::ConventionType,
         null: false,
-        resolve_batch: :batch_conventions,
+        resolve_batch: :batch_convention,
         description: "The convention this ticket is for"
   field :created_at, Types::DateType, null: false, description: "When this ticket was created"
   field :id, ID, null: false, description: "The ID of this ticket"
@@ -38,13 +38,8 @@ class Types::TicketType < Types::BaseObject
   authorize_record
 
   # A ticket's convention is its profile's convention, so it's loaded in two steps
-  def self.batch_conventions(tickets, context)
+  batch_resolver :convention do |tickets, context|
     profiles = context.dataload_all(Sources::ActiveRecordAssociation, Ticket, :user_con_profile, tickets)
     context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :convention, profiles)
-  end
-
-  def convention
-    profile = dataloader.with(Sources::ActiveRecordAssociation, Ticket, :user_con_profile).load(object)
-    dataloader.with(Sources::ActiveRecordAssociation, UserConProfile, :convention).load(profile)
   end
 end

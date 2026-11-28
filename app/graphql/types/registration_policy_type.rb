@@ -69,15 +69,9 @@ class Types::RegistrationPolicyType < Types::BaseObject
 
   # A field computed from the policy's buckets, which have to be loaded first
   def self.bucket_derived_field(name, reader)
-    batch_method = :"batch_#{name}"
-    define_singleton_method batch_method do |policies, context|
+    batch_resolver name do |policies, context|
       context.dataload_all(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets, policies)
       policies.map(&reader)
-    end
-
-    define_method name do
-      buckets
-      object.public_send(reader)
     end
   end
 

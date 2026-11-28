@@ -8,6 +8,7 @@ class Types::OrganizationType < Types::BaseObject
         description: "The conventions this organization runs"
   field :current_ability_can_manage_access,
         Boolean,
+        resolve_each: true,
         null: false,
         description: "Whether you can manage who has access to this organization"
   field :id, ID, null: false, description: "The ID of this organization"
@@ -19,8 +20,7 @@ class Types::OrganizationType < Types::BaseObject
         camelize: false,
         description: "The roles within this organization"
 
-  # rubocop:disable-next Naming/PredicateMethod
-  def current_ability_can_manage_access
-    policy(OrganizationRole.new(organization_id: object.id)).manage?
+  each_resolver :current_ability_can_manage_access do |record, context|
+    policy_for(context, OrganizationRole.new(organization_id: record.id)).manage?
   end
 end

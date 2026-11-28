@@ -18,6 +18,10 @@ class Types::BaseObject < GraphQL::Schema::Object
     Pundit.policy(context[:pundit_user], record)
   end
 
+  def self.policy_scope_for(context, scope)
+    Pundit.policy_scope(context[:pundit_user], scope)
+  end
+
   # For a field whose value depends only on the request.  The block is the class method that execute_next calls (declare
   # the field with resolve_static: true), and the method for the original engine delegates to it.
   def self.static_resolver(name, &)
@@ -31,8 +35,29 @@ class Types::BaseObject < GraphQL::Schema::Object
     define_method(name) { |**args| self.class.public_send(name, object, context, **args) }
   end
 
+  # For a field that loads data.  The block takes every object being resolved at once and returns their values in order,
+  # as batch_<name> for execute_next (declare the field with resolve_batch: :batch_<name>).  The method for the original
+  # engine calls it with just its own object, and Dataloader still batches across objects.
+  def self.batch_resolver(name, &)
+    define_singleton_method(:"batch_#{name}", &)
+    define_method(name) { |**args| self.class.public_send(:"batch_#{name}", [object], context, **args).first }
+  end
+
+  # For a field that a Dataloader source resolves from the record alone
+  def self.source_resolver(name, source, *batch_args)
+    batch_resolver(name) { |records, context| context.dataload_all(source, *batch_args, records) }
+  end
+
+  # Whether the current user may perform an action on each record, such as for current_ability_can_update
+  def self.model_permission_resolver(name, model, action, includes: nil)
+    batch_resolver name do |records, context|
+      keys = records.map { |record| [context[:pundit_user], action, record.id] }
+      context.dataload_all(Sources::ModelPermission, *[model, includes].compact, keys)
+    end
+  end
+
   def self.pagination_field(name, pagination_type, filters_input_type, **, &block)
-    field(name, pagination_type, null: false, **) do
+    field(name, pagination_type, null: false, resolve_each: true, **) do
       argument :filters, filters_input_type, required: false do
         description "Filters to restrict what items will appear in the result set."
       end

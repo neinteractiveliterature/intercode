@@ -9,11 +9,13 @@ class Types::FormType < Types::BaseObject
         description: "The event categories that use this as their event form"
   field :export_json,
         Types::JSON,
+        resolve_each: true,
         null: false,
         camelize: false,
         description: "The whole form definition as JSON, for exporting"
   field :form_section,
         Types::FormSectionType,
+        resolve_each: true,
         null: false,
         camelize: false,
         description: "A single section of this form by ID" do
@@ -45,11 +47,11 @@ class Types::FormType < Types::BaseObject
 
   authorize_record
 
-  def form_section(id:)
-    object.form_sections.find(id)
+  each_resolver :form_section do |record, _context, id:|
+    record.form_sections.find(id)
   end
 
-  def export_json
-    FormExportPresenter.new(object).as_json
+  each_resolver :export_json do |record, _context|
+    FormExportPresenter.new(record).as_json
   end
 end

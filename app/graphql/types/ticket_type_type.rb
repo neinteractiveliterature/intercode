@@ -7,6 +7,7 @@ class Types::TicketTypeType < Types::BaseObject
 
   field :maximum_event_provided_tickets,
         Integer,
+        resolve_each: true,
         null: false,
         description: "How many of these tickets an event can provide to its team members" do
     argument :event_id,
@@ -18,6 +19,7 @@ class Types::TicketTypeType < Types::BaseObject
 
   field :parent,
         Types::TicketTypeParentType,
+        resolve_batch: :batch_parent,
         null: false,
         description: "The convention or event this ticket type belongs to"
 
@@ -44,18 +46,18 @@ class Types::TicketTypeType < Types::BaseObject
         null: false,
         description: "The products that sell this type of ticket"
 
-  def maximum_event_provided_tickets(**args)
+  each_resolver :maximum_event_provided_tickets do |record, _context, **args|
     if args[:event_id]
-      object.maximum_event_provided_tickets_for_event_id(args[:event_id])
+      record.maximum_event_provided_tickets_for_event_id(args[:event_id])
     else
-      object.maximum_event_provided_tickets
+      record.maximum_event_provided_tickets
     end
   end
 
   # Force convention and parent loaders to resolve before calling `parent`, effectively emulating an eager load
-  def parent
-    convention
-    event
-    object.parent
+  batch_resolver :parent do |ticket_types, context|
+    context.dataload_all(Sources::ActiveRecordAssociation, TicketType, :convention, ticket_types)
+    context.dataload_all(Sources::ActiveRecordAssociation, TicketType, :event, ticket_types)
+    ticket_types.map(&:parent)
   end
 end

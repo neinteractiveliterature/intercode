@@ -1,20 +1,26 @@
 # frozen_string_literal: true
 class Types::CmsVariable < Types::BaseObject
-  field :current_ability_can_delete, Boolean, null: false
-  field :current_ability_can_update, Boolean, null: false
-  field :id, ID, null: false
-  field :key, String, null: false
-  field :value_json, String, null: false, camelize: false
+  description "A named value that CMS content can read"
+  field :current_ability_can_delete,
+        Boolean,
+        resolve_batch: :batch_current_ability_can_delete,
+        null: false,
+        description: "Whether you can delete this variable"
+  # rubocop:disable-next GraphQL/ExtractType
+  field :current_ability_can_update,
+        Boolean,
+        resolve_batch: :batch_current_ability_can_update,
+        null: false,
+        description: "Whether you can edit this variable"
+  field :id, ID, null: false, description: "The ID of this variable"
+  field :key, String, null: false, description: "The name of this variable"
+  field :value_json, String, resolve_each: true, null: false, camelize: false, description: "The value, encoded as JSON"
 
-  def current_ability_can_update
-    dataloader.with(Sources::ModelPermission, ::CmsVariable).load([pundit_user, :update, object.id])
-  end
+  model_permission_resolver :current_ability_can_update, ::CmsVariable, :update
 
-  def current_ability_can_delete
-    dataloader.with(Sources::ModelPermission, ::CmsVariable).load([pundit_user, :destroy, object.id])
-  end
+  model_permission_resolver :current_ability_can_delete, ::CmsVariable, :destroy
 
-  def value_json
-    object.value.to_json
+  each_resolver :value_json do |record, _context|
+    record.value.to_json
   end
 end

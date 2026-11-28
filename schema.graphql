@@ -107,12 +107,48 @@ type AcceptSignupRequestPayload {
   signup_request: SignupRequest!
 }
 
+"""
+An uploaded file
+"""
 type ActiveStorageAttachment {
+  """
+  The size of the file in bytes
+  """
   byte_size: Int!
+
+  """
+  The MIME type of the file
+  """
   content_type: String!
+
+  """
+  The name the file was uploaded with
+  """
   filename: String!
+
+  """
+  The ID of this file
+  """
   id: ID!
-  resized_url(maxHeight: Int!, maxWidth: Int!): String
+
+  """
+  A URL for a copy of this image no larger than the given size
+  """
+  resized_url(
+    """
+    The tallest the image may be, in pixels
+    """
+    maxHeight: Int!
+
+    """
+    The widest the image may be, in pixels
+    """
+    maxWidth: Int!
+  ): String
+
+  """
+  A URL for downloading the file
+  """
   url: String!
 }
 
@@ -273,20 +309,60 @@ type CancelOrderPayload {
   order: Order!
 }
 
+"""
+How many signups of a state were a person's nth choice
+"""
 type ChoiceCount {
+  """
+  Which choice this was, counting from 1
+  """
   choice: Int!
+
+  """
+  The number of signups
+  """
   count: Int!
+
+  """
+  The state of the signups
+  """
   state: SignupState!
 }
 
 union CmsContent = CmsLayout | CmsPartial | Page
 
+"""
+A named set of CMS content, used to grant permissions on all of it at once
+"""
 type CmsContentGroup {
+  """
+  The content in this group
+  """
   contents: [CmsContent!]!
+
+  """
+  Whether you can delete this group
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  Whether you can edit this group
+  """
   current_ability_can_update: Boolean!
+
+  """
+  The ID of this content group
+  """
   id: ID!
+
+  """
+  The name of this group
+  """
   name: String!
+
+  """
+  The permissions granted on this group
+  """
   permissions: [Permission!]!
 }
 
@@ -306,18 +382,58 @@ enum CmsContentTypeIndicator {
   Page
 }
 
+"""
+A file uploaded to a CMS site
+"""
 type CmsFile {
+  """
+  Whether you can delete this file
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  The uploaded file
+  """
   file: ActiveStorageAttachment!
+
+  """
+  The ID of this CMS file
+  """
   id: ID!
 }
 
+"""
+A saved GraphQL query that CMS content can run
+"""
 type CmsGraphqlQuery {
+  """
+  Notes about this query, visible only to people who can edit it
+  """
   admin_notes: String
+
+  """
+  Whether you can delete this query
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  Whether you can edit this query
+  """
   current_ability_can_update: Boolean!
+
+  """
+  The ID of this query
+  """
   id: ID!
+
+  """
+  The name CMS content uses to refer to this query
+  """
   identifier: String!
+
+  """
+  The GraphQL document
+  """
   query: String!
 }
 
@@ -616,17 +732,43 @@ interface CmsParent {
   ): [CmsContent!]!
 }
 
+"""
+A reusable piece of Liquid that CMS content can include
+"""
 type CmsPartial {
+  """
+  Notes about this partial, visible only to people who can edit it
+  """
   admin_notes: String
+
+  """
+  The Liquid source of this partial
+  """
   content: String
 
   """
   The rendered content of this partial, in HTML format
   """
   content_html: String!
+
+  """
+  Whether you can delete this partial
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  Whether you can edit this partial
+  """
   current_ability_can_update: Boolean!
+
+  """
+  The ID of this partial
+  """
   id: ID!
+
+  """
+  The name CMS content uses to include this partial
+  """
   name: String
 }
 
@@ -657,11 +799,33 @@ input CmsPartialInput {
   name: String
 }
 
+"""
+A named value that CMS content can read
+"""
 type CmsVariable {
+  """
+  Whether you can delete this variable
+  """
   current_ability_can_delete: Boolean!
+
+  """
+  Whether you can edit this variable
+  """
   current_ability_can_update: Boolean!
+
+  """
+  The ID of this variable
+  """
   id: ID!
+
+  """
+  The name of this variable
+  """
   key: String!
+
+  """
+  The value, encoded as JSON
+  """
   value_json: String!
 }
 
@@ -1354,6 +1518,10 @@ type Convention implements CmsParent {
     """
     sort: [SortInput!]
   ): SignupChangesPagination!
+
+  """
+  The number of signups in one state
+  """
   signup_counts_by_state: [SignupCountByState!]!
 
   """
@@ -4601,13 +4769,33 @@ type EventProposalsPagination implements PaginationInterface {
   total_pages: Int!
 }
 
+"""
+The tickets provided by one event
+"""
 type EventProvidedTicketList {
+  """
+  The event that provided the tickets
+  """
   provided_by_event: Event!
+
+  """
+  The tickets it provided
+  """
   tickets: [Ticket!]!
 }
 
+"""
+An event with how many of its signups were each choice
+"""
 type EventWithChoiceCounts {
+  """
+  The counts of signups by choice and state
+  """
   choice_counts: [ChoiceCount!]!
+
+  """
+  The event
+  """
   event: Event!
 }
 
@@ -5120,10 +5308,28 @@ type MarkOrderPaidPayload {
   order: Order!
 }
 
+"""
+An event-specific limit on how many tickets of a type the event can provide
+"""
 type MaximumEventProvidedTicketsOverride {
+  """
+  The event this limit applies to
+  """
   event: Event!
+
+  """
+  The ID of this override
+  """
   id: ID!
+
+  """
+  The number of tickets the event can provide
+  """
   override_value: Int!
+
+  """
+  The kind of ticket this limit applies to
+  """
   ticket_type: TicketType!
 }
 
@@ -6733,8 +6939,18 @@ input OrderInput {
   payment_note: String
 }
 
+"""
+How many of something have been ordered in orders of one status
+"""
 type OrderQuantityByStatus {
+  """
+  The number ordered
+  """
   quantity: Int!
+
+  """
+  The status of the orders
+  """
   status: String!
 }
 
@@ -8670,10 +8886,28 @@ type RunsPagination implements PaginationInterface {
   total_pages: Int!
 }
 
+"""
+How many of a product were sold at a particular price
+"""
 type SalesCountByProductAndPaymentAmount {
+  """
+  The number sold
+  """
   count: Int!
+
+  """
+  The price paid for each
+  """
   payment_amount: Money!
+
+  """
+  The product that was sold
+  """
   product: Product!
+
+  """
+  The status of the orders counted
+  """
   status: OrderStatus!
 }
 
@@ -9097,8 +9331,18 @@ type SignupChangesPagination implements PaginationInterface {
   total_pages: Int!
 }
 
+"""
+The number of signups in one state
+"""
 type SignupCountByState {
+  """
+  The number of signups
+  """
   count: Int!
+
+  """
+  The state
+  """
   state: SignupState!
 }
 
@@ -9710,11 +9954,38 @@ input StaffPositionInput {
   visible: Boolean
 }
 
+"""
+A Stripe account that receives payments for a convention
+"""
 type StripeAccount {
-  account_onboarding_link(base_url: String!): String!
+  """
+  A link for setting up the account on Stripe
+  """
+  account_onboarding_link(
+    """
+    The URL of the site to return to afterwards
+    """
+    base_url: String!
+  ): String!
+
+  """
+  Whether the account can accept charges
+  """
   charges_enabled: Boolean!
+
+  """
+  The name of the account as shown in Stripe
+  """
   display_name: String
+
+  """
+  The email address of the account
+  """
   email: String
+
+  """
+  The ID of this Stripe account
+  """
   id: ID!
 }
 
@@ -9882,9 +10153,23 @@ type Ticket {
   user_con_profile: UserConProfile!
 }
 
+"""
+How many tickets of a type were sold at a particular price
+"""
 type TicketCountByTypeAndPaymentAmount {
+  """
+  The number of tickets
+  """
   count: Int!
+
+  """
+  The price paid for each
+  """
   payment_amount: Money!
+
+  """
+  The kind of ticket
+  """
   ticket_type: TicketType!
 }
 
