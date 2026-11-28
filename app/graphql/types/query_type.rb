@@ -4,7 +4,7 @@ class Types::QueryType < Types::BaseObject
 
   field_class Types::BaseField # Camelize fields in this type
 
-  field :convention_by_domain, Types::ConventionType, null: false do
+  field :convention_by_domain, Types::ConventionType, resolve_each: true, null: false do
     argument :domain, String, required: true, description: "The domain name to find a convention by."
 
     description <<~MARKDOWN
@@ -12,7 +12,7 @@ class Types::QueryType < Types::BaseObject
   MARKDOWN
   end
 
-  field :email_route, Types::EmailRouteType, null: false, camelize: false do
+  field :email_route, Types::EmailRouteType, resolve_each: true, null: false, camelize: false do
     description "Returns a global email route by ID."
     argument :id, ID, required: true, description: "The ID of the email route to find."
   end
@@ -35,7 +35,7 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :convention_by_oauth_return_if_present, Types::ConventionType, null: true do
+  field :convention_by_oauth_return_if_present, Types::ConventionType, resolve_each: true, null: true do
     description <<~MARKDOWN
       Returns the convention associated with the current OAuth sign-in flow, if any. Parses the
       `redirect_uri` from the stored OAuth return URL in the session to determine which convention
@@ -44,7 +44,7 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :oauth_application_by_current_request, Types::AuthorizedApplicationType, null: true do
+  field :oauth_application_by_current_request, Types::AuthorizedApplicationType, resolve_each: true, null: true do
     description <<~MARKDOWN
       Returns the OAuth application initiating the current sign-in flow, if any. Parses the
       `client_id` from the stored OAuth return URL in the session or params to identify which
@@ -52,14 +52,14 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :convention_by_id, Types::ConventionType, null: false do
+  field :convention_by_id, Types::ConventionType, resolve_each: true, null: false do
     argument :id, ID, required: false, camelize: true
     description <<~MARKDOWN
     Finds a convention by ID. If a matching one can't be found, the request will error out.
   MARKDOWN
   end
 
-  field :my_authorized_applications, [Types::AuthorizedApplicationType], null: false do
+  field :my_authorized_applications, [Types::AuthorizedApplicationType], resolve_each: true, null: false do
     description <<~MARKDOWN
       Returns the authorized OAuth applications for the current user. If no user is signed in,
       returns null.
@@ -79,7 +79,7 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :cms_parent_by_domain, Types::CmsParent, null: false do
+  field :cms_parent_by_domain, Types::CmsParent, resolve_each: true, null: false do
     argument :domain, String, required: true
 
     description <<~MARKDOWN
@@ -104,6 +104,7 @@ class Types::QueryType < Types::BaseObject
 
   field :account_form_content_html,
         String,
+        resolve_each: true,
         null: true,
         deprecation_reason: "Please use the blockPartial field of CmsParent instead." do
     description <<~MARKDOWN
@@ -122,17 +123,17 @@ class Types::QueryType < Types::BaseObject
     MARKDOWN
   end
 
-  field :oauth_applications, [Types::OAuthApplicationType], null: false, camelize: false do
+  field :oauth_applications, [Types::OAuthApplicationType], resolve_each: true, null: false, camelize: false do
     description "Returns all OAuth2 applications registered in this Intercode instance (site admin only)."
   end
 
-  field :notification_events, [Types::NotificationEventType], null: false do
+  field :notification_events, [Types::NotificationEventType], resolve_each: true, null: false do
     description <<~MARKDOWN
       Returns a list of all notification events that are available in this instance of Intercode.
     MARKDOWN
   end
 
-  field :oauth_pre_auth, Types::JSON, null: false do
+  field :oauth_pre_auth, Types::JSON, resolve_each: true, null: false do
     argument :query_params,
              Types::JSON,
              required: true,
@@ -157,7 +158,7 @@ represented as a JSON object."
     MARKDOWN
   end
 
-  field :organizations, [Types::OrganizationType], null: false do
+  field :organizations, [Types::OrganizationType], resolve_each: true, null: false do
     description <<~MARKDOWN
     Returns all organizations in the database.
   MARKDOWN
@@ -177,7 +178,7 @@ represented as a JSON object."
     description "Returns a list of all supported currency codes"
   end
 
-  field :user, Types::UserType, null: false do
+  field :user, Types::UserType, resolve_each: true, null: false do
     argument :id, ID, required: false, description: "The ID of the user to find.", camelize: true
 
     description <<~MARKDOWN
@@ -185,7 +186,7 @@ represented as a JSON object."
   MARKDOWN
   end
 
-  field :users, [Types::UserType], null: false do
+  field :users, [Types::UserType], resolve_each: true, null: false do
     argument :ids, [ID], required: false, description: "The IDs of the users to find."
 
     description <<~MARKDOWN
@@ -193,7 +194,7 @@ represented as a JSON object."
   MARKDOWN
   end
 
-  def convention_by_domain(domain:)
+  each_resolver :convention_by_domain do |_root, context, domain:|
     return context[:convention] if context[:convention]&.domain == domain
 
     Convention.find_by!(domain:)
@@ -215,7 +216,7 @@ represented as a JSON object."
     context[:convention]
   end
 
-  def convention_by_oauth_return_if_present
+  each_resolver :convention_by_oauth_return_if_present do |_root, context|
     return_to = context[:controller].session[:user_return_to] || context[:controller].params[:user_return_to]
     return unless return_to
 
@@ -229,7 +230,7 @@ represented as a JSON object."
     nil
   end
 
-  def oauth_application_by_current_request
+  each_resolver :oauth_application_by_current_request do |_root, context|
     return_to = context[:controller].session[:user_return_to] || context[:controller].params[:user_return_to]
     return unless return_to
 
@@ -242,7 +243,7 @@ represented as a JSON object."
     nil
   end
 
-  def convention_by_id(id: nil)
+  each_resolver :convention_by_id do |_root, _context, id: nil|
     Convention.find(id)
   end
 
@@ -256,9 +257,9 @@ represented as a JSON object."
     MARKDOWN
   end
 
-  def conventions_paginated(**args)
+  each_resolver :conventions_paginated do |_root, context, **args|
     Tables::ConventionsTableResultsPresenter.new(
-      policy_scope(Convention.all),
+      policy_scope_for(context, Convention.all),
       args[:filters].to_h,
       args[:sort]
     ).paginate(page: args[:page], per_page: args[:per_page])
@@ -274,21 +275,21 @@ represented as a JSON object."
     MARKDOWN
   end
 
-  def email_routes_paginated(**args)
+  each_resolver :email_routes_paginated do |_root, context, **args|
     Tables::EmailRoutesTableResultsPresenter.new(
-      policy_scope(EmailRoute.all),
+      policy_scope_for(context, EmailRoute.all),
       args[:filters].to_h,
       args[:sort]
     ).paginate(page: args[:page], per_page: args[:per_page])
   end
 
-  def email_route(id:)
+  each_resolver :email_route do |_root, _context, id:|
     EmailRoute.find(id)
   end
 
-  def my_authorized_applications
-    return [] unless current_user
-    Doorkeeper.config.application_model.authorized_for(current_user)
+  each_resolver :my_authorized_applications do |_root, context|
+    return [] unless context[:current_user]
+    Doorkeeper.config.application_model.authorized_for(context[:current_user])
   end
 
   static_resolver :current_user do |context|
@@ -299,15 +300,15 @@ represented as a JSON object."
     context[:convention] || RootSite.instance
   end
 
-  def cms_parent_by_domain(domain:)
-    Convention.find_by(domain:) || root_site
+  each_resolver :cms_parent_by_domain do |_root, _context, domain:|
+    Convention.find_by(domain:) || RootSite.instance
   end
 
   static_resolver :current_ability do |context|
     context[:pundit_user]
   end
 
-  def notification_events
+  each_resolver :notification_events do |_root, _context|
     Notifier::NOTIFICATIONS_CONFIG
       .fetch("categories")
       .flat_map do |category|
@@ -331,7 +332,7 @@ represented as a JSON object."
     context[:assumed_identity_from_profile]
   end
 
-  def account_form_content_html
+  each_resolver :account_form_content_html do |_root, context|
     partial = CmsPartial.global.find_by(name: "account_form_text")
     return nil unless partial
     context[:cadmus_renderer].render(Liquid::Template.parse(partial.content), :html)
@@ -341,11 +342,11 @@ represented as a JSON object."
     Doorkeeper.config.application_model.any?
   end
 
-  def oauth_applications
-    policy_scope(OAuthApplication).order(:name)
+  each_resolver :oauth_applications do |_root, context|
+    policy_scope_for(context, OAuthApplication).order(:name)
   end
 
-  def oauth_pre_auth(query_params:)
+  each_resolver :oauth_pre_auth do |_root, _context, query_params:|
     pre_auth =
       Doorkeeper::OAuth::PreAuthorization.new(
         Doorkeeper.configuration,
@@ -355,8 +356,8 @@ represented as a JSON object."
     pre_auth.as_json({})
   end
 
-  def organizations
-    policy_scope(Organization.all)
+  each_resolver :organizations do |_root, context|
+    policy_scope_for(context, Organization.all)
   end
 
   static_resolver :root_site do |_context|
@@ -378,18 +379,19 @@ represented as a JSON object."
     MARKDOWN
   end
 
-  def users_paginated(**args)
-    Tables::UsersTableResultsPresenter.new(policy_scope(User.all), args[:filters].to_h, args[:sort]).paginate(
-      page: args[:page],
-      per_page: args[:per_page]
-    )
+  each_resolver :users_paginated do |_root, context, **args|
+    Tables::UsersTableResultsPresenter.new(
+      policy_scope_for(context, User.all),
+      args[:filters].to_h,
+      args[:sort]
+    ).paginate(page: args[:page], per_page: args[:per_page])
   end
 
-  def user(id: nil)
+  each_resolver :user do |_root, _context, id: nil|
     User.find(id)
   end
 
-  def users(ids: nil)
+  each_resolver :users do |_root, _context, ids: nil|
     raise GraphQL::ExecutionError, "Can't retrieve more than 25 users in a single query" if ids.size > 25
 
     User.find(ids)

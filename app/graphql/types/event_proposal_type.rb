@@ -8,7 +8,11 @@ class Types::EventProposalType < Types::BaseObject
 
   field :id, ID, null: false, description: "The ID of this event proposal"
 
-  field :form, Types::FormType, null: true, description: "The form used for this event proposal"
+  field :form,
+        Types::FormType,
+        resolve_batch: :batch_form,
+        null: true,
+        description: "The form used for this event proposal"
 
   field :admin_notes, String, null: true, description: "Admin-only notes about this event proposal" do
     authorize_action :read_admin_notes
@@ -42,10 +46,12 @@ class Types::EventProposalType < Types::BaseObject
         description: "The category of this event proposal"
   field :form_response_changes,
         [Types::FormResponseChangeType],
+        resolve_batch: :batch_form_response_changes,
         null: false,
         description: "The history of changes to this event proposal's form response"
   field :images,
         [Types::ActiveStorageAttachmentType],
+        resolve_batch: :batch_images,
         null: false,
         description: "Images attached to this event proposal"
   field :owner,
@@ -60,17 +66,14 @@ class Types::EventProposalType < Types::BaseObject
     context.dataload_all(Sources::ActiveRecordAssociation, EventCategory, :event_proposal_form, categories)
   end
 
-  def form
-    event_category = dataloader.with(Sources::ActiveRecordAssociation, EventProposal, :event_category).load(object)
-    dataloader.with(Sources::ActiveRecordAssociation, EventCategory, :event_proposal_form).load(event_category)
+  batch_resolver :form do |records, context|
+    preload_forms(records, context)
   end
 
-  def form_response_changes
-    changes = dataloader.with(Sources::ActiveRecordAssociation, EventProposal, :form_response_changes).load(object)
-    CompactingFormResponseChangesPresenter.new(changes).compacted_changes
+  batch_resolver :form_response_changes do |records, context|
+    changes = context.dataload_all(Sources::ActiveRecordAssociation, EventProposal, :form_response_changes, records)
+    changes.map { |record_changes| CompactingFormResponseChangesPresenter.new(record_changes).compacted_changes }
   end
 
-  def images
-    dataloader.with(Sources::ActiveStorageAttachment, EventProposal, :images).load(object)
-  end
+  source_resolver :images, Sources::ActiveStorageAttachment, EventProposal, :images
 end

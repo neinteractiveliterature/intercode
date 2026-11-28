@@ -1,14 +1,19 @@
 # frozen_string_literal: true
 class Types::CmsFileType < Types::BaseObject
-  field :current_ability_can_delete, Boolean, null: false
-  field :file, Types::ActiveStorageAttachmentType, null: false
-  field :id, ID, null: false
+  description "A file uploaded to a CMS site"
+  field :current_ability_can_delete,
+        Boolean,
+        resolve_batch: :batch_current_ability_can_delete,
+        null: false,
+        description: "Whether you can delete this file"
+  field :file,
+        Types::ActiveStorageAttachmentType,
+        resolve_batch: :batch_file,
+        null: false,
+        description: "The uploaded file"
+  field :id, ID, null: false, description: "The ID of this CMS file"
 
-  def file
-    dataloader.with(Sources::ActiveStorageAttachment, CmsFile, :file).load(object)
-  end
+  source_resolver :file, Sources::ActiveStorageAttachment, CmsFile, :file
 
-  def current_ability_can_delete
-    dataloader.with(Sources::ModelPermission, CmsFile, [:parent]).load([pundit_user, :destroy, object.id])
-  end
+  model_permission_resolver :current_ability_can_delete, CmsFile, :destroy, includes: [:parent]
 end

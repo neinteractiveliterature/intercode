@@ -23,8 +23,8 @@ class Types::RootSiteType < Types::BaseObject
     self.class.singleton_id(context)
   end
 
-  # The root site's navigation items aren't an association
-  def self.batch_cms_navigation_items(root_sites, _context)
-    root_sites.map(&:cms_navigation_items)
+  # The root site has these as methods rather than as associations to batch load
+  %i[cms_content_groups cms_layouts cms_navigation_items default_layout root_page].each do |name|
+    define_singleton_method(:"batch_#{name}") { |root_sites, _context| root_sites.map(&name) }
   end
 end

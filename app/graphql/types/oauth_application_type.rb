@@ -13,10 +13,14 @@ class Types::OAuthApplicationType < Types::BaseObject
         description: "Whether this is the built-in Intercode frontend application."
   field :name, String, null: false, description: "The display name of the application."
   field :redirect_uri, String, null: true, description: "The allowed redirect URI(s), one per line."
-  field :scopes, [String], null: false, description: "The OAuth scopes this application is allowed to request."
+  field :scopes,
+        [String],
+        resolve_each: true,
+        null: false,
+        description: "The OAuth scopes this application is allowed to request."
   field :uid, String, null: false, description: "The OAuth client ID (UID) of the application."
 
-  def scopes
-    object.scopes.to_a
+  each_resolver :scopes do |record, _context|
+    record.scopes.to_a
   end
 end

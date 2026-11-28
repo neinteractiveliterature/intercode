@@ -20,6 +20,7 @@ class Types::SignupRequestType < Types::BaseObject
   end
   field :requested_bucket_key, # rubocop:disable GraphQL/ExtractType
         String,
+        resolve_batch: :batch_requested_bucket_key,
         null: true,
         deprecation_reason: "Use requestedBucket instead" do
     description "The bucket that this request is asking to sign up in (or null, if it's a no-preference signup)"
@@ -46,7 +47,8 @@ class Types::SignupRequestType < Types::BaseObject
         null: false,
         description: "The user who made this request"
 
-  def requested_bucket_key
-    requested_bucket&.key
+  batch_resolver :requested_bucket_key do |records, context|
+    buckets = context.dataload_all(Sources::ActiveRecordAssociation, SignupRequest, :requested_bucket, records)
+    buckets.map { |bucket| bucket&.key }
   end
 end

@@ -17,7 +17,11 @@ class Types::FormItemType < Types::BaseObject
   field :identifier, String, null: true, description: "The name this item's value is stored under in form responses"
   field :item_type, String, null: false, description: "The kind of input or content this item is"
   field :position, Int, null: false, description: "Where this item appears within its section"
-  field :properties, Types::JSON, null: false, description: "The settings specific to this item type"
+  field :properties,
+        Types::JSON,
+        resolve_each: true,
+        null: false,
+        description: "The settings specific to this item type"
   field :public_description,
         String,
         null: true,
@@ -38,8 +42,8 @@ class Types::FormItemType < Types::BaseObject
 
   authorize_record
 
-  def properties
-    object.properties || {}
+  each_resolver :properties do |record, _context|
+    record.properties || {}
   end
 
   each_resolver :rendered_properties do |form_item, context|

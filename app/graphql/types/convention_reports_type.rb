@@ -36,6 +36,7 @@ class Types::ConventionReportsType < Types::BaseObject
 instead."
   field :total_revenue, # rubocop:disable GraphQL/FieldDescription
         Types::MoneyType,
+        resolve_each: true,
         null: false,
         deprecation_reason: "This only takes ticket sales into account.  Please use the sum_revenue field instead."
 
@@ -50,10 +51,10 @@ Use #object or #context_convention instead."
   end
 
   # Deprecated and misleading: this is only total _ticket sales_ revenue.
-  def total_revenue
-    if object.ticket_count_by_type_and_payment_amount.blank?
-      return Money.new(0, object.default_currency_code_or_site_default)
+  each_resolver :total_revenue do |record, _context|
+    if record.ticket_count_by_type_and_payment_amount.blank?
+      return Money.new(0, record.default_currency_code_or_site_default)
     end
-    object.ticket_count_by_type_and_payment_amount.sum { |row| row[:payment_amount] * row[:count] }
+    record.ticket_count_by_type_and_payment_amount.sum { |row| row[:payment_amount] * row[:count] }
   end
 end

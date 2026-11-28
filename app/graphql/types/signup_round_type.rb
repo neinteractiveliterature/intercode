@@ -51,10 +51,10 @@ module Types
                      Types::RankedChoiceDecisionFiltersInputType,
                      null: false
 
-    def ranked_choice_decisions_paginated(**args)
+    each_resolver :ranked_choice_decisions_paginated do |record, context, **args|
       Tables::RankedChoiceDecisionsTableResultsPresenter.for_signup_round(
-        signup_round: object,
-        pundit_user:,
+        signup_round: record,
+        pundit_user: context[:pundit_user],
         filters: args[:filters].to_h,
         sort: args[:sort]
       ).paginate(page: args[:page], per_page: args[:per_page])

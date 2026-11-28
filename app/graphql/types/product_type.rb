@@ -5,7 +5,11 @@ class Types::ProductType < Types::BaseObject
   field :available, Boolean, null: false, description: "Whether this product is currently available for purchase"
   # rubocop:disable GraphQL/ExtractType
   field :clickwrap_agreement, String, null: true, description: "The raw Liquid template for the clickwrap agreement"
-  field :clickwrap_agreement_html, String, null: true, description: "The rendered HTML of the clickwrap agreement"
+  field :clickwrap_agreement_html,
+        String,
+        resolve_each: true,
+        null: true,
+        description: "The rendered HTML of the clickwrap agreement"
   # rubocop:enable GraphQL/ExtractType
   field :convention,
         Types::ConventionType,
@@ -19,15 +23,21 @@ class Types::ProductType < Types::BaseObject
         null: true,
         description: "The rendered HTML description of the product"
   field :id, ID, null: false, description: "The unique identifier for this product"
-  field :image, Types::ActiveStorageAttachmentType, null: true, description: "The product image attachment"
+  field :image,
+        Types::ActiveStorageAttachmentType,
+        resolve_batch: :batch_image,
+        null: true,
+        description: "The product image attachment"
   field :image_url,
         String,
+        resolve_each: true,
         null: true,
         deprecation_reason: "Please use the image field instead.",
         description: "The URL of the product image"
   field :name, String, null: false, description: "The name of the product"
   field :order_quantities_by_status,
         [Types::OrderQuantityByStatusType],
+        resolve_batch: :batch_order_quantities_by_status,
         null: false,
         description: "The quantities of this product ordered, grouped by order status"
   field :payment_options, [String], null: false, description: "The accepted payment options for this product"
@@ -51,20 +61,16 @@ class Types::ProductType < Types::BaseObject
     context[:cadmus_renderer].render(product.description_template, :html)
   end
 
-  def clickwrap_agreement_html
-    return nil if object.clickwrap_agreement.blank?
-    cadmus_renderer.render(Liquid::Template.parse(object.clickwrap_agreement), :html)
+  each_resolver :clickwrap_agreement_html do |record, context|
+    return nil if record.clickwrap_agreement.blank?
+    context[:cadmus_renderer].render(Liquid::Template.parse(record.clickwrap_agreement), :html)
   end
 
-  def image
-    dataloader.with(Sources::ActiveStorageAttachment, Product, :image).load(object)
+  source_resolver :image, Sources::ActiveStorageAttachment, Product, :image
+
+  each_resolver :image_url do |record, _context|
+    record.image&.url
   end
 
-  def image_url
-    object.image&.url
-  end
-
-  def order_quantities_by_status
-    dataloader.with(Sources::OrderQuantityByStatus, Product).load(object)
-  end
+  source_resolver :order_quantities_by_status, Sources::OrderQuantityByStatus, Product
 end

@@ -45,37 +45,19 @@ class Types::GroupedSignupCountType < Types::BaseObject
     rows.map { |row| buckets[row[id_key]] }
   end
 
-  def self.batch_bucket(rows, context)
+  batch_resolver :bucket do |rows, context|
     batch_buckets_by(:bucket_id, rows, context)
   end
 
-  def self.batch_requested_bucket(rows, context)
+  batch_resolver :requested_bucket do |rows, context|
     batch_buckets_by(:requested_bucket_id, rows, context)
   end
 
-  def self.batch_bucket_key(rows, context)
+  batch_resolver :bucket_key do |rows, context|
     batch_bucket(rows, context).map { |bucket| bucket&.key }
   end
 
-  def self.batch_requested_bucket_key(rows, context)
+  batch_resolver :requested_bucket_key do |rows, context|
     batch_requested_bucket(rows, context).map { |bucket| bucket&.key }
-  end
-
-  def bucket
-    return unless object[:bucket_id]
-    dataloader.with(Sources::ModelById, RegistrationPolicyBucket).load(object[:bucket_id])
-  end
-
-  def requested_bucket
-    return unless object[:requested_bucket_id]
-    dataloader.with(Sources::ModelById, RegistrationPolicyBucket).load(object[:requested_bucket_id])
-  end
-
-  def bucket_key
-    bucket&.key
-  end
-
-  def requested_bucket_key
-    requested_bucket&.key
   end
 end

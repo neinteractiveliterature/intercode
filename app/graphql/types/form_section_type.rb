@@ -20,7 +20,7 @@ class Types::FormSectionType < Types::BaseObject
   field :position, Int, null: false, description: "Where this section appears within its form"
   field :title, String, null: true, description: "The title of this section"
 
-  field :preview_form_item, Types::FormItemType, null: false do
+  field :preview_form_item, Types::FormItemType, resolve_each: true, null: false do
     argument :form_item,
              Types::FormItemInputType,
              required: true,
@@ -34,7 +34,7 @@ class Types::FormSectionType < Types::BaseObject
     MARKDOWN
   end
 
-  def preview_form_item(form_item:)
-    FormItem.new(form_item.to_h.merge(id: 0, form_section: object, position: 1))
+  each_resolver :preview_form_item do |record, _context, form_item:|
+    FormItem.new(form_item.to_h.merge(id: 0, form_section: record, position: 1))
   end
 end
