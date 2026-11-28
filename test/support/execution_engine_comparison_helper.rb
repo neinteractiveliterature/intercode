@@ -33,26 +33,36 @@ module ExecutionEngineComparisonHelper
   # Returns the data both engines agreed on.  context_builder is called once per engine, and so is subject_builder, so
   # that nothing one engine loads is left behind for the other.
   def assert_engines_agree(type, selection, subject_builder, context_builder)
-    results =
-      %i[execute_legacy execute_next].map do |execution_method|
+    data =
+      compare_engines("{ subject { #{selection} } }", {}, ExecutionEngineComparisonHelper.schema_for(type)) do
         context = context_builder.call
         context[:subject] = subject_builder.call
-        count_queries do
-          ExecutionEngineComparisonHelper
-            .schema_for(type)
-            .public_send(execution_method, "{ subject { #{selection} } }", context:)
-            .to_h
-        end
+        context
+      end
+    data["subject"]
+  end
+
+  # Runs a query against the real schema with both engines.  Only works once every field the query uses is converted.
+  # The block builds a context, and is called once per engine.
+  def assert_schema_engines_agree(query, variables: {}, &context_builder)
+    compare_engines(query, variables, IntercodeSchema, &context_builder)
+  end
+
+  private
+
+  def compare_engines(query, variables, schema)
+    results =
+      %i[execute_legacy execute_next].map do |execution_method|
+        context = yield
+        count_queries { schema.public_send(execution_method, query, context:, variables:).to_h }
       end
 
     (legacy_result, legacy_queries), (next_result, next_queries) = results
     assert_nil legacy_result["errors"]
     assert_equal legacy_result, next_result
     assert_operator next_queries, :<=, legacy_queries, "execute_next ran more queries, so something isn't batched"
-    next_result.dig("data", "subject")
+    next_result["data"]
   end
-
-  private
 
   def count_queries(&)
     count = 0
