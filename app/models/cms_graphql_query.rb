@@ -27,7 +27,7 @@ class CmsGraphqlQuery < ApplicationRecord
   validate :ensure_valid_query
 
   def execute(context:, variables:)
-    IntercodeSchema.execute(query, variables: variables, context: context)
+    GraphqlExecution.execute(query, variables: variables, context: context)
   end
 
   private
@@ -36,7 +36,7 @@ class CmsGraphqlQuery < ApplicationRecord
     parsed_query = GraphQL::Query.new(IntercodeSchema, query)
     parsed_query
       .static_errors
-      .reject { |error| error.is_a? GraphQL::Query::VariableValidationError }
+      .grep_v(GraphQL::Query::VariableValidationError)
       .each { |error| errors.add :query, error.message }
 
     return if parsed_query.query?
