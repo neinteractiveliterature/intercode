@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-# rubocop:disable Metrics/ClassLength
 class Types::UserConProfileType < Types::BaseObject
   description <<~MARKDOWN
     A UserConProfile is a user's profile in a particular convention web site.  Most convention-level objects are
@@ -143,17 +142,13 @@ class Types::UserConProfileType < Types::BaseObject
     )
   end
 
-  def form_response_attrs_json
-    attrs = super
+  # Every field that returns form response values has to go through filter_private_attrs
+  def form_response_attrs_json(**args)
+    filter_private_attrs(super)
+  end
 
-    allowed_attrs = attrs.keys
-    allowed_attrs.delete("email") unless policy(object).read_email?
-    allowed_attrs.delete("birth_date") unless policy(object).read_birth_date?
-    unless policy(object).read_personal_info?
-      allowed_attrs.select! { |attr| %w[first_name last_name nickname email birth_date].include?(attr) }
-    end
-
-    attrs.slice(*allowed_attrs)
+  def form_response_attrs_json_with_rendered_markdown(**args)
+    filter_private_attrs(super)
   end
 
   def email
@@ -223,6 +218,17 @@ class Types::UserConProfileType < Types::BaseObject
   end
 
   private
+
+  def filter_private_attrs(attrs)
+    allowed_attrs = attrs.keys
+    allowed_attrs.delete("email") unless policy(object).read_email?
+    allowed_attrs.delete("birth_date") unless policy(object).read_birth_date?
+    unless policy(object).read_personal_info?
+      allowed_attrs.select! { |attr| %w[first_name last_name nickname email birth_date].include?(attr) }
+    end
+
+    attrs.slice(*allowed_attrs)
+  end
 
   # Not exposed as a field, but needed by FormResponseAttrsFields
   def form
