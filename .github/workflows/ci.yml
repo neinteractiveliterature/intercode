@@ -146,6 +146,45 @@ jobs:
         with:
           name: minitest-coverage
           path: coverage/*
+  # The same tests, with their queries run on GraphQL-Ruby's new execution engine, which the app doesn't use yet.  See
+  # test/graphql/execution_next_coverage_test.rb.  Coverage and test reports come from the Minitest job.
+  minitest-execution-next:
+    name: Minitest (execute_next)
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost/intercode_test
+      RAILS_ENV: test
+      PARALLEL_WORKERS: 4
+      GRAPHQL_EXECUTION_NEXT: 1
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/install-libvips
+      - name: Upgrade postgres client utilities
+        run: |
+          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/trusted.gpg.d/pgdg.asc &>/dev/null
+          sudo apt-get update
+          sudo apt-get install postgresql-client-18 -y
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - name: Database setup
+        run: bundle exec rails db:create db:migrate
+      - name: Run tests
+        run: TERM=xterm-color bundle exec rails test
   minitest-system:
     permissions: write-all
     name: Minitest system tests
@@ -479,6 +518,7 @@ jobs:
       - typescript
       - vitest
       - minitest
+      - minitest-execution-next
       - minitest-system
       - docker-build
       - doc-site
