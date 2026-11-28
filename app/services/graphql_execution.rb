@@ -8,7 +8,8 @@
 #
 # GRAPHQL_EXECUTION_COMPARE_RATE=0.01
 #   This fraction of query requests also runs on the other engine, and any difference in the results is reported.  The
-#   response is still the one from the engine chosen above.  A sampled request does its work twice.
+#   response is still the one from the engine chosen above.  A sampled request does its work twice.  Each one also gets
+#   a log line, so that no reports can be told apart from no comparisons.
 #
 # Once the original engine is gone, so is the need for this.
 module GraphqlExecution
@@ -62,9 +63,32 @@ module GraphqlExecution
 
       # Executing a query writes to its context, so the second run needs copies made before the first
       copies = requests.map { |request| request.merge(context: request[:context].dup) }
-      results = yield(chosen, requests)
-      compare(requests, results) { yield(other, copies) }
+      results, chosen_ms = timed { yield(chosen, requests) }
+      other_ms = nil
+      matched =
+        compare(requests, results) do
+          other_results, other_ms = timed { yield(other, copies) }
+          other_results
+        end
+      log_comparison(requests, matched:, served_by: chosen, "#{chosen}_ms" => chosen_ms, "#{other}_ms" => other_ms)
       results
+    end
+
+    def timed
+      start = Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_millisecond)
+      value = yield
+      [value, (Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_millisecond) - start).round(1)]
+    end
+
+    # One JSON line per sampled request.  The second engine to run finds some data already loaded, which flatters its
+    # time, so the two times are only a rough guide to which is faster.
+    def log_comparison(requests, **details)
+      operations = requests.map { |request| operation_name(request) }
+      Rails.logger.info({ event: "graphql_engine_comparison", operations:, **details }.to_json)
+    end
+
+    def operation_name(request)
+      request[:operation_name].presence || "(unnamed)"
     end
 
     def sample?(requests)
@@ -84,7 +108,8 @@ module GraphqlExecution
       engine == :next ? IntercodeSchema.multiplex_next(requests) : IntercodeSchema.multiplex(requests)
     end
 
-    # Never lets a problem with the second run affect the response
+    # Whether the two runs agreed, or nil if they couldn't be compared.  Never lets a problem with the second run affect
+    # the response.
     def compare(requests, results)
       # Anything the second run writes to the database is undone
       other_results = nil
@@ -93,26 +118,30 @@ module GraphqlExecution
         raise ActiveRecord::Rollback
       end
 
+      # map first, so that every difference in a batch is reported, not only the first
       requests
         .zip(results, other_results)
-        .each { |request, result, other_result| report_differences(request, result.to_h, other_result) }
+        .map { |request, result, other_result| agreed?(request, result.to_h, other_result) }
+        .all?
     rescue StandardError => e
       ErrorReporting.error(e, tags: { graphql_engine_comparison: true })
+      nil
     end
 
-    # Only says where the results differ, never what they contain, since they hold people's personal information
-    def report_differences(request, result, other_result)
+    # Whether the results agree, reporting it if not.  Only says where they differ, never what they contain, since they
+    # hold people's personal information.
+    def agreed?(request, result, other_result)
       paths = GraphqlResultDifference.paths(result["data"], other_result["data"])
       errors_differ = error_messages(result) != error_messages(other_result)
-      return if paths.empty? && !errors_differ
+      return true if paths.empty? && !errors_differ
 
-      operation = request[:operation_name].presence || "(unnamed)"
       ErrorReporting.warn(
-        "GraphQL execution engines disagree on #{operation}",
+        "GraphQL execution engines disagree on #{operation_name(request)}",
         paths: paths.first(20),
         errors_differ:,
         current_user_id: request[:context][:current_user]&.id
       )
+      false
     end
 
     # The new engine can report the same error more times than the original one, which isn't worth hearing about

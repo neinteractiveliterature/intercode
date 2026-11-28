@@ -74,6 +74,34 @@ class GraphqlExecutionTest < ActiveSupport::TestCase
     end
   end
 
+  # The comparison log lines written while the block runs
+  def comparisons_logged(&)
+    output = StringIO.new
+    original = Rails.logger
+    Rails.logger = ActiveSupport::Logger.new(output)
+    yield
+    output.string.lines.grep(/graphql_engine_comparison/).map { |line| JSON.parse(line[line.index("{")..]) }
+  ensure
+    Rails.logger = original
+  end
+
+  it "logs each comparison, without response values" do
+    with_env({ "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
+      logged = comparisons_logged { run_query }.sole
+
+      assert_equal ["(unnamed)"], logged["operations"]
+      assert_equal true, logged["matched"]
+      assert_equal "legacy", logged["served_by"]
+      assert_operator logged["legacy_ms"], :>, 0
+      assert_operator logged["next_ms"], :>, 0
+      assert_not_includes logged.to_json, "Testcon"
+    end
+  end
+
+  it "logs nothing for a query that isn't sampled" do
+    with_env({ "GRAPHQL_EXECUTION_NEXT" => "1" }) { assert_empty(comparisons_logged { run_query }) }
+  end
+
   it "runs both engines for a sampled query, and says nothing when they agree" do
     with_env({ "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
       used = nil
@@ -95,8 +123,13 @@ class GraphqlExecutionTest < ActiveSupport::TestCase
 
     with_env({ "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
       result = nil
-      warnings = IntercodeSchema.stub(:execute_next, different) { warnings_while { result = run_query } }
+      warnings = nil
+      logged =
+        comparisons_logged do
+          warnings = IntercodeSchema.stub(:execute_next, different) { warnings_while { result = run_query } }
+        end
 
+      assert_equal false, logged.sole["matched"]
       assert_equal "Testcon", result.dig("data", "conventionByRequestHost", "name")
       message, extra = warnings.sole
       assert_equal "GraphQL execution engines disagree on (unnamed)", message
@@ -115,9 +148,14 @@ class GraphqlExecutionTest < ActiveSupport::TestCase
     with_env({ "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
       errors = []
       result = nil
-      ErrorReporting.stub(:error, ->(error, **) { errors << error.message }) do
-        IntercodeSchema.stub(:execute_next, failing) { result = run_query }
-      end
+      logged =
+        comparisons_logged do
+          ErrorReporting.stub(:error, ->(error, **) { errors << error.message }) do
+            IntercodeSchema.stub(:execute_next, failing) { result = run_query }
+          end
+        end
+
+      assert_nil logged.sole.fetch("matched")
 
       assert_equal "Testcon", result.dig("data", "conventionByRequestHost", "name")
       assert_equal ["boom"], errors
