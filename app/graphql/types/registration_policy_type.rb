@@ -14,23 +14,35 @@ class Types::RegistrationPolicyType < Types::BaseObject
   field :freeze_no_preference_buckets, Boolean, null: false do
     description "If true, no-preference signups in this event cannot be moved once their bucket has been assigned."
   end
-  field :minimum_slots, Integer, null: true, description: "The sum of minimum slots across all counted buckets."
-  field :minimum_slots_including_not_counted, Integer, null: true do # rubocop:disable GraphQL/ExtractType
+  field :minimum_slots,
+        Integer,
+        resolve_batch: :batch_minimum_slots,
+        null: true,
+        description: "The sum of minimum slots across all counted buckets."
+  field :minimum_slots_including_not_counted,
+        Integer,
+        resolve_batch: :batch_minimum_slots_including_not_counted,
+        null: true do # rubocop:disable GraphQL/ExtractType
     description "The sum of minimum slots across all buckets, including not-counted buckets."
   end
-  # rubocop:disable-next GraphQL/UselessMethodOption
-  field :only_uncounted, Boolean, method: :only_uncounted?, null: true do
+  field :only_uncounted, Boolean, resolve_batch: :batch_only_uncounted, method: :only_uncounted?, null: true do
     description "Does this registration policy include only not-counted buckets?"
   end
-  field :preferred_slots, Integer, null: true, description: "The sum of preferred slots across all counted buckets."
-  field :preferred_slots_including_not_counted, Integer, null: true do # rubocop:disable GraphQL/ExtractType
+  field :preferred_slots,
+        Integer,
+        resolve_batch: :batch_preferred_slots,
+        null: true,
+        description: "The sum of preferred slots across all counted buckets."
+  field :preferred_slots_including_not_counted,
+        Integer,
+        resolve_batch: :batch_preferred_slots_including_not_counted,
+        null: true do # rubocop:disable GraphQL/ExtractType
     description "The sum of preferred slots across all buckets, including not-counted buckets."
   end
   field :prevent_no_preference_signups, Boolean, null: false do
     description "If true, no-preference signups will not be allowed for this event."
   end
-  # rubocop:disable-next GraphQL/UselessMethodOption
-  field :slots_limited, Boolean, method: :slots_limited?, null: true do
+  field :slots_limited, Boolean, resolve_batch: :batch_slots_limited, method: :slots_limited?, null: true do
     description <<~MARKDOWN
       Does this event have an effectively-limited number of slots?
 
@@ -43,48 +55,38 @@ class Types::RegistrationPolicyType < Types::BaseObject
       Therefore, this will be true if both of the above conditions are false.
     MARKDOWN
   end
-  field :total_slots, Integer, null: true, description: "The sum of total slots across all counted buckets."
-  field :total_slots_including_not_counted, Integer, null: true do # rubocop:disable GraphQL/ExtractType
+  field :total_slots,
+        Integer,
+        resolve_batch: :batch_total_slots,
+        null: true,
+        description: "The sum of total slots across all counted buckets."
+  field :total_slots_including_not_counted,
+        Integer,
+        resolve_batch: :batch_total_slots_including_not_counted,
+        null: true do # rubocop:disable GraphQL/ExtractType
     description "The sum of total slots across all buckets, including not-counted buckets."
   end
 
-  def minimum_slots
-    buckets
-    object.minimum_slots
+  # A field computed from the policy's buckets, which have to be loaded first
+  def self.bucket_derived_field(name, reader)
+    batch_method = :"batch_#{name}"
+    define_singleton_method batch_method do |policies, context|
+      context.dataload_all(Sources::ActiveRecordAssociation, RegistrationPolicy, :buckets, policies)
+      policies.map(&reader)
+    end
+
+    define_method name do
+      buckets
+      object.public_send(reader)
+    end
   end
 
-  def minimum_slots_including_not_counted
-    buckets
-    object.minimum_slots_including_not_counted
-  end
-
-  def only_uncounted # rubocop:disable Naming/PredicateMethod
-    buckets
-    object.only_uncounted?
-  end
-
-  def preferred_slots
-    buckets
-    object.preferred_slots
-  end
-
-  def preferred_slots_including_not_counted
-    buckets
-    object.preferred_slots_including_not_counted
-  end
-
-  def slots_limited # rubocop:disable Naming/PredicateMethod
-    buckets
-    object.slots_limited?
-  end
-
-  def total_slots
-    buckets
-    object.total_slots
-  end
-
-  def total_slots_including_not_counted
-    buckets
-    object.total_slots_including_not_counted
-  end
+  bucket_derived_field :slots_limited, :slots_limited?
+  bucket_derived_field :only_uncounted, :only_uncounted?
+  bucket_derived_field :total_slots, :total_slots
+  bucket_derived_field :total_slots_including_not_counted, :total_slots_including_not_counted
+  bucket_derived_field :preferred_slots, :preferred_slots
+  bucket_derived_field :preferred_slots_including_not_counted, :preferred_slots_including_not_counted
+  bucket_derived_field :minimum_slots, :minimum_slots
+  bucket_derived_field :minimum_slots_including_not_counted, :minimum_slots_including_not_counted
 end

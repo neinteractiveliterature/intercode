@@ -82,7 +82,7 @@ class Types::ConventionType < Types::BaseObject
       in this convention, errors out.
     MARKDOWN
   end
-  field :events, [Types::EventType], null: false do
+  field :events, [Types::EventType], resolve_each: :resolve_events, null: false do
     description <<~MARKDOWN
       Returns all active events in convention associated with the domain name of this HTTP request.
       Filterable by a range of start/finish times.
@@ -425,24 +425,28 @@ class Types::ConventionType < Types::BaseObject
     ).paginate(page: args[:page], per_page: args[:per_page])
   end
 
-  def events(include_dropped: false, start: nil, finish: nil, filters: nil, **_args)
-    events = object.events.includes(:event_category)
-    events = events.active unless include_dropped
+  # This checks permission against, and filters for, the convention of the request rather than the one queried
+  def self.resolve_events(queried_convention, context, **args)
+    start, finish = args.values_at(:start, :finish)
+    events = queried_convention.events.includes(:event_category)
+    events = events.active unless args[:include_dropped]
 
-    events =
-      if start || finish
-        return Event.none unless policy(Run.new(event: Event.new(convention: object))).read?
-        events.with_runs_between(convention, start, finish)
-      else
-        events
-      end
+    if start || finish
+      run = Run.new(event: Event.new(convention: queried_convention))
+      return Event.none unless Pundit.policy(context[:pundit_user], run).read?
+      events = events.with_runs_between(context[:convention], start, finish)
+    end
 
     Tables::EventsTableResultsPresenter.new(
       base_scope: events,
-      convention:,
-      pundit_user:,
-      filters: filters&.to_h
+      convention: context[:convention],
+      pundit_user: context[:pundit_user],
+      filters: args[:filters]&.to_h
     ).scoped
+  end
+
+  def events(**args)
+    self.class.resolve_events(object, context, **args)
   end
 
   pagination_field :events_paginated, Types::EventsPaginationType, Types::EventFiltersInputType

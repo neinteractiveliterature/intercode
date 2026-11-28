@@ -239,6 +239,12 @@ class Types::UserConProfileType < Types::BaseObject
     object.ranked_choice_fallback_action == "waitlist"
   end
 
+  # Loads what #form needs for several profiles at once
+  def self.preload_forms(profiles, context)
+    conventions = context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :convention, profiles)
+    context.dataload_all(Sources::ActiveRecordAssociation, Convention, :user_con_profile_form, conventions)
+  end
+
   private
 
   def filter_private_attrs(attrs)

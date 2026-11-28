@@ -3049,7 +3049,9 @@ export type Event = {
   convention: Convention;
   /** When this event was created */
   created_at?: Maybe<Scalars['Date']['output']>;
+  /** The role you have when reading this response, which decides which values you can see */
   current_user_form_item_viewer_role: FormItemRole;
+  /** The role you have when changing this response, which decides which values you can edit */
   current_user_form_item_writer_role: FormItemRole;
   /** The full description of this event */
   description?: Maybe<Scalars['String']['output']>;
@@ -3061,7 +3063,9 @@ export type Event = {
   event_category: EventCategory;
   /** The form used for this event */
   form?: Maybe<Form>;
+  /** The values of this form response, keyed by form item identifier */
   form_response_attrs_json?: Maybe<Scalars['Json']['output']>;
+  /** The values of this form response, with Markdown values rendered as HTML */
   form_response_attrs_json_with_rendered_markdown?: Maybe<Scalars['Json']['output']>;
   /** The history of changes to this event's form response */
   form_response_changes: Array<FormResponseChange>;
@@ -3226,7 +3230,9 @@ export type EventProposal = {
   convention: Convention;
   /** When this event proposal was created */
   created_at: Scalars['Date']['output'];
+  /** The role you have when reading this response, which decides which values you can see */
   current_user_form_item_viewer_role: FormItemRole;
+  /** The role you have when changing this response, which decides which values you can edit */
   current_user_form_item_writer_role: FormItemRole;
   /** The event created from this proposal, if it was accepted */
   event?: Maybe<Event>;
@@ -3234,7 +3240,9 @@ export type EventProposal = {
   event_category: EventCategory;
   /** The form used for this event proposal */
   form?: Maybe<Form>;
+  /** The values of this form response, keyed by form item identifier */
   form_response_attrs_json?: Maybe<Scalars['Json']['output']>;
+  /** The values of this form response, with Markdown values rendered as HTML */
   form_response_attrs_json_with_rendered_markdown?: Maybe<Scalars['Json']['output']>;
   /** The history of changes to this event proposal's form response */
   form_response_changes: Array<FormResponseChange>;
@@ -7735,13 +7743,17 @@ export type UserConProfile = {
   country?: Maybe<Scalars['String']['output']>;
   /** If this profile has a pending order, returns that order. Otherwise, returns null. */
   current_pending_order?: Maybe<Order>;
+  /** The role you have when reading this response, which decides which values you can see */
   current_user_form_item_viewer_role: FormItemRole;
+  /** The role you have when changing this response, which decides which values you can edit */
   current_user_form_item_writer_role: FormItemRole;
   /** This user profile's email address. */
   email?: Maybe<Scalars['String']['output']>;
   /** This user profile's first name. */
   first_name: Scalars['String']['output'];
+  /** The values of this form response, keyed by form item identifier */
   form_response_attrs_json?: Maybe<Scalars['Json']['output']>;
+  /** The values of this form response, with Markdown values rendered as HTML */
   form_response_attrs_json_with_rendered_markdown?: Maybe<Scalars['Json']['output']>;
   /** Has this user enabled Gravatars for this profile? */
   gravatar_enabled: Scalars['Boolean']['output'];

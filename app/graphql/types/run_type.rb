@@ -7,10 +7,10 @@ class Types::RunType < Types::BaseObject
 
   authorize_record
 
-  field :confirmed_limited_signup_count, Integer, null: false do
+  field :confirmed_limited_signup_count, Integer, resolve_batch: :batch_confirmed_limited_signup_count, null: false do
     description "The number of confirmed signups in limited-signup buckets for this run"
   end
-  field :confirmed_signup_count, Integer, null: false do # rubocop:disable GraphQL/ExtractType
+  field :confirmed_signup_count, Integer, resolve_batch: :batch_confirmed_signup_count, null: false do # rubocop:disable GraphQL/ExtractType
     description "The number of confirmed signups (regardless of bucket) for this run"
   end
   field :current_ability_can_signup_summary_run, Boolean, null: false do
@@ -20,29 +20,44 @@ class Types::RunType < Types::BaseObject
     description "The time at which this run finishes"
   end
   field :event, Types::EventType, null: false, description: "The event this is a run of"
-  field :grouped_signup_counts, [Types::GroupedSignupCountType], null: false do
+  field :grouped_signup_counts,
+        [Types::GroupedSignupCountType],
+        resolve_batch: :batch_grouped_signup_counts,
+        null: false do
     description <<~MARKDOWN
       A GroupedSignupCounts object for this run, from which more detailed information about the number of signups can
       be obtained (sliced in various ways).
     MARKDOWN
   end
   field :id, ID, null: false, description: "The ID of this run"
-  field :my_signup_ranked_choices, [Types::SignupRankedChoiceType], null: false do
+  field :my_signup_ranked_choices,
+        [Types::SignupRankedChoiceType],
+        resolve_batch: :batch_my_signup_ranked_choices,
+        null: false do
     description "The current user's SignupRankedChoices for this Run"
   end
-  field :my_signup_requests, [Types::SignupRequestType], null: false do # rubocop:disable GraphQL/ExtractType
+  field :my_signup_requests, [Types::SignupRequestType], resolve_batch: :batch_my_signup_requests, null: false do # rubocop:disable GraphQL/ExtractType
     description "The current user's SignupRequests for this Run"
   end
-  field :my_signups, [Types::SignupType], null: false do
+  field :my_signups, [Types::SignupType], resolve_batch: :batch_my_signups, null: false do
     description "The current user's Signups for this Run"
   end
-  field :not_counted_confirmed_signup_count, Integer, null: false do
+  field :not_counted_confirmed_signup_count,
+        Integer,
+        resolve_batch: :batch_not_counted_confirmed_signup_count,
+        null: false do
     description "The number of confirmed, but not counted signups for this run"
   end
-  field :not_counted_signup_count, Integer, null: false do # rubocop:disable GraphQL/ExtractType
+  field :not_counted_signup_count, Integer, resolve_batch: :batch_not_counted_signup_count, null: false do # rubocop:disable GraphQL/ExtractType
     description "The number of non-counted signups for this run (regardless of confirmation status)"
   end
-  field :room_names, [String], null: false, description: "The names of all the rooms this run takes place in"
+  field :room_names,
+        [String],
+        dataload: {
+          with: Sources::RunRoomNames
+        },
+        null: false,
+        description: "The names of all the rooms this run takes place in"
   field :rooms, [Types::RoomType], association_model: Run, null: false, description: "The rooms this run takes place in"
   field :schedule_note, String, null: true do
     description <<~MARKDOWN
@@ -51,6 +66,7 @@ class Types::RunType < Types::BaseObject
   end
   field :signup_count_by_state_and_bucket_key_and_counted, # rubocop:disable GraphQL/FieldDescription
         Types::JSON,
+        resolve_batch: :batch_signup_count_by_state_and_bucket_key_and_counted,
         null: false,
         deprecation_reason: "Please use grouped_signup_counts instead"
   field :signups_paginated, Types::SignupsPaginationType, null: false do
@@ -70,8 +86,32 @@ class Types::RunType < Types::BaseObject
       used to disambiguate between multiple runs of the same event.
     MARKDOWN
   end
-  field :waitlisted_signup_count, Integer, null: false do
+  field :waitlisted_signup_count, Integer, resolve_batch: :batch_waitlisted_signup_count, null: false do
     description "The number of signups currently on the waitlist for this run"
+  end
+
+  # Resolvers for values computed from a run's signup counts.  Defines the methods that each engine uses.
+  def self.signup_count_resolver(name, &)
+    define_singleton_method :"batch_#{name}" do |runs, context|
+      context.dataload_all(Sources::SignupCount, runs).map(&)
+    end
+
+    define_method name do
+      yield(dataloader.with(Sources::SignupCount).load(object))
+    end
+  end
+
+  # Resolvers for the current user's own records for a run
+  def self.my_records_resolver(name, source)
+    define_singleton_method :"batch_#{name}" do |runs, context|
+      next runs.map { [] } unless context[:current_user]
+      context.dataload_all(source, context[:current_user], runs)
+    end
+
+    define_method name do
+      return [] unless context[:current_user]
+      dataloader.with(source, context[:current_user]).load(object)
+    end
   end
 
   def event
@@ -84,59 +124,33 @@ class Types::RunType < Types::BaseObject
     dataloader.with(Sources::RunRoomNames).load(object)
   end
 
-  def confirmed_signup_count
-    presenter = dataloader.with(Sources::SignupCount).load(object)
+  signup_count_resolver :confirmed_signup_count do |presenter|
     presenter.signup_count(state: "confirmed", counted: true)
   end
 
-  def confirmed_limited_signup_count
-    presenter = dataloader.with(Sources::SignupCount).load(object)
-    presenter.confirmed_limited_count
+  signup_count_resolver :confirmed_limited_signup_count, &:confirmed_limited_count
+
+  signup_count_resolver :waitlisted_signup_count, &:waitlist_count
+
+  signup_count_resolver :not_counted_signup_count do |presenter|
+    presenter.signup_count(state: "confirmed", counted: false) +
+      presenter.signup_count(state: "waitlisted", counted: false)
   end
 
-  def waitlisted_signup_count
-    presenter = dataloader.with(Sources::SignupCount).load(object)
-    presenter.waitlist_count
-  end
-
-  def not_counted_signup_count
-    presenter = dataloader.with(Sources::SignupCount).load(object)
-
-    (
-      presenter.signup_count(state: "confirmed", counted: false) +
-        presenter.signup_count(state: "waitlisted", counted: false)
-    )
-  end
-
-  def not_counted_confirmed_signup_count
-    presenter = dataloader.with(Sources::SignupCount).load(object)
+  signup_count_resolver :not_counted_confirmed_signup_count do |presenter|
     presenter.signup_count(state: "confirmed", counted: false)
   end
 
-  def grouped_signup_counts
-    presenter = dataloader.with(Sources::SignupCount).load(object)
-    presenter.grouped_signup_counts
-  end
+  signup_count_resolver :grouped_signup_counts, &:grouped_signup_counts
 
-  def signup_count_by_state_and_bucket_key_and_counted
-    presenter = dataloader.with(Sources::SignupCount).load(object)
-    presenter.signup_count_by_state_and_bucket_key_and_counted
-  end
+  signup_count_resolver :signup_count_by_state_and_bucket_key_and_counted,
+                        &:signup_count_by_state_and_bucket_key_and_counted
 
-  def my_signups
-    return [] unless context[:current_user]
-    dataloader.with(Sources::MySignups, context[:current_user]).load(object)
-  end
+  my_records_resolver :my_signups, Sources::MySignups
 
-  def my_signup_requests
-    return [] unless context[:current_user]
-    dataloader.with(Sources::MySignupRequests, context[:current_user]).load(object)
-  end
+  my_records_resolver :my_signup_requests, Sources::MySignupRequests
 
-  def my_signup_ranked_choices
-    return [] unless context[:current_user]
-    dataloader.with(Sources::MySignupRankedChoices, context[:current_user]).load(object)
-  end
+  my_records_resolver :my_signup_ranked_choices, Sources::MySignupRankedChoices
 
   def current_ability_can_signup_summary_run
     dataloader.with(Sources::ModelPermission, Run).load([pundit_user, :signup_summary, object.id])
