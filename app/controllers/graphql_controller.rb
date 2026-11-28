@@ -129,10 +129,10 @@ class GraphqlController < ApplicationController
             context: query_context
           }
         end
-      IntercodeSchema.multiplex(queries)
+      GraphqlExecution.multiplex(queries)
     else
       context[:set_sentry_transaction_name] = params[:operationName]
-      IntercodeSchema.execute(params[:query], operation_name: params[:operationName], variables:, context:)
+      GraphqlExecution.execute(params[:query], operation_name: params[:operationName], variables:, context:)
     end
   end
 
