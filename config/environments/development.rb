@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -20,9 +21,9 @@ Rails.application.configure do
 
   # Enable/disable caching. By default caching is disabled.
   # Run rails dev:cache to toggle caching.
-  if Rails.root.join("tmp", "caching-dev.txt").exist?
+  if Rails.root.join("tmp/caching-dev.txt").exist?
     config.action_controller.perform_caching = true
-    config.cache_store = :file_store, Rails.root.join("tmp", "cache", "rails")
+    config.cache_store = :file_store, Rails.root.join("tmp/cache/rails")
     config.public_file_server.headers = { "Cache-Control" => "public, max-age=#{2.days.to_i}" }
   else
     config.action_controller.perform_caching = false
@@ -56,21 +57,9 @@ Rails.application.configure do
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true
 
-  # Debug mode disables concatenation and preprocessing of assets.
-  # This option may cause significant delays in view rendering with a large
-  # number of complex assets.
-  config.assets.debug = true
-
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   asset_hostname = ENV["ASSETS_HOST"] || config.action_mailer.default_url_options[:host]
   config.action_controller.asset_host = "//#{asset_hostname}"
-
-  # Suppress logger output for asset requests.
-  config.assets.quiet = true
-
-  # Asset digests allow you to set far-future HTTP expiration dates on all assets,
-  # yet still be able to expire them through the digest params.
-  config.assets.digest = true
 
   # Raises error for missing translations
   # config.action_view.raise_on_missing_translations = true

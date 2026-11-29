@@ -91,7 +91,6 @@ ENV RAILS_ENV=production
 ENV NODE_ENV=production
 
 RUN bundle exec bootsnap precompile --gemfile app/ lib/
-RUN DATABASE_URL=postgresql://fakehost/not_a_real_database AWS_S3_BUCKET=fakebucket AWS_ACCESS_KEY_ID=dummy AWS_SECRET_ACCESS_KEY=dummy bundle exec rails assets:precompile
 RUN rm -r doc-site
 
 # The pristine framework-mode build. It is made against a placeholder asset host, because ASSETS_HOST is only known when

@@ -6,7 +6,6 @@
     "/authenticity_tokens",
     "/client_configuration",
     "/graphql",
-    "/graphiql",
     "/email_forwarders/*",
     "/sns_notifications",
     "/stripe_webhook/*",

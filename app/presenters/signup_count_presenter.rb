@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 class SignupCountPresenter
   include SortBuckets
-  include ActionView::Helpers::TextHelper
 
   DIMENSIONS = %i[state bucket_id requested_bucket_id counted team_member].freeze
 
