@@ -26,8 +26,9 @@ class CmsFile < ApplicationRecord
   include Cadmus::Concerns::ModelWithParent
 
   model_with_parent
+  # rubocop:disable-next Rails/HasAndBelongsToMany
   has_and_belongs_to_many :pages
-  belongs_to :uploader, class_name: 'User', optional: true
+  belongs_to :uploader, class_name: "User", optional: true
   has_one_attached :file
 
   validate :validate_file_name_is_unique
@@ -49,7 +50,7 @@ class CmsFile < ApplicationRecord
         .where(record: scope)
         .joins(:blob)
         .where.not(record_id: id)
-        .where('lower(active_storage_blobs.filename) = ?', the_filename.downcase)
-    errors.add file_field, "'#{the_filename}' already exists" if duplicates.any?
+        .where("lower(active_storage_blobs.filename) = ?", the_filename.downcase)
+    errors.add :file, "'#{the_filename}' already exists" if duplicates.any?
   end
 end
