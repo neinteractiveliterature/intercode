@@ -8,6 +8,7 @@ import userConProfilesRoutes from './UserConProfiles/routes';
 import eventsRoutes from './EventsApp/routes';
 import eventAdminRoutes from './EventAdmin/routes';
 import liquidDocsRoutes from './LiquidDocs/routes';
+import printableReportsRoutes from './Reports/Printable/routes';
 import signupModerationRoutes from './SignupModeration/routes';
 
 // The app's route tree. Areas with their own routes.ts are spliced in below.
@@ -29,6 +30,7 @@ export default [
       ]),
     ]),
     liquidDocsRoutes,
+    printableReportsRoutes,
     layout('AppRootLayout.tsx', [
       layout('routeModules/errorBoundaryLayout.ts', [
         layout('NonCMSPageWrapper.tsx', [

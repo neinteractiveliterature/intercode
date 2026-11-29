@@ -1618,6 +1618,8 @@ export type ConventionReports = {
   events_by_choice: Array<EventWithChoiceCounts>;
   /** A report of attendees split into those who are new to this organization's conventions and those who have attended before. */
   new_and_returning_attendees: NewAndReturningAttendees;
+  /** The data for the printable reports. */
+  printable: PrintableReports;
   /** A breakdown of all product and ticket sales in this convention. */
   sales_count_by_product_and_payment_amount: Array<SalesCountByProductAndPaymentAmount>;
   /** The total revenue taken in by this convention, optionally filtered by various parameters. */
@@ -5265,6 +5267,197 @@ export type PricingStructureInput = {
 };
 
 export type PricingStructureValue = Money | PayWhatYouWantValue | ScheduledMoneyValue;
+
+/** An attendee's printable schedule */
+export type PrintableAttendee = {
+  __typename: 'PrintableAttendee';
+  /** The ID of the attendee's profile */
+  id: Scalars['ID']['output'];
+  /** The attendee's name in Last, First format */
+  name_inverted: Scalars['String']['output'];
+  /** Signups that aren't withdrawn, in order of start time */
+  signups: Array<PrintableAttendeeSignup>;
+  /** Reports for the events the attendee runs */
+  team_member_events: Array<PrintableEvent>;
+};
+
+/** One of an attendee's signups, as printed on their schedule */
+export type PrintableAttendeeSignup = {
+  __typename: 'PrintableAttendeeSignup';
+  /** The ID of the signup */
+  id: Scalars['ID']['output'];
+  /** The run signed up for */
+  run: PrintableScheduleRun;
+  /** The state of the signup */
+  state: SignupState;
+};
+
+/** One page of attendees' printable schedules */
+export type PrintableAttendeesPagination = PaginationInterface & {
+  __typename: 'PrintableAttendeesPagination';
+  /** The number of the page currently being returned in this query */
+  current_page: Scalars['Int']['output'];
+  /** The results on this page */
+  entries: Array<PrintableAttendee>;
+  /** The number of items per page currently being returned in this query */
+  per_page: Scalars['Int']['output'];
+  /** The total number of items in the paginated list (across all pages) */
+  total_entries: Scalars['Int']['output'];
+  /** The total number of pages in the paginated list */
+  total_pages: Scalars['Int']['output'];
+};
+
+/** A registration bucket's capacity */
+export type PrintableBucket = {
+  __typename: 'PrintableBucket';
+  /** The ID of the bucket */
+  id: Scalars['ID']['output'];
+  /** The minimum number of attendees for this bucket */
+  minimum_slots?: Maybe<Scalars['Int']['output']>;
+  /** The name of the bucket */
+  name: Scalars['String']['output'];
+  /** Whether the bucket has a limited number of slots */
+  slots_limited: Scalars['Boolean']['output'];
+  /** The maximum number of attendees for this bucket */
+  total_slots?: Maybe<Scalars['Int']['output']>;
+};
+
+/** An event, as printed on an event report */
+export type PrintableEvent = {
+  __typename: 'PrintableEvent';
+  /** The event's registration buckets */
+  buckets: Array<PrintableBucket>;
+  /** The ID of the event */
+  id: Scalars['ID']['output'];
+  /** The runs, in order of start time */
+  runs: Array<PrintableEventRun>;
+  /** The plural, titleized name for the event's team members */
+  team_member_heading: Scalars['String']['output'];
+  /** The names of the team members */
+  team_member_names: Array<Scalars['String']['output']>;
+  /** The title of the event */
+  title: Scalars['String']['output'];
+};
+
+/** A run and its signups, as printed on an event report */
+export type PrintableEventRun = {
+  __typename: 'PrintableEventRun';
+  /** The number of open slots across all limited buckets */
+  available_slot_count: Scalars['Int']['output'];
+  /** Confirmed counts by bucket, if there's more than one bucket */
+  confirmed_buckets_description?: Maybe<Scalars['String']['output']>;
+  /** The number of confirmed signups */
+  confirmed_count: Scalars['Int']['output'];
+  /** Confirmed signups, sorted by name */
+  confirmed_signups: Array<PrintableEventSignup>;
+  /** The ID of the run */
+  id: Scalars['ID']['output'];
+  /** The names of the run's rooms */
+  room_names: Array<Scalars['String']['output']>;
+  /** When the run starts */
+  starts_at: Scalars['Date']['output'];
+  /** The suffix distinguishing this run from the event's other runs */
+  title_suffix?: Maybe<Scalars['String']['output']>;
+  /** The number of waitlisted signups */
+  waitlist_count: Scalars['Int']['output'];
+  /** Waitlisted signups, in signup order */
+  waitlisted_signups: Array<PrintableEventSignup>;
+};
+
+/** A signup, as listed on a printable event report */
+export type PrintableEventSignup = {
+  __typename: 'PrintableEventSignup';
+  /** Whether the signup counts towards the run's totals */
+  counted: Scalars['Boolean']['output'];
+  /** The ID of the signup */
+  id: Scalars['ID']['output'];
+  /** The attendee's name in Last, First format */
+  name_inverted: Scalars['String']['output'];
+  /** The name of the bucket the attendee asked for */
+  requested_bucket_name?: Maybe<Scalars['String']['output']>;
+};
+
+/** The data for a convention's printable reports */
+export type PrintableReports = {
+  __typename: 'PrintableReports';
+  /** One attendee's printable schedule */
+  attendee: PrintableAttendee;
+  /** The schedules of everyone with a ticket, sorted by name */
+  attendees_paginated: PrintableAttendeesPagination;
+  /** Every event that isn't a volunteer event, with its signups */
+  events: Array<PrintableEvent>;
+  /** Every run except filler events, in order of start time */
+  events_by_time: Array<PrintableScheduleRun>;
+  /** Each room's schedule */
+  rooms: Array<PrintableRoomSchedule>;
+  /** Volunteer events, with who signed up for each shift */
+  volunteer_events: Array<PrintableVolunteerEvent>;
+};
+
+
+/** The data for a convention's printable reports */
+export type PrintableReportsAttendeeArgs = {
+  userConProfileId: Scalars['ID']['input'];
+};
+
+
+/** The data for a convention's printable reports */
+export type PrintableReportsAttendees_PaginatedArgs = {
+  page?: InputMaybe<Scalars['Int']['input']>;
+  per_page?: InputMaybe<Scalars['Int']['input']>;
+};
+
+/** A room and everything scheduled in it */
+export type PrintableRoomSchedule = {
+  __typename: 'PrintableRoomSchedule';
+  /** The ID of the room */
+  id: Scalars['ID']['output'];
+  /** The name of the room */
+  name?: Maybe<Scalars['String']['output']>;
+  /** The runs in this room, in order of start time */
+  runs: Array<PrintableScheduleRun>;
+};
+
+/** A run, as listed on a printable schedule */
+export type PrintableScheduleRun = {
+  __typename: 'PrintableScheduleRun';
+  /** When the run ends */
+  ends_at: Scalars['Date']['output'];
+  /** The title of the event */
+  event_title: Scalars['String']['output'];
+  /** The ID of the run */
+  id: Scalars['ID']['output'];
+  /** The rooms the run takes place in */
+  rooms: Array<Room>;
+  /** When the run starts */
+  starts_at: Scalars['Date']['output'];
+  /** The suffix distinguishing this run from the event's other runs */
+  title_suffix?: Maybe<Scalars['String']['output']>;
+};
+
+/** A volunteer event and its shifts */
+export type PrintableVolunteerEvent = {
+  __typename: 'PrintableVolunteerEvent';
+  /** The ID of the event */
+  id: Scalars['ID']['output'];
+  /** The shifts, in order of start time */
+  runs: Array<PrintableVolunteerRun>;
+  /** The title of the event */
+  title: Scalars['String']['output'];
+};
+
+/** A volunteer shift and who signed up for it */
+export type PrintableVolunteerRun = {
+  __typename: 'PrintableVolunteerRun';
+  /** Whether anyone has ever signed up for this shift */
+  has_signups: Scalars['Boolean']['output'];
+  /** The ID of the run */
+  id: Scalars['ID']['output'];
+  /** The names of those occupying a slot, sorted */
+  signup_names: Array<Scalars['String']['output']>;
+  /** When the shift starts */
+  starts_at: Scalars['Date']['output'];
+};
 
 /** A product available for purchase at a convention */
 export type Product = {

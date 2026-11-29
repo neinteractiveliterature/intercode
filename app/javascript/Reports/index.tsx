@@ -1,6 +1,5 @@
 import { Link, useLoaderData } from 'react-router';
 
-import PrintableReportLink from './PrintableReportLink';
 import usePageTitle from '../usePageTitle';
 import { ReportsMenuQueryDocument } from './queries.generated';
 import { apolloClientContext } from 'AppContexts';
@@ -62,29 +61,29 @@ function ReportsMenu() {
         <div className="card-body">
           <ul className="mb-0">
             <li>
-              <PrintableReportLink path="/reports/events_by_time">
+              <Link to="/reports/events_by_time" target="_blank">
                 {t('admin.reports.menu.eventsByTime')}
-              </PrintableReportLink>
+              </Link>
             </li>
             <li>
-              <PrintableReportLink path="/reports/per_event">
+              <Link to="/reports/per_event" target="_blank">
                 {t('admin.reports.menu.perEventReport')}
-              </PrintableReportLink>
+              </Link>
             </li>
             <li>
-              <PrintableReportLink path="/reports/per_room">
+              <Link to="/reports/per_room" target="_blank">
                 {t('admin.reports.menu.perRoomReport')}
-              </PrintableReportLink>
+              </Link>
             </li>
             <li>
-              <PrintableReportLink path="/reports/per_user">
+              <Link to="/reports/per_user" target="_blank">
                 {t('admin.reports.menu.perUserReport')}
-              </PrintableReportLink>
+              </Link>
             </li>
             <li>
-              <PrintableReportLink path="/reports/volunteer_events">
+              <Link to="/reports/volunteer_events" target="_blank">
                 {t('admin.reports.menu.volunteerEventSignups')}
-              </PrintableReportLink>
+              </Link>
             </li>
           </ul>
         </div>

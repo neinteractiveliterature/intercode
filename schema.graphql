@@ -1929,6 +1929,11 @@ type ConventionReports {
   new_and_returning_attendees: NewAndReturningAttendees!
 
   """
+  The data for the printable reports.
+  """
+  printable: PrintableReports!
+
+  """
   A breakdown of all product and ticket sales in this convention.
   """
   sales_count_by_product_and_payment_amount: [SalesCountByProductAndPaymentAmount!]!
@@ -7363,6 +7368,376 @@ input PricingStructureInput {
 }
 
 union PricingStructureValue = Money | PayWhatYouWantValue | ScheduledMoneyValue
+
+"""
+An attendee's printable schedule
+"""
+type PrintableAttendee {
+  """
+  The ID of the attendee's profile
+  """
+  id: ID!
+
+  """
+  The attendee's name in Last, First format
+  """
+  name_inverted: String!
+
+  """
+  Signups that aren't withdrawn, in order of start time
+  """
+  signups: [PrintableAttendeeSignup!]!
+
+  """
+  Reports for the events the attendee runs
+  """
+  team_member_events: [PrintableEvent!]!
+}
+
+"""
+One of an attendee's signups, as printed on their schedule
+"""
+type PrintableAttendeeSignup {
+  """
+  The ID of the signup
+  """
+  id: ID!
+
+  """
+  The run signed up for
+  """
+  run: PrintableScheduleRun!
+
+  """
+  The state of the signup
+  """
+  state: SignupState!
+}
+
+"""
+One page of attendees' printable schedules
+"""
+type PrintableAttendeesPagination implements PaginationInterface {
+  """
+  The number of the page currently being returned in this query
+  """
+  current_page: Int!
+
+  """
+  The results on this page
+  """
+  entries: [PrintableAttendee!]!
+
+  """
+  The number of items per page currently being returned in this query
+  """
+  per_page: Int!
+
+  """
+  The total number of items in the paginated list (across all pages)
+  """
+  total_entries: Int!
+
+  """
+  The total number of pages in the paginated list
+  """
+  total_pages: Int!
+}
+
+"""
+A registration bucket's capacity
+"""
+type PrintableBucket {
+  """
+  The ID of the bucket
+  """
+  id: ID!
+
+  """
+  The minimum number of attendees for this bucket
+  """
+  minimum_slots: Int
+
+  """
+  The name of the bucket
+  """
+  name: String!
+
+  """
+  Whether the bucket has a limited number of slots
+  """
+  slots_limited: Boolean!
+
+  """
+  The maximum number of attendees for this bucket
+  """
+  total_slots: Int
+}
+
+"""
+An event, as printed on an event report
+"""
+type PrintableEvent {
+  """
+  The event's registration buckets
+  """
+  buckets: [PrintableBucket!]!
+
+  """
+  The ID of the event
+  """
+  id: ID!
+
+  """
+  The runs, in order of start time
+  """
+  runs: [PrintableEventRun!]!
+
+  """
+  The plural, titleized name for the event's team members
+  """
+  team_member_heading: String!
+
+  """
+  The names of the team members
+  """
+  team_member_names: [String!]!
+
+  """
+  The title of the event
+  """
+  title: String!
+}
+
+"""
+A run and its signups, as printed on an event report
+"""
+type PrintableEventRun {
+  """
+  The number of open slots across all limited buckets
+  """
+  available_slot_count: Int!
+
+  """
+  Confirmed counts by bucket, if there's more than one bucket
+  """
+  confirmed_buckets_description: String
+
+  """
+  The number of confirmed signups
+  """
+  confirmed_count: Int!
+
+  """
+  Confirmed signups, sorted by name
+  """
+  confirmed_signups: [PrintableEventSignup!]!
+
+  """
+  The ID of the run
+  """
+  id: ID!
+
+  """
+  The names of the run's rooms
+  """
+  room_names: [String!]!
+
+  """
+  When the run starts
+  """
+  starts_at: Date!
+
+  """
+  The suffix distinguishing this run from the event's other runs
+  """
+  title_suffix: String
+
+  """
+  The number of waitlisted signups
+  """
+  waitlist_count: Int!
+
+  """
+  Waitlisted signups, in signup order
+  """
+  waitlisted_signups: [PrintableEventSignup!]!
+}
+
+"""
+A signup, as listed on a printable event report
+"""
+type PrintableEventSignup {
+  """
+  Whether the signup counts towards the run's totals
+  """
+  counted: Boolean!
+
+  """
+  The ID of the signup
+  """
+  id: ID!
+
+  """
+  The attendee's name in Last, First format
+  """
+  name_inverted: String!
+
+  """
+  The name of the bucket the attendee asked for
+  """
+  requested_bucket_name: String
+}
+
+"""
+The data for a convention's printable reports
+"""
+type PrintableReports {
+  """
+  One attendee's printable schedule
+  """
+  attendee(
+    """
+    The ID of the attendee's profile
+    """
+    userConProfileId: ID!
+  ): PrintableAttendee!
+
+  """
+  The schedules of everyone with a ticket, sorted by name
+  """
+  attendees_paginated(
+    """
+    The number of the page to return (the first page is 1)
+    """
+    page: Int
+
+    """
+    The number of attendees per page.  Defaults to 100, can go up to 200.
+    """
+    per_page: Int
+  ): PrintableAttendeesPagination!
+
+  """
+  Every event that isn't a volunteer event, with its signups
+  """
+  events: [PrintableEvent!]!
+
+  """
+  Every run except filler events, in order of start time
+  """
+  events_by_time: [PrintableScheduleRun!]!
+
+  """
+  Each room's schedule
+  """
+  rooms: [PrintableRoomSchedule!]!
+
+  """
+  Volunteer events, with who signed up for each shift
+  """
+  volunteer_events: [PrintableVolunteerEvent!]!
+}
+
+"""
+A room and everything scheduled in it
+"""
+type PrintableRoomSchedule {
+  """
+  The ID of the room
+  """
+  id: ID!
+
+  """
+  The name of the room
+  """
+  name: String
+
+  """
+  The runs in this room, in order of start time
+  """
+  runs: [PrintableScheduleRun!]!
+}
+
+"""
+A run, as listed on a printable schedule
+"""
+type PrintableScheduleRun {
+  """
+  When the run ends
+  """
+  ends_at: Date!
+
+  """
+  The title of the event
+  """
+  event_title: String!
+
+  """
+  The ID of the run
+  """
+  id: ID!
+
+  """
+  The rooms the run takes place in
+  """
+  rooms: [Room!]!
+
+  """
+  When the run starts
+  """
+  starts_at: Date!
+
+  """
+  The suffix distinguishing this run from the event's other runs
+  """
+  title_suffix: String
+}
+
+"""
+A volunteer event and its shifts
+"""
+type PrintableVolunteerEvent {
+  """
+  The ID of the event
+  """
+  id: ID!
+
+  """
+  The shifts, in order of start time
+  """
+  runs: [PrintableVolunteerRun!]!
+
+  """
+  The title of the event
+  """
+  title: String!
+}
+
+"""
+A volunteer shift and who signed up for it
+"""
+type PrintableVolunteerRun {
+  """
+  Whether anyone has ever signed up for this shift
+  """
+  has_signups: Boolean!
+
+  """
+  The ID of the run
+  """
+  id: ID!
+
+  """
+  The names of those occupying a slot, sorted
+  """
+  signup_names: [String!]!
+
+  """
+  When the shift starts
+  """
+  starts_at: Date!
+}
 
 """
 A product available for purchase at a convention

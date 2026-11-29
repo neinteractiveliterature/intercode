@@ -25,8 +25,8 @@ module StaticSpaShell
       File.join(directory, "index.html")
     end
 
-    # The stylesheets the shell links, for the pages Rails renders itself (the printable reports, the CMS layout
-    # preview) that need the app's styles. Empty without a shell, as in development, where the pages go unstyled.
+    # The stylesheets the shell links, for the pages Rails renders itself (the CMS layout preview) that need the app's
+    # styles. Empty without a shell, as in development, where the pages go unstyled.
     def stylesheet_hrefs
       return [] unless enabled?
 

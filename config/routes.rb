@@ -53,15 +53,6 @@ Intercode::Application.routes.draw do
       member { post :become }
     end
 
-    namespace :reports do
-      get :events_by_time
-      get :per_event
-      get :per_user
-      get :per_room
-      get "user_con_profiles/:user_con_profile_id" => :single_user_printable
-      get :volunteer_events
-    end
-
     get "calendars/user_schedule/:id" => "calendars#user_schedule", :as => :user_schedule
 
     namespace :csv_exports do

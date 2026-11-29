@@ -18,6 +18,7 @@
     "EventProposalsPagination",
     "EventsPagination",
     "OrdersPagination",
+    "PrintableAttendeesPagination",
     "RankedChoiceDecisionsPagination",
     "RunsPagination",
     "SignupChangesPagination",

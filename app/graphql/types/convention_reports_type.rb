@@ -17,6 +17,9 @@ class Types::ConventionReportsType < Types::BaseObject
     description "A report of attendees split into those who are new to this organization's conventions " \
                   "and those who have attended before."
   end
+  field :printable, Types::PrintableReportsType, resolve_each: true, null: false do
+    description "The data for the printable reports."
+  end
   field :sales_count_by_product_and_payment_amount, [Types::SalesCountByProductAndPaymentAmountType], null: false do
     description "A breakdown of all product and ticket sales in this convention."
   end
@@ -48,6 +51,10 @@ instead."
   def convention
     raise "Do not call the #convention method in ConventionReportsType.  \
 Use #object or #context_convention instead."
+  end
+
+  each_resolver :printable do |record, _context|
+    PrintableReportsPresenter.new(record.convention)
   end
 
   # Deprecated and misleading: this is only total _ticket sales_ revenue.
