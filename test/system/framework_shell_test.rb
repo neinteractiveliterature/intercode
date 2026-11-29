@@ -108,7 +108,7 @@ class FrameworkShellTest < ApplicationSystemTestCase
   end
 
   def requests_for(path)
-    page.driver.network_traffic.filter_map(&:url).count { |url| URI.parse(url).path == path }
+    page.driver.browser.network.traffic.filter_map(&:url).count { |url| URI.parse(url).path == path }
   end
 
   it "boots with the signed-in user's session" do
