@@ -196,6 +196,9 @@
     "defaultSuccess": "¡Copiado!",
     "defaultText": "Copiado al portapapeles"
   },
+  "dateTimeFormats": {
+    "longWeekdayMonthDayPadded": "cccc, dd 'de' MMMM"
+  },
   "errors": {
     "unauthorized": "Lo siento, tu cuenta no está autorizada a ver esta página."
   },
@@ -336,6 +339,13 @@
       "myProfile": "Mi perfil de {{ conventionName }}"
     }
   },
+  "oauth": {
+    "authorizationCode": {
+      "description": "Copia este código en la aplicación que lo pidió.",
+      "missing": "No hay ningún código de autorización en la dirección de esta página.",
+      "title": "Código de autorización"
+    }
+  },
   "schedule": {
     "legends": {
       "attendeeCounts": {
@@ -392,8 +402,5 @@
     "ticketStatus": {
       "unpaid": "No pagado"
     }
-  },
-  "dateTimeFormats": {
-    "longWeekdayMonthDayPadded": "cccc, dd 'de' MMMM"
   }
 }

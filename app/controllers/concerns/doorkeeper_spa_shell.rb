@@ -8,7 +8,8 @@ module DoorkeeperSpaShell
   SPA_TEMPLATES = %i[new error].freeze
 
   def render(*args, **options, &)
-    # No arguments at all is the implicit render of AuthorizedApplicationsController#index
+    # No arguments at all is an implicit render: AuthorizedApplicationsController#index, or
+    # AuthorizationsController#show (the page that displays an authorization code)
     return super unless SPA_TEMPLATES.include?(args.first) || (args.empty? && options.empty? && !block_given?)
 
     render_spa_shell

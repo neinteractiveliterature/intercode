@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 class PasswordsController < Devise::PasswordsController
+  include JSONSubmissionsOnly
+
+  before_action :require_json_submission, only: %i[create update] # rubocop:disable Rails/LexicallyScopedActionFilter
+
   def new
     render_spa_shell
   end
