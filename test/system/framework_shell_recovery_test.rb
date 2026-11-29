@@ -51,7 +51,7 @@ class FrameworkShellRecoveryTest < ApplicationSystemTestCase
 
   def document_requests
     # The traffic log can include entries without a URL (this showed up on CI), so skip those
-    urls = page.driver.network_traffic.filter_map(&:url)
+    urls = page.driver.browser.network.traffic.filter_map(&:url)
     urls.count { |url| URI.parse(url).path == "/framework-check" }
   end
 
