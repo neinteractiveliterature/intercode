@@ -14,6 +14,8 @@ import signupModerationRoutes from './SignupModeration/routes';
 // The app's route tree. Areas with their own routes.ts are spliced in below.
 export default [
   route('framework-check', 'framework/routes/framework-check.tsx'),
+  // Left out of production builds
+  ...(process.env.NODE_ENV === 'production' ? [] : [route('graphiql', 'DevModeGraphiql.tsx')]),
   layout('AppRoot.tsx', [
     route('/admin_forms/:id/edit', 'FormAdmin/FormEditor.tsx', [
       route('section', 'FormAdmin/$id/edit/section/route.ts', [

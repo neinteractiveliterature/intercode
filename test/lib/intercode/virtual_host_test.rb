@@ -102,7 +102,7 @@ class Intercode::VirtualHostTest < ActiveSupport::TestCase
 
     it "does not look up a convention for asset requests" do
       convention
-      env = request_env(path: "#{Rails.application.config.assets.prefix}/application.js")
+      env = request_env(path: "/assets/application.js")
 
       middleware.call(env)
 

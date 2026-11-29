@@ -5,7 +5,6 @@ class ApplicationController < ActionController::Base
   include Pundit::Authorization
   include CmsContentHelpers
   include ProfileSetupWorkflow
-  helper_method :effective_cms_layout
 
   # Turn on Rails' built-in CSRF protection (see
   # http://guides.rubyonrails.org/security.html#cross-site-request-forgery-csrf)
@@ -32,7 +31,6 @@ class ApplicationController < ActionController::Base
   before_action :ensure_clickwrap_agreement_accepted, unless: :devise_controller?
 
   delegate :cms_parent, :cadmus_renderer, :preload_cms_layout_content, to: :cms_rendering_context
-  helper_method :cms_parent, :cadmus_renderer, :cms_rendering_context
 
   # Defines what to do if the current user doesn't have access to the page they're
   # trying to view.  In this case we'll either redirect to a login screen if they're not
@@ -51,23 +49,11 @@ class ApplicationController < ActionController::Base
   def graphql_authenticity_token
     form_authenticity_token(form_options: { action: graphql_path, method: "POST" })
   end
-  helper_method :graphql_authenticity_token
 
   def oidc_issuer_url
     issuer = Doorkeeper::OpenidConnect.configuration.issuer
     issuer.respond_to?(:call) ? issuer.call : issuer
   end
-
-  def app_component_props
-    {
-      turnstileSiteKey: ENV.fetch("TURNSTILE_SITE_KEY", nil),
-      railsDirectUploadsUrl: rails_direct_uploads_url,
-      railsDefaultActiveStorageServiceName: Rails.application.config.active_storage.service.to_s,
-      oauthFrontendApplicationUid: Doorkeeper::Application.find_by(is_intercode_frontend: true)&.uid,
-      oidcIssuerUrl: oidc_issuer_url
-    }
-  end
-  helper_method :app_component_props
 
   protected
 
@@ -124,7 +110,6 @@ class ApplicationController < ActionController::Base
   def convention
     @convention ||= request.env["intercode.convention"]
   end
-  helper_method :convention
 
   def user_con_profile
     return unless convention && user_signed_in?
@@ -134,13 +119,11 @@ class ApplicationController < ActionController::Base
       @user_con_profile = convention.user_con_profiles.find_by(user_id: current_user.id)
     end
   end
-  helper_method :user_con_profile
 
   def assumed_identity_from_profile
     return unless session[:assumed_identity_from_profile_id]
     @assumed_identity_from_profile ||= UserConProfile.find(session[:assumed_identity_from_profile_id])
   end
-  helper_method :assumed_identity_from_profile
 
   def assumed_identity_session
     return unless session[:assumed_identity_session_id]
@@ -166,7 +149,6 @@ class ApplicationController < ActionController::Base
         end
       end
   end
-  helper_method :current_pending_order
 
   def timezone_for_request
     @timezone_for_request ||=

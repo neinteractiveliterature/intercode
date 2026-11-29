@@ -6,8 +6,6 @@ Intercode::Application.routes.draw do
   # Applications are managed in the SPA (/admin_oauth_applications), through GraphQL
   use_doorkeeper { skip_controllers :applications }
 
-  get "/graphiql" => "graphiql#show" if Rails.env.development?
-
   post "/graphql", to: "graphql#execute"
   devise_for :users, controllers: { passwords: "passwords", registrations: "registrations", sessions: "sessions" }
   get "/authenticity_tokens", to: "authenticity_tokens#show"

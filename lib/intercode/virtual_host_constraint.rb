@@ -20,13 +20,16 @@ module Intercode
   end
 
   class FindVirtualHost
+    # The frontend's hashed files, which are the same for every convention
+    ASSETS_PATH_PREFIX = "/assets/".freeze
+
     def initialize(app)
       @app = app
     end
 
     def call(env)
       request = Rack::Request.new(env)
-      unless request.path =~ %r{\A#{Rails.application.config.assets.prefix}/}
+      unless request.path.start_with?(ASSETS_PATH_PREFIX)
         env["intercode.convention"] ||= Convention.find_by(
           domain:
             Intercode.overridden_virtual_host_domain || request.get_header("HTTP_X_INTERCODE_CONVENTION_DOMAIN") ||

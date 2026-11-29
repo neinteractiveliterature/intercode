@@ -5,15 +5,4 @@ module ApplicationHelper
   def self.obfuscated_email(address)
     address.gsub(".", " DOT ").gsub("@", " AT ")
   end
-
-  def page_title
-    parts = []
-
-    parts << @page_title if @page_title.present?
-    parts << @event.title if @event
-
-    parts << (@convention ? @convention.name : "Intercode")
-
-    parts.join(" - ")
-  end
 end
