@@ -7,7 +7,10 @@ class Tables::UserConProfilesTableResultsPresenter < Tables::TableResultsPresent
   attr_reader :convention, :pundit_user
 
   def self.for_convention(convention, pundit_user, *)
-    new(convention, pundit_user, Pundit.policy_scope(pundit_user, convention.user_con_profiles), *)
+    # UserConProfilePolicy needs these to authorize each profile.  preload, not includes, so that filtering on a joined
+    # table can't turn this into one big join.
+    scope = Pundit.policy_scope(pundit_user, convention.user_con_profiles).preload(:team_members, :staff_positions)
+    new(convention, pundit_user, scope, *)
   end
 
   def self.filter_ticket_type(scope, value)

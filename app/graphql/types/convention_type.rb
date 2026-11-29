@@ -532,7 +532,19 @@ class Types::ConventionType < Types::BaseObject
     scope =
       policy_scope_for(
         context,
-        convention_record.orders.where.not(status: "pending").includes(order_entries: %i[product product_variant])
+        convention_record
+          .orders
+          .where.not(status: "pending")
+          .includes(
+            order_entries: %i[product product_variant],
+            coupon_applications: :coupon,
+            # for viewers without read_orders, who may still read an order because of the tickets in it
+            tickets: {
+              user_con_profile: :convention
+            },
+            # UserConProfilePolicy and OrderPolicy need these to authorize each order and its buyer
+            user_con_profile: %i[convention team_members staff_positions]
+          )
       )
 
     Tables::OrdersTableResultsPresenter.new(scope, filters.to_h, sort).paginate(page:, per_page:)

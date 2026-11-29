@@ -132,7 +132,7 @@ class Types::UserConProfileType < Types::BaseObject
   field :signup_requests, [Types::SignupRequestType], association_model: UserConProfile, null: false do # rubocop:disable GraphQL/ExtractType
     description "All the signup requests made by this profile."
   end
-  field :signups, [Types::SignupType], association_model: UserConProfile, null: false do
+  field :signups, [Types::SignupType], resolve_batch: :batch_signups, null: false do
     description "All the event signups attached to this profile."
   end
   field :site_admin,
@@ -243,6 +243,16 @@ class Types::UserConProfileType < Types::BaseObject
 
   each_resolver :signup_constraints do |profile, _context|
     UserSignupConstraints.new(profile)
+  end
+
+  # Authorizing a signup looks at its run, event, and convention, so load those for all of them at once
+  batch_resolver :signups do |profiles, context|
+    signups_by_profile = context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :signups, profiles)
+    signups = signups_by_profile.flat_map(&:to_a)
+    runs = context.dataload_all(Sources::ActiveRecordAssociation, Signup, :run, signups)
+    events = context.dataload_all(Sources::ActiveRecordAssociation, Run, :event, runs)
+    context.dataload_all(Sources::ActiveRecordAssociation, Event, :convention, events)
+    signups_by_profile
   end
 
   batch_resolver :team_members do |profiles, context|

@@ -46,7 +46,8 @@ class Order < ApplicationRecord
   end
 
   def total_price
-    apps = coupon_applications.includes(:coupon)
+    # Calling includes would query again even if the applications have already been loaded
+    apps = coupon_applications.loaded? ? coupon_applications : coupon_applications.includes(:coupon)
     total_after_discounts = apps.inject(total_price_before_discounts) { |price, app| price - app.discount }
 
     [total_after_discounts, Money.new(0, calculated_currency)].max

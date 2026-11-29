@@ -88,8 +88,9 @@ class Types::SignupType < Types::BaseObject
     buckets.map { |bucket| bucket&.key }
   end
 
+  # Through the association, so that a run the signup already has isn't loaded again without its event
   batch_resolver :run do |signups, context|
-    context.dataload_all(Sources::ModelById, Run, signups.map(&:run_id))
+    context.dataload_all(Sources::ActiveRecordAssociation, Signup, :run, signups)
   end
 
   batch_resolver :user_con_profile do |signups, context|
