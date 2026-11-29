@@ -72,9 +72,6 @@ module Intercode
     end
 
     config.to_prepare do
-      # Only Applications list
-      Doorkeeper::ApplicationsController.layout "doorkeeper/admin"
-
       # The authorization and authorized applications pages are part of the SPA. The only Doorkeeper view still
       # rendered for them (form_post) is a complete response that needs no layout.
       [Doorkeeper::AuthorizationsController, Doorkeeper::AuthorizedApplicationsController].each do |controller|

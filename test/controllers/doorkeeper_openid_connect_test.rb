@@ -163,4 +163,11 @@ class DoorkeeperOpenidConnectTest < ActionDispatch::IntegrationTest
       assert_response :forbidden
     end
   end
+
+  it "does not route Doorkeeper's own application admin pages, which the SPA replaces" do
+    %w[/oauth/applications /oauth/applications/new].each do |path|
+      route = Rails.application.routes.recognize_path("https://intercode.test#{path}")
+      assert_equal "spa_shell", route[:controller]
+    end
+  end
 end
