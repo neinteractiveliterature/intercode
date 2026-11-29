@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 class RegistrationsController < Devise::RegistrationsController
   include JSONSubmissionsOnly
-  include RedirectWithAuthentication
 
   prepend_before_action :check_captcha, only: [:create] # rubocop:disable Rails/LexicallyScopedActionFilter
   prepend_before_action :disable_destroy, only: [:destroy] # rubocop:disable Rails/LexicallyScopedActionFilter
@@ -32,6 +31,6 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def disable_destroy
-    redirect_to root_path, alert: t("registrations.disable_destroy")
+    redirect_to root_path
   end
 end

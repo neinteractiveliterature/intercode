@@ -23,8 +23,6 @@ class OAuthSessionsController < ApplicationController
   skip_before_action :verify_authenticity_token
   before_action :verify_trusted_origin!, only: :exchange
   skip_before_action :ensure_user_con_profile_exists
-  skip_before_action :redirect_if_user_con_profile_needs_update
-  skip_before_action :ensure_clickwrap_agreement_accepted
 
   def exchange
     return render_oauth_error(:invalid_request, "code is required", status: :bad_request) if params[:code].blank?
