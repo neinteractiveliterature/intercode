@@ -3,7 +3,8 @@ require "intercode/virtual_host_constraint"
 
 Intercode::Application.routes.draw do
   use_doorkeeper_openid_connect
-  use_doorkeeper
+  # Applications are managed in the SPA (/admin_oauth_applications), through GraphQL
+  use_doorkeeper { skip_controllers :applications }
 
   get "/graphiql" => "graphiql#show" if Rails.env.development?
 
