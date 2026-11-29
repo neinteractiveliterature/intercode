@@ -1232,6 +1232,11 @@
     }
   },
   "oauth": {
+    "authorizationCode": {
+      "description": "Copy this code into the application that asked for it.",
+      "missing": "There is no authorization code in this page’s address.",
+      "title": "Authorization code"
+    },
     "permissionGroups": {
       "manage": "Read/write access to personal data",
       "readPrivate": "Read-only access to personal data",

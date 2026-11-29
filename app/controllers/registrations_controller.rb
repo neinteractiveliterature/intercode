@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 class RegistrationsController < Devise::RegistrationsController
+  include JSONSubmissionsOnly
   include RedirectWithAuthentication
 
   prepend_before_action :check_captcha, only: [:create] # rubocop:disable Rails/LexicallyScopedActionFilter
   prepend_before_action :disable_destroy, only: [:destroy] # rubocop:disable Rails/LexicallyScopedActionFilter
+  # Prepended last so that it runs first: a failed captcha check responds with the form
+  prepend_before_action :require_json_submission, only: %i[create update] # rubocop:disable Rails/LexicallyScopedActionFilter
 
   def new
     render_spa_shell

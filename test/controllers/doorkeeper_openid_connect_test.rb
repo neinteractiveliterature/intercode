@@ -170,4 +170,19 @@ class DoorkeeperOpenidConnectTest < ActionDispatch::IntegrationTest
       assert_equal "spa_shell", route[:controller]
     end
   end
+
+  describe "the page that displays an authorization code" do
+    include StaticShellTestHelper
+
+    use_static_shell
+
+    it "is the SPA's" do
+      sign_in user
+
+      get "/oauth/authorize/native", params: { code: "abc123" }
+
+      assert_response :ok
+      assert_equal StaticShellTestHelper::INDEX_HTML, response.body
+    end
+  end
 end

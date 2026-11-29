@@ -229,6 +229,7 @@ export default [
             index('OAuthApplicationAdmin/OAuthApplicationsTable.tsx'),
           ]),
           route('/oauth/authorize', 'OAuth/AuthorizationPrompt.tsx'),
+          route('/oauth/authorize/native', 'OAuth/AuthorizationCode.tsx'),
           route('/oauth/callback', 'Authentication/OAuthCallback.tsx'),
           route('/oauth/authorized_applications', 'OAuth/AuthorizedApplications.tsx', [route(':uid', 'OAuth/$uid.ts')]),
         ]),
