@@ -34,6 +34,26 @@ class CmsFileTest < ActiveSupport::TestCase
     assert_equal ["File 'war_bond.png' already exists"], duplicate.errors.full_messages
   end
 
+  it "won't rename a file to a name that's taken" do
+    other_file = create(:cms_file, parent: existing_file.parent, file: upload("other.png"))
+
+    error = assert_raises(ActiveRecord::RecordInvalid) { other_file.rename_file("War_Bond.png") }
+
+    assert_includes error.message, "File 'War_Bond.png' already exists"
+    assert_equal "other.png", CmsFile.find(other_file.id).file.filename.to_s
+  end
+
+  it "renames a file to a free name, or to its own name with different capitals" do
+    existing_file.rename_file("War_Bond.png")
+    existing_file.rename_file("poster.png")
+
+    assert_equal "poster.png", CmsFile.find(existing_file.id).file.filename.to_s
+  end
+
+  def upload(filename)
+    Rack::Test::UploadedFile.new(Rails.root.join("test/files/war_bond.png"), "image/png", original_filename: filename)
+  end
+
   it "allows the same name on a different site" do
     existing_file
 
