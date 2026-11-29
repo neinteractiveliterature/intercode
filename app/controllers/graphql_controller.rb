@@ -71,8 +71,6 @@ class GraphqlController < ApplicationController
 
   skip_before_action :verify_authenticity_token # We're doing this in MutationType.authorized?
   skip_before_action :ensure_user_con_profile_exists
-  skip_before_action :redirect_if_user_con_profile_needs_update
-  skip_before_action :ensure_clickwrap_agreement_accepted
 
   # The default ParamsWrapper nests a second copy of the request body under a "graphql" key
   # (named after this controller), since it assumes JSON POST bodies map to a model. We don't

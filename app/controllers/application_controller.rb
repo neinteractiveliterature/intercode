@@ -23,12 +23,8 @@ class ApplicationController < ActionController::Base
   # Make sure assumed identities stay on the domain they're supposed to be on
   before_action :ensure_assumed_identity_matches_convention
 
-  # Make the user create their profile for this con if they haven't got one
+  # Give the user a profile for this con if they haven't got one
   before_action :ensure_user_con_profile_exists, unless: :devise_controller?
-  before_action :redirect_if_user_con_profile_needs_update, unless: :devise_controller?
-
-  # Make sure the user accepts the clickwrap agreement if one exists
-  before_action :ensure_clickwrap_agreement_accepted, unless: :devise_controller?
 
   delegate :cms_parent, :cadmus_renderer, :preload_cms_layout_content, to: :cms_rendering_context
 
@@ -39,7 +35,7 @@ class ApplicationController < ActionController::Base
     Rails.logger.warn(error.message)
 
     if user_signed_in?
-      redirect_to root_url, alert: error.message
+      redirect_to root_url
     else
       session[:user_return_to] = request.url
       redirect_to root_url(show_authentication: "signIn")
@@ -232,13 +228,7 @@ class ApplicationController < ActionController::Base
     domain = assumed_identity_from_profile.convention.domain
     domain << ":#{request.port}"
 
-    redirect_to "#{request.protocol}#{domain}#{request.path}",
-                allow_other_host: true,
-                alert:
-                  "You used “become user” \
-on the #{assumed_identity_from_profile.convention.name} site to assume the identity of
-#{current_user.name} for this session.  In order to visit other conventions’ \
-sites, please use the “Revert to #{assumed_identity_from_profile.name}” option above."
+    redirect_to "#{request.protocol}#{domain}#{request.path}", allow_other_host: true
   end
 
   def no_cache

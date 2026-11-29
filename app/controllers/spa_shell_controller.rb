@@ -9,8 +9,6 @@ class SpaShellController < ApplicationController
   include OpenGraphDocument
 
   skip_before_action :ensure_user_con_profile_exists
-  skip_before_action :redirect_if_user_con_profile_needs_update
-  skip_before_action :ensure_clickwrap_agreement_accepted
 
   def show
     return render_spa_shell unless StaticSpaShell.enabled?

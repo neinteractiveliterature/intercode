@@ -25,7 +25,8 @@ class UserConProfilesController < ApplicationController
       )
 
     unless new_session.save
-      respond_to { |format| format.json { render json: { errors: new_session.errors }, status: :unprocessable_entity } }
+      respond_to { |format| format.json {
+ render json: { errors: new_session.errors }, status: :unprocessable_content } }
       return
     end
 
@@ -37,18 +38,7 @@ class UserConProfilesController < ApplicationController
   end
 
   def revert_become
-    unless assumed_identity_from_profile
-      return(
-        redirect_to(
-          root_url,
-          alert:
-            # rubocop:disable Rails/I18nLocaleTexts
-            "You haven't assumed an identity, so you can't revert \
-back to your normal identity (since you already are your normal identity)."
-          # rubocop:enable Rails/I18nLocaleTexts
-        )
-      )
-    end
+    return redirect_to root_url unless assumed_identity_from_profile
 
     current_session = assumed_identity_session
 
