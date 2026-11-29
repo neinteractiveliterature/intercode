@@ -53,6 +53,11 @@
       "rangeStrategy": "pin"
     }
   ],
+  "lockFileMaintenance": {
+    "description": "Renovate only updates the packages we declare, so refresh the lockfiles too, or the ones they pull in can sit at old (and vulnerable) versions",
+    "enabled": true,
+    "automerge": false
+  },
   "postUpdateOptions": ["yarnDedupeHighest"],
   "toolSettings": {
     "nodeMaxMemory": 2048
