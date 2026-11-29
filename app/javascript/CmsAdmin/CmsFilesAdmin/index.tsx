@@ -9,7 +9,7 @@ import { CmsFilesAdminQueryDocument } from './queries.generated';
 import { useCallback } from 'react';
 import FileUploadForm from '../../BuiltInForms/FileUploadForm';
 import { Blob } from '@rails/activestorage';
-import { redirect, useLoaderData } from 'react-router';
+import { redirect, useActionData, useLoaderData } from 'react-router';
 import { apolloClientContext } from 'AppContexts';
 import { CreateCmsFileDocument, DeleteCmsFileDocument, RenameCmsFileDocument } from './mutations.generated';
 import { useSubmit } from 'react-router';
@@ -66,6 +66,7 @@ function CmsFilesAdmin(): React.JSX.Element {
   const confirm = useConfirm();
   const { t } = useTranslation();
   const submit = useSubmit();
+  const actionError = useActionData<typeof clientAction>();
 
   usePageTitle('CMS Files');
 
@@ -80,6 +81,8 @@ function CmsFilesAdmin(): React.JSX.Element {
 
   return (
     <>
+      <ErrorDisplay graphQLError={actionError} />
+
       <div className="cms-file-card-deck mb-4">
         {data?.cmsParent.cmsFiles.map((cmsFile) => (
           <div className="card" key={cmsFile.id}>

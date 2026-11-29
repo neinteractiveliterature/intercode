@@ -37,8 +37,12 @@ class CmsFile < ApplicationRecord
     "#{id}-#{file.filename.to_param}"
   end
 
+  # The name lives on the blob, so saving it wouldn't run this model's validations by itself.  file_url finds files by
+  # name, so two files on a site can't share one.
   def rename_file(filename)
-    file.blob.update!(filename: filename)
+    file.blob.filename = filename
+    validate!
+    file.blob.save!
   end
 
   def validate_file_name_is_unique
