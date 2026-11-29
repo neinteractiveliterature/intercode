@@ -1803,9 +1803,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@codemirror/lang-markdown@npm:6.5.2":
-  version: 6.5.2
-  resolution: "@codemirror/lang-markdown@npm:6.5.2"
+"@codemirror/lang-markdown@npm:6.5.3":
+  version: 6.5.3
+  resolution: "@codemirror/lang-markdown@npm:6.5.3"
   dependencies:
     "@codemirror/autocomplete": "npm:^6.7.1"
     "@codemirror/lang-html": "npm:^6.0.0"
@@ -1814,7 +1814,7 @@ __metadata:
     "@codemirror/view": "npm:^6.0.0"
     "@lezer/common": "npm:^1.2.1"
     "@lezer/markdown": "npm:^1.0.0"
-  checksum: 10c0/cca1ff62998306e56618ea7e468462e356cb856e07d7d6a9a637d60ab3a53d70f9fe869df223e0a688daac4a8a664a9dcf5e699cccebfa17a4ab18475386b68a
+  checksum: 10c0/8d40da2ab692e16d15a7c1bd23094139aa33c03aab15cebb33df5ac6acfa081d9c4bf2f5b671ab43ed072b00283e0cb8c21adb2701a9af9e41c64acd8313cb4b
   languageName: node
   linkType: hard
 
@@ -19423,7 +19423,7 @@ __metadata:
     "@codemirror/commands": "npm:^6.7.1"
     "@codemirror/lang-html": "npm:6.4.12"
     "@codemirror/lang-json": "npm:6.0.2"
-    "@codemirror/lang-markdown": "npm:6.5.2"
+    "@codemirror/lang-markdown": "npm:6.5.3"
     "@codemirror/language": "npm:6.13.1"
     "@codemirror/lint": "npm:^6.9.6"
     "@codemirror/state": "npm:6.7.6"
