@@ -1,0 +1,178 @@
+fragment PrintableScheduleRunFields on PrintableScheduleRun {
+  id
+  starts_at
+  ends_at
+  title_suffix
+  event_title
+
+  rooms {
+    id
+    name
+  }
+}
+
+fragment PrintableEventFields on PrintableEvent {
+  id
+  title
+  team_member_heading
+  team_member_names
+
+  buckets {
+    id
+    name
+    slots_limited
+    minimum_slots
+    total_slots
+  }
+
+  runs {
+    id
+    starts_at
+    title_suffix
+    room_names
+    confirmed_count
+    confirmed_buckets_description
+    waitlist_count
+    available_slot_count
+
+    confirmed_signups {
+      id
+      name_inverted
+      counted
+    }
+
+    waitlisted_signups {
+      id
+      name_inverted
+      requested_bucket_name
+    }
+  }
+}
+
+fragment PrintableAttendeeFields on PrintableAttendee {
+  id
+  name_inverted
+
+  signups {
+    id
+    state
+
+    run {
+      ...PrintableScheduleRunFields
+    }
+  }
+}
+
+query PrintableEventsByTimeQuery {
+  convention: conventionByRequestHost {
+    id
+    name
+
+    reports {
+      printable {
+        events_by_time {
+          ...PrintableScheduleRunFields
+        }
+      }
+    }
+  }
+}
+
+query PrintablePerEventQuery {
+  convention: conventionByRequestHost {
+    id
+    name
+
+    reports {
+      printable {
+        events {
+          ...PrintableEventFields
+        }
+      }
+    }
+  }
+}
+
+query PrintablePerRoomQuery {
+  convention: conventionByRequestHost {
+    id
+    name
+    starts_at
+    ends_at
+
+    reports {
+      printable {
+        rooms {
+          id
+          name
+
+          runs {
+            ...PrintableScheduleRunFields
+          }
+        }
+      }
+    }
+  }
+}
+
+query PrintablePerUserQuery($page: Int) {
+  convention: conventionByRequestHost {
+    id
+    name
+
+    reports {
+      printable {
+        attendees_paginated(page: $page) {
+          current_page
+          total_pages
+
+          entries {
+            ...PrintableAttendeeFields
+          }
+        }
+      }
+    }
+  }
+}
+
+query PrintableSingleUserQuery($userConProfileId: ID!) {
+  convention: conventionByRequestHost {
+    id
+    name
+
+    reports {
+      printable {
+        attendee(userConProfileId: $userConProfileId) {
+          ...PrintableAttendeeFields
+
+          team_member_events {
+            ...PrintableEventFields
+          }
+        }
+      }
+    }
+  }
+}
+
+query PrintableVolunteerEventsQuery {
+  convention: conventionByRequestHost {
+    id
+    name
+
+    reports {
+      printable {
+        volunteer_events {
+          id
+          title
+
+          runs {
+            id
+            starts_at
+            has_signups
+            signup_names
+          }
+        }
+      }
+    }
+  }
+}

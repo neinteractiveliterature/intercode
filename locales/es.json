@@ -18,6 +18,39 @@
         "exitButton": "Volver a la propuesta"
       }
     },
+    "reports": {
+      "menu": {
+        "eventsByTime": "Eventos por horario",
+        "perEventReport": "Informe por evento",
+        "perRoomReport": "Informe por sala",
+        "perUserReport": "Informe por usuario",
+        "volunteerEventSignups": "Inscripciones de voluntariado"
+      },
+      "printable": {
+        "alsoIn": "También en {{ rooms }}",
+        "availableSlots_one": "{{ count }} lugar disponible",
+        "availableSlots_other": "{{ count }} lugares disponibles",
+        "confirmedSignups_one": "{{ count }} inscripción confirmada",
+        "confirmedSignups_other": "{{ count }} inscripciones confirmadas",
+        "heading": "{{ conventionName }} - {{ reportName }}",
+        "loadingPages": "Cargando el informe: página {{ loaded }} de {{ total }}…",
+        "noEventsScheduled": "Todavía no se ha programado ningún evento.",
+        "noSignups": "No hay inscripciones para este turno",
+        "notCounted": "(no cuenta)",
+        "paginationNotice": "Este informe se dividirá en páginas automáticamente al imprimirse.",
+        "signedUpFor": "Eventos en los que tienes una inscripción:",
+        "signupStates": {
+          "confirmed": "Confirmada",
+          "ticket_purchase_hold": "Reservada hasta comprar la entrada",
+          "waitlisted": "En lista de espera",
+          "withdrawn": "Retirada"
+        },
+        "singleUserReport": "Informe de un usuario",
+        "unlimited": "sin límite",
+        "waitlistedSignups_one": "{{ count }} inscripción en lista de espera - por orden de inscripción",
+        "waitlistedSignups_other": "{{ count }} inscripciones en lista de espera - por orden de inscripción"
+      }
+    },
     "userConProfiles": {
       "addAttendee": {
         "addButtonText": "Añadir",
@@ -359,5 +392,8 @@
     "ticketStatus": {
       "unpaid": "No pagado"
     }
+  },
+  "dateTimeFormats": {
+    "longWeekdayMonthDayPadded": "cccc, dd 'de' MMMM"
   }
 }

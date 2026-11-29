@@ -249,7 +249,28 @@
     },
     "reports": {
       "printable": {
-        "loading": "Loading report…"
+        "alsoIn": "Also in {{ rooms }}",
+        "availableSlots_one": "{{ count }} Available Slot",
+        "availableSlots_other": "{{ count }} Available Slots",
+        "confirmedSignups_one": "{{ count }} Confirmed Signup",
+        "confirmedSignups_other": "{{ count }} Confirmed Signups",
+        "heading": "{{ conventionName }} - {{ reportName }}",
+        "loadingPages": "Loading report: page {{ loaded }} of {{ total }}…",
+        "noEventsScheduled": "No events have been scheduled yet.",
+        "noSignups": "No signups for this slot",
+        "notCounted": "(not counted)",
+        "paginationNotice": "This report will automatically paginate when printed.",
+        "signedUpFor": "Events You're Signed Up For:",
+        "signupStates": {
+          "confirmed": "Confirmed",
+          "ticket_purchase_hold": "Ticket Purchase Hold",
+          "waitlisted": "Waitlisted",
+          "withdrawn": "Withdrawn"
+        },
+        "singleUserReport": "Single user report",
+        "unlimited": "unlimited",
+        "waitlistedSignups_one": "{{ count }} Waitlisted Signup - In signup order",
+        "waitlistedSignups_other": "{{ count }} Waitlisted Signups - In signup order"
       },
       "menu": {
         "regularReportsHeader": "Regular reports",
@@ -811,6 +832,7 @@
     "longWeekday": "cccc",
     "longWeekdayDate": "cccc, MMMM d, yyyy",
     "longWeekdayDateTimeWithZone": "cccc, MMMM d, yyyy 'at' h:mmaaa ZZZZ",
+    "longWeekdayMonthDayPadded": "cccc, MMMM dd",
     "longWeekdayTime": "cccc h:mmaaa",
     "longWeekdayTimeWithZone": "cccc h:mmaaa ZZZZ",
     "midnight": "'midnight'",
