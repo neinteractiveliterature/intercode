@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective
 # == Schema Information
 #
@@ -21,10 +22,21 @@
 #
 # rubocop:enable Layout/LineLength, Lint/RedundantCopDisableDirective
 
-require 'test_helper'
+require "test_helper"
 
 class CmsFileTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  let(:existing_file) { create(:cms_file) }
+
+  it "says so when another file on the same site already has the name" do
+    duplicate = build(:cms_file, parent: existing_file.parent)
+
+    assert_not duplicate.valid?
+    assert_equal ["File 'war_bond.png' already exists"], duplicate.errors.full_messages
+  end
+
+  it "allows the same name on a different site" do
+    existing_file
+
+    assert build(:cms_file).valid?
+  end
 end
