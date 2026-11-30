@@ -5,12 +5,12 @@ import { useTranslation, Trans } from 'react-i18next';
 import classNames from 'classnames';
 import { useLitformFloatingWithAutoClosing, useToggleOpen } from '@neinteractiveliterature/litform';
 
-import htmlFetch from './htmlFetch';
 import SignInButton from '../Authentication/SignInButton';
 import SignUpButton from '../Authentication/SignUpButton';
 import AppRootContext from '../AppRootContext';
 import NavigationItem from './NavigationItem';
 import { AuthenticationManagerContext } from '../Authentication/authenticationManager';
+import { AuthenticityTokensContext } from '../AuthenticityTokensContext';
 import Gravatar from '../Gravatar';
 import CartContents from 'Store/Cart/CartContents';
 import MenuIcon from './MenuIcon';
@@ -112,14 +112,16 @@ const LoggedInDropdownTarget = forwardRef<HTMLButtonElement, LoggedInDropdownTar
 function RevertAssumedIdentityButton() {
   const { assumedIdentityFromProfile } = useContext(AppRootContext);
   const authenticationManager = useContext(AuthenticationManagerContext);
+  const authenticityTokensManager = useContext(AuthenticityTokensContext);
 
   const revertAssumedIdentity = async () => {
     const token = await authenticationManager.ensureFreshAccessToken();
-    const headers: Record<string, string> = {};
+    const { assumeIdentity } = await authenticityTokensManager.refresh();
+    const headers: Record<string, string> = { Accept: 'text/html', 'X-CSRF-Token': assumeIdentity ?? '' };
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
     }
-    const response = await htmlFetch('/user_con_profiles/revert_become', {
+    const response = await fetch('/user_con_profiles/revert_become', {
       method: 'POST',
       headers,
     });

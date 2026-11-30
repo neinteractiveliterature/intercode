@@ -2,6 +2,8 @@
 class AuthenticityTokensController < ApplicationController
   def show
     render json: {
+             # Not tied to one form, since "become user" posts to a different URL for every profile
+             assumeIdentity: form_authenticity_token,
              graphql: graphql_authenticity_token,
              changePassword: form_authenticity_token(form_options: { action: user_password_path, method: "PUT" }),
              denyAuthorization:

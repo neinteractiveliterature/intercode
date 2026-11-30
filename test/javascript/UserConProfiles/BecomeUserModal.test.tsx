@@ -6,6 +6,9 @@ import {
   AuthenticationManager,
   AuthenticationManagerContext,
 } from '../../../app/javascript/Authentication/authenticationManager';
+import AuthenticityTokensManager, {
+  AuthenticityTokensContext,
+} from '../../../app/javascript/AuthenticityTokensContext';
 
 const jsonResponse = (body: unknown, init: ResponseInit = {}) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' }, ...init });
@@ -38,10 +41,15 @@ describe('BecomeUserModal', () => {
     const manager = new AuthenticationManager('test-client');
     vi.spyOn(manager, 'ensureFreshAccessToken').mockResolvedValue(token || undefined);
 
+    const tokensManager = new AuthenticityTokensManager(fetch, undefined, new URL('http://localhost/'));
+    vi.spyOn(tokensManager, 'refresh').mockResolvedValue({ assumeIdentity: 'csrf-token' });
+
     return render(
-      <AuthenticationManagerContext.Provider value={manager}>
-        <BecomeUserModal visible close={close} userConProfileId="7" userConProfileName="Alice Attendee" {...props} />
-      </AuthenticationManagerContext.Provider>,
+      <AuthenticityTokensContext.Provider value={tokensManager}>
+        <AuthenticationManagerContext.Provider value={manager}>
+          <BecomeUserModal visible close={close} userConProfileId="7" userConProfileName="Alice Attendee" {...props} />
+        </AuthenticationManagerContext.Provider>
+      </AuthenticityTokensContext.Provider>,
     );
   };
 
@@ -62,7 +70,7 @@ describe('BecomeUserModal', () => {
     expect(getByText(/will be logged/)).toBeTruthy();
   });
 
-  it('sends the justification and the access token, then goes to the home page as that user', async () => {
+  it('sends the justification and both tokens, then goes to the home page as that user', async () => {
     fetchMock.mockResolvedValue(jsonResponse({}));
     const result = await renderModal();
 
@@ -75,6 +83,7 @@ describe('BecomeUserModal', () => {
     expect(url).toBe('/user_con_profiles/7/become');
     expect(init?.method).toBe('POST');
     expect((init?.headers as Record<string, string> | undefined)?.Authorization).toBe('Bearer access-token');
+    expect((init?.headers as Record<string, string> | undefined)?.['X-CSRF-Token']).toBe('csrf-token');
     expect((init?.body as FormData | undefined)?.get('justification')).toBe('User asked for signup help');
     expect(close).toHaveBeenCalledTimes(1);
   });

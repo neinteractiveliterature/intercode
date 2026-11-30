@@ -28,6 +28,7 @@ import invariant from 'tiny-invariant';
 import { UserConProfile } from 'graphqlTypes.generated';
 import { apolloClientContext } from 'AppContexts';
 import { AuthenticationManagerContext } from '../Authentication/authenticationManager';
+import { AuthenticityTokensContext } from '../AuthenticityTokensContext';
 import type { Route } from './+types/UserConProfileAdminDisplay';
 
 export const clientAction = async ({ context, request, params: { id } }: Route.ClientActionArgs) => {
@@ -54,11 +55,11 @@ export const clientAction = async ({ context, request, params: { id } }: Route.C
   }
 };
 
-async function becomeUser(userConProfileId: string, justification: string, token?: string) {
+async function becomeUser(userConProfileId: string, justification: string, csrfToken: string, token?: string) {
   const formData = new FormData();
   formData.append('justification', justification);
 
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-CSRF-Token': csrfToken };
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
@@ -97,6 +98,7 @@ export function BecomeUserModal({
 }: BecomeUserModalProps): React.JSX.Element {
   const { t } = useTranslation();
   const authenticationManager = useContext(AuthenticationManagerContext);
+  const authenticityTokensManager = useContext(AuthenticityTokensContext);
   const [justification, setJustification] = useState('');
   // (closing is inside the wrapped function so the modal stays open after a failure; the error is shown below)
   const [becomeClicked, error, inProgress] = useAsyncFunction(
@@ -106,7 +108,8 @@ export function BecomeUserModal({
       }
 
       const token = await authenticationManager.ensureFreshAccessToken();
-      await becomeUser(userConProfileId, justification, token);
+      const { assumeIdentity } = await authenticityTokensManager.refresh();
+      await becomeUser(userConProfileId, justification, assumeIdentity ?? '', token);
       close();
     },
     { suppressError: true },

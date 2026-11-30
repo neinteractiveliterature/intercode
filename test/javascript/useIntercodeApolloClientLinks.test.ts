@@ -93,13 +93,13 @@ describe('the Intercode Apollo links', () => {
       return seen[0] as { headers: Record<string, string | undefined>; credentials?: string };
     };
 
-    it('sends a bearer token when there is one', async () => {
+    it('sends the bearer token and the CSRF token when there is an access token', async () => {
       const { manager } = buildManager(['access-token']);
 
       const context = await run(manager);
 
       expect(context.headers.Authorization).toBe('Bearer access-token');
-      expect(context.headers['X-CSRF-Token']).toBeUndefined();
+      expect(context.headers['X-CSRF-Token']).toBe('csrf-token');
     });
 
     it('falls back to the CSRF token and cookie credentials when there is no access token', async () => {
