@@ -16,6 +16,10 @@ class Types::StripeAccountType < Types::BaseObject
   end
 
   field :charges_enabled, Boolean, null: false, description: "Whether the account can accept charges"
+  field :details_submitted,
+        Boolean,
+        null: false,
+        description: "Whether the account holder has submitted their details to Stripe"
   field :display_name, String, resolve_each: true, null: true, description: "The name of the account as shown in Stripe"
   field :email, String, null: true, hash_key: "email", description: "The email address of the account"
 
@@ -23,15 +27,16 @@ class Types::StripeAccountType < Types::BaseObject
     record.settings&.dashboard&.display_name
   end
 
+  # Stripe sends the browser back to the same place whether the account holder finished or the link had expired: the
+  # payments settings, which show how far setup got and offer a new link. The webhook records when charges are enabled.
   each_resolver :account_onboarding_link do |record, _context, base_url:|
-    refresh_url = URI.parse(base_url)
-    refresh_url.path = "/stripe_account/refresh"
-
-    return_url = URI.parse(base_url)
-    return_url.path = "/stripe_account/return"
+    settings_url = URI.parse(base_url)
+    settings_url.path = "/convention/edit"
+    settings_url.query = nil
+    settings_url.fragment = "payments"
 
     Stripe::AccountLink.create(
-      { account: record.id, refresh_url: refresh_url.to_s, return_url: return_url.to_s, type: "account_onboarding" }
+      { account: record.id, refresh_url: settings_url.to_s, return_url: settings_url.to_s, type: "account_onboarding" }
     ).url
   end
 end

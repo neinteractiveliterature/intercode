@@ -43,6 +43,7 @@ fragment ConventionAdminConventionFields on Convention {
     id
     email
     charges_enabled
+    details_submitted
     display_name
   }
 

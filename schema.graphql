@@ -10349,6 +10349,11 @@ type StripeAccount {
   charges_enabled: Boolean!
 
   """
+  Whether the account holder has submitted their details to Stripe
+  """
+  details_submitted: Boolean!
+
+  """
   The name of the account as shown in Stripe
   """
   display_name: String
