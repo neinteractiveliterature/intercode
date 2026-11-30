@@ -58,12 +58,7 @@ class CmsRenderingContext
             navbarClasses: cms_layout.navbar_classes || ApplicationHelper::DEFAULT_NAVBAR_CLASSES
           }.to_json
         ),
-      "content_for_layout" =>
-        tag.div(
-          "",
-          "data-react-class" => "AppRouter",
-          "data-react-props" => { alert: controller&.flash&.alert }.to_json
-        )
+      "content_for_layout" => tag.div("", "data-react-class" => "AppRouter")
     )
   end
 
