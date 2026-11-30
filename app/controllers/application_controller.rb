@@ -19,4 +19,14 @@ class ApplicationController < ActionController::API
   FORGERY_PROTECTION_SETTINGS.each { |setting| public_send("#{setting}=", ActionController::Base.public_send(setting)) }
 
   include IntercodeControllerBehavior
+
+  private
+
+  # Devise also signs the user out of a request that fails the CSRF check, but including RequestForgeryProtection above
+  # puts Rails' version in front of Devise's, so Devise's part is repeated here.
+  def handle_unverified_request
+    super
+    request.env["devise.skip_storage"] = true
+    sign_out_all_scopes(false)
+  end
 end

@@ -16,7 +16,7 @@ module IntercodeControllerBehavior # rubocop:disable Metrics/ModuleLength
     # Turn on Rails' built-in CSRF protection (see
     # http://guides.rubyonrails.org/security.html#cross-site-request-forgery-csrf)
     protect_from_forgery
-    skip_forgery_protection if: :doorkeeper_token unless Rails.env.test?
+    skip_forgery_protection if: :csrf_exempt_token_request?
 
     # Make Devise work with Rails 4 strong parameters.  See the method below for details.
     before_action :configure_permitted_parameters, if: :devise_controller?
@@ -60,6 +60,16 @@ module IntercodeControllerBehavior # rubocop:disable Metrics/ModuleLength
   end
 
   protected
+
+  # A request with an OAuth token needs no CSRF token, but only if the token is still good and belongs to the user the
+  # request acts as. A session cookie takes precedence over a token, so otherwise anyone's token, added to a forged
+  # request, would turn the protection off while the request acted as the person signed in.
+  def csrf_exempt_token_request?
+    return false unless doorkeeper_token&.accessible?
+
+    # Not current_user, which would remember the user even after a failed CSRF check has signed them out
+    doorkeeper_token.resource_owner_id == warden.authenticate(scope: :user)&.id
+  end
 
   # The frontend's page, for the URLs that Rails serves but the SPA renders: the prebuilt static shell (see
   # StaticSpaShell), which production has, or in development the frontend dev server's page (see FrontendDevServer).

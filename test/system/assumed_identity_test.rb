@@ -16,9 +16,17 @@ class AssumedIdentityTest < ApplicationSystemTestCase
     create(:user_con_profile, convention:, user: admin, first_name: "Ada", last_name: "Admin")
     attendee_profile
     Intercode.overridden_virtual_host_domain = convention.domain
+
+    # On, as in production, so that this fails if the frontend leaves out a token that "become" or "revert" needs
+    @previous_forgery_protection = [ApplicationController, ActionController::Base].map(&:allow_forgery_protection)
+    ApplicationController.allow_forgery_protection = ActionController::Base.allow_forgery_protection = true
   end
 
-  after { Intercode.overridden_virtual_host_domain = nil }
+  after do
+    Intercode.overridden_virtual_host_domain = nil
+    ApplicationController.allow_forgery_protection, ActionController::Base.allow_forgery_protection =
+      @previous_forgery_protection
+  end
 
   it "becomes another user and reverts back" do
     sign_in admin

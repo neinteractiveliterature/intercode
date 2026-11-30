@@ -2,6 +2,7 @@ import { getBackendBaseUrl } from './getBackendBaseUrl';
 import { createContext } from 'react';
 
 export type AuthenticityTokens = {
+  assumeIdentity?: string;
   graphql?: string;
   changePassword?: string;
   denyAuthorization?: string;

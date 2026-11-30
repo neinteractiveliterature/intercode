@@ -9,8 +9,6 @@ class UserConProfilesController < ApplicationController
   # con profile we're working on the "subject profile" (as in the subject of our actions).
   before_action :authorize_admin_profiles, except: [:revert_become]
 
-  skip_before_action :verify_authenticity_token, only: %i[become revert_become] unless Rails.env.test?
-
   def become
     identity_assumer = assumed_identity_from_profile || user_con_profile
     subject_profile = convention.user_con_profiles.find(params.expect(:id))
@@ -25,15 +23,13 @@ class UserConProfilesController < ApplicationController
       )
 
     unless new_session.save
-      respond_to { |format| format.json {
- render json: { errors: new_session.errors }, status: :unprocessable_content } }
+      respond_to do |format|
+        format.json { render json: { errors: new_session.errors }, status: :unprocessable_content }
+      end
       return
     end
 
-    sign_in subject_profile.user
-    session[:assumed_identity_from_profile_id] = identity_assumer.id
-    session[:assumed_identity_session_id] = new_session.id
-    issue_oauth_session_for_user(subject_profile.user)
+    sign_in_as_assumed_identity(new_session)
     redirect_to root_url
   end
 
@@ -52,6 +48,14 @@ class UserConProfilesController < ApplicationController
   end
 
   private
+
+  def sign_in_as_assumed_identity(assumed_identity_session)
+    user = assumed_identity_session.assumed_profile.user
+    sign_in user
+    session[:assumed_identity_from_profile_id] = assumed_identity_session.assumer_profile_id
+    session[:assumed_identity_session_id] = assumed_identity_session.id
+    issue_oauth_session_for_user(user)
+  end
 
   # Only allow people who can update arbitrary user con profiles for this convention to access this
   # controller. In other words, users shouldn't be able to access even their own profile here

@@ -85,12 +85,16 @@ export function buildAuthHeadersLink(
 ) {
   return new SetContextLink(async (prevContext) => {
     const jwtToken = authenticationManager ? await authenticationManager.ensureFreshAccessToken() : undefined;
+    const csrfToken = authenticityTokensManager.tokens?.graphql;
     if (jwtToken) {
+      // The CSRF token goes along too: the server only accepts the access token in its place if both it and any
+      // session cookie belong to the same user
       return {
         ...prevContext,
         headers: {
           ...prevContext.headers,
           Authorization: `Bearer ${jwtToken}`,
+          ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
         },
       };
     }
@@ -100,7 +104,7 @@ export function buildAuthHeadersLink(
       credentials: 'same-origin',
       headers: {
         ...prevContext.headers,
-        'X-CSRF-Token': authenticityTokensManager.tokens?.graphql,
+        'X-CSRF-Token': csrfToken,
       },
     };
   });

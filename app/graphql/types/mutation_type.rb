@@ -12,7 +12,7 @@ class Types::MutationType < Types::BaseObject # rubocop:disable GraphQL/ObjectDe
   # CSRF verification, but only for mutations. IntercodeSchema.unauthorized_object turns a false result into an error.
   # Don't raise here: graphql-ruby crashes handling an exception raised while authorizing a root type.
   def self.authorized?(_value, context)
-    !!(context[:verified_request] || context[:pundit_user]&.doorkeeper_token)
+    !!(context[:verified_request] || context[:csrf_exempt_token_request])
   end
 
   ### AuthorizedApplication

@@ -15,6 +15,7 @@ class GraphqlController < ApplicationController
       current_pending_order: :current_pending_order,
       assumed_identity_from_profile: :assumed_identity_from_profile,
       verified_request: :verified_request?,
+      csrf_exempt_token_request: :csrf_exempt_token_request?,
       timezone_for_request: :timezone_for_request
     }.freeze
 
