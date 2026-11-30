@@ -33,6 +33,21 @@ class GraphqlControllerTest < ActionDispatch::IntegrationTest
     assert_equal user_con_profile.name, json["data"]["convention"]["my_profile"]["name"]
   end
 
+  # Building the layout reads from the controller, which has less on it than a view-rendering one
+  test "should return the page layout" do
+    convention.update!(default_layout: create(:cms_layout, parent: convention, content: "{{ content_for_layout }}"))
+
+    post graphql_url,
+         params: {
+           query: '{ cmsParentByRequestHost { effectiveCmsLayout(path: "/") { content_html(path: "/") } } }'
+         }
+
+    assert_response :success
+    json = response.parsed_body
+    assert_not json["errors"].present?, json["errors"].to_s
+    assert_includes json.dig("data", "cmsParentByRequestHost", "effectiveCmsLayout", "content_html"), "AppRouter"
+  end
+
   describe "mutations with CSRF protection turned on" do
     let(:mutation) { <<~GRAPHQL }
       mutation UpdateNickname($id: ID!) {
@@ -43,11 +58,11 @@ class GraphqlControllerTest < ActionDispatch::IntegrationTest
     GRAPHQL
 
     setup do
-      @previous_forgery_protection = ActionController::Base.allow_forgery_protection
-      ActionController::Base.allow_forgery_protection = true
+      @previous_forgery_protection = ApplicationController.allow_forgery_protection
+      ApplicationController.allow_forgery_protection = true
     end
 
-    teardown { ActionController::Base.allow_forgery_protection = @previous_forgery_protection }
+    teardown { ApplicationController.allow_forgery_protection = @previous_forgery_protection }
 
     it "returns a GraphQL error and changes nothing without a valid token" do
       post graphql_url,
@@ -74,6 +89,32 @@ class GraphqlControllerTest < ActionDispatch::IntegrationTest
       errors = response.parsed_body.first["errors"]
       assert_equal ["ActionController::InvalidAuthenticityToken"], errors.pluck("message")
       assert_not_equal "Changed", user_con_profile.reload.nickname
+    end
+
+    it "runs the mutation with an OAuth token instead of a CSRF token" do
+      sign_out user_con_profile.user
+      token =
+        Doorkeeper::AccessToken.create!(
+          application: create(:oauth_application),
+          resource_owner_id: user_con_profile.user_id,
+          scopes: "public manage_profile",
+          expires_in: 1.hour
+        )
+
+      post graphql_url,
+           params: {
+             query: mutation,
+             variables: {
+               id: user_con_profile.id
+             }
+           },
+           headers: {
+             "Authorization" => "Bearer #{token.plaintext_token}"
+           },
+           as: :json
+
+      assert_not response.parsed_body["errors"].present?, response.parsed_body["errors"].to_s
+      assert_equal "Changed", user_con_profile.reload.nickname
     end
 
     it "runs the mutation with a valid token" do

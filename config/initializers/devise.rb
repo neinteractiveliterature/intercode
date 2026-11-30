@@ -6,6 +6,7 @@ require "devise/strategies/legacy_sha1_authenticatable"
 # Many of these configuration options can be set straight in your model.
 Devise.setup do |config|
   Devise::Doorkeeper.configure_devise(config)
+  config.parent_controller = "WebController"
 
   # ==> Mailer Configuration
   # Configure the e-mail address which will be shown in Devise::Mailer,

@@ -54,7 +54,7 @@ Doorkeeper.configure do
   # The controller Doorkeeper::ApplicationController inherits from.
   # Defaults to ActionController::Base.
   # See https://github.com/doorkeeper-gem/doorkeeper#custom-base-controller
-  base_controller "ApplicationController"
+  base_controller "WebController"
 
   application_class "OAuthApplication"
 
