@@ -92,13 +92,21 @@ class ForgeryProtectionTest < ActionDispatch::IntegrationTest
     it "denies an authorization with its token" do
       sign_in user
 
-      delete "/oauth/authorize",
-             params: authorization_params,
-             headers: {
-               "X-CSRF-Token" => authenticity_tokens["denyAuthorization"]
-             }
+      # In the body, as the consent page's form sends it
+      post "/oauth/authorize/deny",
+           params: authorization_params.merge(authenticity_token: authenticity_tokens["denyAuthorization"])
 
       assert_includes response.location, "error=access_denied"
+      assert_equal 0, Doorkeeper::AccessGrant.where(application_id: application.id).count
+    end
+
+    it "refuses to deny with the token for granting" do
+      sign_in user
+      token = authenticity_tokens["grantAuthorization"]
+
+      post "/oauth/authorize/deny", params: authorization_params.merge(authenticity_token: token)
+
+      assert_refused
     end
 
     it "refuses a token made for a different form" do

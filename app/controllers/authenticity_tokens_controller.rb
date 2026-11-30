@@ -7,7 +7,7 @@ class AuthenticityTokensController < ApplicationController
              graphql: graphql_authenticity_token,
              changePassword: form_authenticity_token(form_options: { action: user_password_path, method: "PUT" }),
              denyAuthorization:
-               form_authenticity_token(form_options: { action: oauth_authorization_path, method: "DELETE" }),
+               form_authenticity_token(form_options: { action: deny_oauth_authorization_path, method: "POST" }),
              grantAuthorization:
                form_authenticity_token(form_options: { action: oauth_authorization_path, method: "POST" }),
              railsDirectUploads:
