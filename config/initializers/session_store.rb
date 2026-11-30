@@ -10,5 +10,8 @@ Rails.application.config.tap do |config|
 
   config.middleware.insert_before Rack::Head, ActionDispatch::Cookies
   config.middleware.insert_before Rack::Head, config.session_store, config.session_options
+  # Nothing here shows flash messages, but Devise and Doorkeeper set them, and request.flash only exists once this is
+  # loaded. Tests load it either way, so test/integration/middleware_stack_test.rb checks for it.
+  config.middleware.insert_after config.session_store, ActionDispatch::Flash
   config.middleware.insert_after Rack::ETag, Rack::TempfileReaper
 end

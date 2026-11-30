@@ -21,4 +21,9 @@ class MiddlewareStackTest < ActiveSupport::TestCase
   it "cleans up uploads' temporary files" do
     assert_includes stack, Rack::TempfileReaper
   end
+
+  # Devise and Doorkeeper call request.flash, which doesn't exist in production without this
+  it "has flash messages" do
+    assert_includes stack, ActionDispatch::Flash
+  end
 end
