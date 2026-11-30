@@ -26,9 +26,8 @@ Rails.application.config.middleware.insert_after Intercode::FindVirtualHost, Rac
       end
     end
 
-    resource "/authenticity_tokens", methods: %i[get], credentials: true, headers: :any
-    resource "/graphql", methods: %i[post], credentials: true, headers: :any
-    resource "/users/sign_out", methods: %i[get delete], credentials: true, headers: :any
+    # No resource allows credentials: the frontend only calls its own origin, and other conventions' sites, which may
+    # share a registrable domain with this one, mustn't be able to make requests with the visitor's session
     resource "/rails/active_storage/direct_uploads", methods: %i[post]
     resource "*", headers: :any, methods: %i[get put post delete]
   end

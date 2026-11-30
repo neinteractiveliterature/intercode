@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 require "test_helper"
 
-# The SPA runs on a convention's own domain and calls back to the backend with credentials, so the Rack::Cors rules in
-# config/initializers/cors.rb are load-bearing.  These tests drive the real middleware stack (including
-# Intercode::FindVirtualHost, which has to run first) so that a rack-cors upgrade that changes origin matching,
-# preflight handling, or credentialed responses gets caught here.
+# The frontend only calls its own origin, so no cross-origin request is allowed to send cookies: convention sites can
+# share a registrable domain, and run each other's scripts' requests with the visitor's session. These tests drive the
+# real middleware stack (including Intercode::FindVirtualHost, which has to run first) so that a rack-cors upgrade that
+# changes origin matching, preflight handling, or credentialed responses gets caught here.
 class CorsTest < ActionDispatch::IntegrationTest
   let(:convention) { create(:convention) }
   let(:convention_origin) { "https://#{convention.domain}" }
@@ -21,7 +21,7 @@ class CorsTest < ActionDispatch::IntegrationTest
     ENV["INTERCODE_HOST"] = old_host
   end
 
-  def preflight(path, origin:, method: "POST", request_headers: "content-type,x-csrf-token")
+  def preflight(path, origin:, method: "POST", request_headers: "content-type,authorization")
     headers = { "Origin" => origin, "Access-Control-Request-Method" => method }
     headers["Access-Control-Request-Headers"] = request_headers if request_headers
     options path, headers: headers
@@ -30,20 +30,20 @@ class CorsTest < ActionDispatch::IntegrationTest
   describe "a request to a convention's domain" do
     before { host! convention.domain }
 
-    it "echoes the requesting origin and allows credentials, whatever the origin is" do
+    it "echoes the requesting origin, whatever it is, but doesn't allow credentials" do
       get "/authenticity_tokens", headers: { "Origin" => unknown_origin }
 
       assert_equal unknown_origin, allow_origin
-      assert_equal "true", allow_credentials
+      assert_nil allow_credentials
     end
   end
 
   describe "a request to the root site" do
-    it "allows a convention's domain as an origin, with credentials" do
+    it "allows a convention's domain as an origin, without credentials" do
       get "/authenticity_tokens", headers: { "Origin" => convention_origin }
 
       assert_equal convention_origin, allow_origin
-      assert_equal "true", allow_credentials
+      assert_nil allow_credentials
     end
 
     it "does not allow an origin that isn't a convention domain" do
@@ -99,20 +99,20 @@ class CorsTest < ActionDispatch::IntegrationTest
   end
 
   describe "preflight requests" do
-    it "approves a credentialed POST to /graphql from a convention's domain" do
+    it "approves a POST to /graphql with an OAuth token from a convention's domain" do
       preflight "/graphql", origin: convention_origin
 
       assert_response :success
       assert_equal convention_origin, allow_origin
-      assert_equal "true", allow_credentials
+      assert_nil allow_credentials
       assert_includes response.headers["Access-Control-Allow-Methods"].to_s.upcase.split(/,\s*/), "POST"
-      assert_includes response.headers["Access-Control-Allow-Headers"].to_s.downcase, "x-csrf-token"
+      assert_includes response.headers["Access-Control-Allow-Headers"].to_s.downcase, "authorization"
     end
 
     it "doesn't approve a method that the resource doesn't list" do
-      preflight "/graphql", origin: convention_origin, method: "DELETE"
+      preflight "/graphql", origin: convention_origin, method: "PATCH"
 
-      assert_not_includes response.headers["Access-Control-Allow-Methods"].to_s.upcase.split(/,\s*/), "DELETE"
+      assert_nil response.headers["Access-Control-Allow-Methods"]
     end
 
     it "gives an unknown origin no approval" do
@@ -123,8 +123,23 @@ class CorsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  describe "routes without credentials" do
-    it "allows direct uploads but doesn't send Allow-Credentials" do
+  it "never allows credentials, on any kind of site" do
+    requests = [%w[/graphql POST], %w[/authenticity_tokens GET], %w[/users/sign_out GET], %w[/users/sign_out DELETE]]
+    other_convention_origin = "https://#{create(:convention).domain}"
+
+    [convention.domain, "www.example.com"].each do |site|
+      host! site
+
+      requests.each do |path, method|
+        preflight path, origin: other_convention_origin, method: method
+
+        assert_nil allow_credentials, "#{method} #{path} on #{site}"
+      end
+    end
+  end
+
+  describe "direct uploads" do
+    it "allows them without Allow-Credentials" do
       # This resource doesn't list any allowed request headers, so only a preflight that asks for none is approved
       preflight "/rails/active_storage/direct_uploads", origin: convention_origin, request_headers: nil
 
