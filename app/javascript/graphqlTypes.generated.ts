@@ -7024,6 +7024,8 @@ export type StripeAccount = {
   account_onboarding_link: Scalars['String']['output'];
   /** Whether the account can accept charges */
   charges_enabled: Scalars['Boolean']['output'];
+  /** Whether the account holder has submitted their details to Stripe */
+  details_submitted: Scalars['Boolean']['output'];
   /** The name of the account as shown in Stripe */
   display_name?: Maybe<Scalars['String']['output']>;
   /** The email address of the account */

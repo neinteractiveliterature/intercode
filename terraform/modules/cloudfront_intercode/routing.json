@@ -9,7 +9,6 @@
     "/email_forwarders/*",
     "/sns_notifications",
     "/stripe_webhook/*",
-    "/stripe_account/*",
     "/healthz",
     "/sitemap.xml",
     "/robots.txt",

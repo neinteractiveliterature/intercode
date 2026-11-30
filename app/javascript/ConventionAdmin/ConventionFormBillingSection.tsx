@@ -134,6 +134,8 @@ function ConventionFormBillingSection({
                         ticketNamePlural: convention.ticketNamePlural,
                       })}
                     </>
+                  ) : convention.stripe_account.details_submitted ? (
+                    <>{t('admin.convention.stripeAccountUnderReview', { conventionName: convention.name })}</>
                   ) : (
                     <>{t('admin.convention.stripeAccountPending', { conventionName: convention.name })}</>
                   )}
@@ -163,6 +165,8 @@ function ConventionFormBillingSection({
                   >
                     {obtainOnboardinLinkInProgress ? (
                       <LoadingIndicator iconSet="bootstrap-icons" />
+                    ) : convention.stripe_account.details_submitted ? (
+                      t('admin.convention.stripeAccountCheckRequirements')
                     ) : (
                       t('admin.convention.stripeAccountContinue', { conventionName: convention.name })
                     )}
