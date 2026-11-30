@@ -76,9 +76,7 @@ class AuthenticationTest < ApplicationSystemTestCase
     assert page.has_no_css?("button[aria-label='User options']")
   end
 
-  # Unlike the frontend, a third-party app has to be approved on the consent page, which is also part of the SPA
-  it "asks for consent before authorizing a third-party app" do
-    third_party_app = create(:oauth_application, name: "Third Party", redirect_uri: "#{origin}/third-party-callback")
+  def visit_consent_page(third_party_app)
     query = {
       client_id: third_party_app.uid,
       redirect_uri: third_party_app.redirect_uri,
@@ -95,6 +93,25 @@ class AuthenticationTest < ApplicationSystemTestCase
     click_button "Log in"
 
     assert page.has_content?("Authorize Third Party to use your account?")
+  end
+
+  def create_third_party_app
+    create(:oauth_application, name: "Third Party", redirect_uri: "#{origin}/third-party-callback")
+  end
+
+  it "grants a third-party app nothing when consent is denied" do
+    third_party_app = create_third_party_app
+    visit_consent_page(third_party_app)
+    click_button "Deny"
+
+    assert page.has_current_path?(%r{\A/third-party-callback\?error=access_denied})
+    assert_equal 0, Doorkeeper::AccessGrant.where(application_id: third_party_app.id).count
+  end
+
+  # Unlike the frontend, a third-party app has to be approved on the consent page, which is also part of the SPA
+  it "asks for consent before authorizing a third-party app" do
+    third_party_app = create_third_party_app
+    visit_consent_page(third_party_app)
     click_button "Authorize"
 
     assert page.has_current_path?(%r{\A/third-party-callback\?code=[^&]+&state=third-party-state})

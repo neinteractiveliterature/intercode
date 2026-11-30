@@ -95,11 +95,10 @@ function AuthorizationPrompt() {
     return input;
   };
 
-  const buildAndSubmitForm = (method: string, authenticityToken: string, params: AuthorizationParams) => {
+  const buildAndSubmitForm = (action: string, authenticityToken: string, params: AuthorizationParams) => {
     const form = document.createElement('form');
     form.setAttribute('method', 'POST');
-    form.setAttribute('action', '/oauth/authorize');
-    form.appendChild(buildHiddenInput('_method', method));
+    form.setAttribute('action', action);
     form.appendChild(buildHiddenInput('authenticity_token', authenticityToken));
     Object.entries(params).forEach(([field, value]) => {
       if (value != null) {
@@ -111,11 +110,11 @@ function AuthorizationPrompt() {
   };
 
   const grantAuthorization = () => {
-    buildAndSubmitForm('POST', manager.tokens?.grantAuthorization ?? '', authorizationParams);
+    buildAndSubmitForm('/oauth/authorize', manager.tokens?.grantAuthorization ?? '', authorizationParams);
   };
 
-  const denyAuthorization = async () => {
-    buildAndSubmitForm('DELETE', manager.tokens?.denyAuthorization ?? '', authorizationParams);
+  const denyAuthorization = () => {
+    buildAndSubmitForm('/oauth/authorize/deny', manager.tokens?.denyAuthorization ?? '', authorizationParams);
   };
 
   return (

@@ -27,6 +27,11 @@ module Intercode
   class Application < Rails::Application
     config.load_defaults 7.1
 
+    # API mode leaves out middleware that the app needs, which is added back in config/initializers/session_store.rb.
+    # Development keeps its HTML error pages. (This has to be set before api_only, which otherwise chooses.)
+    config.debug_exception_response_format = :default
+    config.api_only = true
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.

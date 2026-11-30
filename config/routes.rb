@@ -5,6 +5,8 @@ Intercode::Application.routes.draw do
   use_doorkeeper_openid_connect
   # Applications are managed in the SPA (/admin_oauth_applications), through GraphQL
   use_doorkeeper { skip_controllers :applications }
+  # The consent page submits a form, which can't send Doorkeeper's DELETE /oauth/authorize, so denying has its own URL
+  post "/oauth/authorize/deny", to: "doorkeeper/authorizations#destroy", as: :deny_oauth_authorization
 
   post "/graphql", to: "graphql#execute"
   devise_for :users, controllers: { passwords: "passwords", registrations: "registrations", sessions: "sessions" }
