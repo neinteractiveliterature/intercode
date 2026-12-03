@@ -218,11 +218,16 @@
     "vitest": "^5.0.0"
   },
   "resolutions": {
+    "graphql-config/minimatch": "11.0.10",
+    "node-gyp/tar": "8.0.5",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "4.68.9",
     "serialize-javascript": "7.1.4",
     "sharp": "0.35.6",
-    "tinypool": "2.2.0"
+    "sockjs/uuid": "11.1.1",
+    "tinypool": "2.2.0",
+    "typed-scss-modules/esbuild": "0.28.2",
+    "websocket-driver": "0.8.3"
   },
   "dependenciesMeta": {
     "sharp": {
