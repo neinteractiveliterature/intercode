@@ -15,6 +15,7 @@ class Mutations::CreateRankedChoiceUserConstraint < Mutations::BaseMutation
 
   def authorized?(ranked_choice_user_constraint:, user_con_profile_id: nil)
     profile = (user_con_profile_id ? UserConProfile.find(user_con_profile_id) : user_con_profile)
+    self.class.return_true_or_not_authorized_error(false, current_user) unless profile
 
     @ranked_choice_user_constraint = profile.ranked_choice_user_constraints.new(ranked_choice_user_constraint.to_h)
     self.class.check_authorization(policy(@ranked_choice_user_constraint), :create)
