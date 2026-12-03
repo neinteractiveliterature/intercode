@@ -101,7 +101,7 @@ class Types::UserConProfileType < Types::BaseObject
         description: "A human-readable summary of all this profile's orders."
   field :orders,
         [Types::OrderType],
-        association_model: UserConProfile,
+        resolve_batch: :batch_orders,
         null: false,
         description: "All the orders placed by this profile."
   field :ranked_choice_allow_waitlist,
@@ -246,6 +246,17 @@ class Types::UserConProfileType < Types::BaseObject
   end
 
   # Authorizing a signup looks at its run, event, and convention, so load those for all of them at once
+  # Authorizing an order reads its tickets, and its prices are computed from its lines and coupons
+  batch_resolver :orders do |profiles, context|
+    orders_by_profile = context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :orders, profiles)
+    orders = orders_by_profile.flat_map(&:to_a)
+    context.dataload_all(Sources::ActiveRecordAssociation, Order, :order_entries, orders)
+    context.dataload_all(Sources::ActiveRecordAssociation, Order, :tickets, orders)
+    applications = context.dataload_all(Sources::ActiveRecordAssociation, Order, :coupon_applications, orders)
+    context.dataload_all(Sources::ActiveRecordAssociation, CouponApplication, :coupon, applications.flat_map(&:to_a))
+    orders_by_profile
+  end
+
   batch_resolver :signups do |profiles, context|
     signups_by_profile = context.dataload_all(Sources::ActiveRecordAssociation, UserConProfile, :signups, profiles)
     signups = signups_by_profile.flat_map(&:to_a)

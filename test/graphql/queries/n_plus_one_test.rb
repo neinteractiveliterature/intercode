@@ -116,4 +116,122 @@ class NPlusOneQueriesTest < ActiveSupport::TestCase
     assert_equal 4, result["data"]["conventionByRequestHost"]["orders_paginated"]["entries"].size
     assert_operator count, :<=, 1
   end
+
+  it "loads the buckets with pending signups for a list of events in batches" do
+    events = create_list(:event, 4, convention:)
+    events.each do |event|
+      run = create(:run, event:)
+      create(:signup, run:, requested_bucket: event.registration_policy.buckets.first)
+    end
+    viewer = UserConProfile.find(create(:user_con_profile, convention:, user: create(:site_admin)).id)
+
+    result = nil
+    count =
+      count_queries(/FROM "(signups|signup_requests|signup_ranked_choices)".*"requested_bucket_id"/m) do
+        query = "{ conventionByRequestHost { events { id bucket_ids_with_pending_signups_or_requests } } }"
+        result = execute_graphql_query(query, user_con_profile: viewer)
+      end
+
+    data = result["data"]["conventionByRequestHost"]["events"]
+    expected = events.to_h { |event| [event.id.to_s, [event.registration_policy.buckets.first.id.to_s]] }
+    assert_equal(expected, data.to_h { |event| [event["id"], event["bucket_ids_with_pending_signups_or_requests"]] })
+    assert_equal 3, count
+  end
+
+  it "loads the people in the report of event-provided tickets in batches" do
+    event = create(:event, convention:)
+    ticket_type = create(:free_ticket_type, convention:)
+    attendees.each { |user_con_profile| create(:ticket, ticket_type:, user_con_profile:, provided_by_event: event) }
+    viewer = UserConProfile.find(create(:user_con_profile, convention:, user: create(:site_admin)).id)
+
+    result = nil
+    count =
+      count_queries(
+        Regexp.union(one_record_lookup("user_con_profiles"), one_record_lookup("team_members", "user_con_profile_id"))
+      ) { result = execute_graphql_query(<<~GRAPHQL, user_con_profile: viewer) }
+          {
+            conventionByRequestHost {
+              reports {
+                event_provided_tickets {
+                  provided_by_event { id title }
+                  tickets { id user_con_profile { id name_inverted } ticket_type { id description } }
+                }
+              }
+            }
+          }
+        GRAPHQL
+
+    tickets = result["data"]["conventionByRequestHost"]["reports"]["event_provided_tickets"].sole["tickets"]
+    assert_equal attendees.map { |profile| profile.id.to_s }.sort, tickets.map { |t| t["user_con_profile"]["id"] }.sort
+    assert_equal 0, count
+  end
+
+  it "loads a person's own order history in batches" do
+    buyer = attendees.first
+    product = create(:product, convention:)
+    4.times do
+      order = create(:order, user_con_profile: buyer, status: "paid")
+      create(:order_entry, order:, product:, quantity: 1, price_per_item: Money.new(2000, "USD"))
+      # A different coupon each time, so that loading them one by one would show
+      CouponApplication.create!(order:, coupon: create(:coupon, convention:, percent_discount: 10, fixed_amount: nil))
+    end
+
+    result = nil
+    viewer = UserConProfile.find(buyer.id)
+    count =
+      count_queries(
+        Regexp.union(
+          one_record_lookup("order_entries", "order_id"),
+          one_record_lookup("coupon_applications", "order_id"),
+          /FROM "tickets" INNER JOIN "order_entries".*"order_id" = \$1/m,
+          one_record_lookup("coupons")
+        )
+      ) { result = execute_graphql_query(<<~GRAPHQL, user_con_profile: viewer) }
+          {
+            conventionByRequestHost {
+              my_profile {
+                orders {
+                  id
+                  total_price { fractional }
+                  payment_amount { fractional }
+                  coupon_applications { id discount { fractional } coupon { code } }
+                  order_entries { id price { fractional } product { id name } product_variant { id name } }
+                }
+              }
+            }
+          }
+        GRAPHQL
+
+    orders = result["data"]["conventionByRequestHost"]["my_profile"]["orders"]
+    assert_equal([1800] * 4, orders.map { |order| order["total_price"]["fractional"] })
+    assert_equal 0, count
+  end
+
+  %w[staff_positions staff_positions_by_name].each do |accessor|
+    it "loads the people in a page template's #{accessor} in batches" do
+      attendees.each_with_index do |user_con_profile, index|
+        create(
+          :staff_position,
+          convention:,
+          name: "Position #{index}",
+          visible: true,
+          user_con_profiles: [user_con_profile]
+        )
+      end
+      drop = ConventionDrop.new(Convention.find(convention.id))
+      positions = -> { accessor == "staff_positions" ? drop.staff_positions : drop.staff_positions_by_name.values }
+
+      emails = nil
+      count =
+        count_queries(
+          Regexp.union(
+            one_record_lookup("staff_positions_user_con_profiles", "staff_position_id"),
+            one_record_lookup("users")
+          )
+        ) { emails = positions.call.flat_map { |position| position.user_con_profiles.map(&:email) } }
+
+      assert_equal attendees.map(&:email).sort, emails.sort
+      assert_equal 0, count
+    end
+  end
 end

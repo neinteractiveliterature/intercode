@@ -169,7 +169,7 @@ class ConventionDrop < Liquid::Drop
 
   # @return [Array<StaffPositionDrop>] All staff positions in this convention
   def staff_positions
-    convention.staff_positions.visible.to_a
+    with_people(convention.staff_positions.visible.to_a)
   end
 
   # @return [Hash<String, StaffPositionDrop>] All staff positions in this convention, indexed by
@@ -177,7 +177,9 @@ class ConventionDrop < Liquid::Drop
   # @example Retrieving the vendor liaison email address for a convention
   #   {{ convention.staff_positions_by_name.vendor_liaison.email }}
   def staff_positions_by_name
-    convention.staff_positions.index_by { |staff_position| staff_position.name.gsub(/\W/, "_").downcase }
+    with_people(convention.staff_positions.to_a).index_by do |staff_position|
+      staff_position.name.gsub(/\W/, "_").downcase
+    end
   end
 
   # @return [Array<TicketTypeDrop>] All ticket types for this convention
@@ -270,6 +272,13 @@ class ConventionDrop < Liquid::Drop
   end
 
   private
+
+  # Templates usually go on to list who holds each position, so load them all at once.  Associations that are already
+  # loaded aren't queried again.
+  def with_people(positions)
+    ActiveRecord::Associations::Preloader.new(records: positions, associations: { user_con_profiles: :user }).call
+    positions
+  end
 
   # @api
   def effective_timezone

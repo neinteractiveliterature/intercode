@@ -225,41 +225,32 @@ class Event < ApplicationRecord
   end
 
   def bucket_keys_with_pending_signups_or_requests
-    run_ids = runs.pluck(:id)
-    return [] if run_ids.empty?
-
-    RegistrationPolicyBucket.where(id: requested_bucket_ids_for(run_ids)).pluck(:key)
+    RegistrationPolicyBucket.where(id: bucket_ids_with_pending_signups_or_requests).pluck(:key)
   end
 
   def bucket_ids_with_pending_signups_or_requests
-    run_ids = runs.pluck(:id)
-    return [] if run_ids.empty?
+    self.class.bucket_ids_with_pending_signups_or_requests([id]).fetch(id, [])
+  end
 
-    requested_bucket_ids_for(run_ids)
+  # The buckets requested by each event's active signups, pending signup requests and ranked choices, as a hash from
+  # event ID to bucket IDs.  Events without any are left out.  The number of queries doesn't grow with the events.
+  def self.bucket_ids_with_pending_signups_or_requests(event_ids)
+    [
+      Signup.where.not(state: "withdrawn").joins(:run),
+      SignupRequest.where(state: "pending").joins(:target_run),
+      SignupRankedChoice.joins(:target_run)
+    ].flat_map do |scope|
+        scope
+          .where(runs: { event_id: event_ids })
+          .where.not(requested_bucket_id: nil)
+          .distinct
+          .pluck("runs.event_id", :requested_bucket_id)
+      end
+      .group_by(&:first)
+      .transform_values { |pairs| pairs.map(&:last).uniq }
   end
 
   private
-
-  def requested_bucket_ids_for(run_ids)
-    (
-      Signup
-        .where.not(state: "withdrawn")
-        .where(run_id: run_ids)
-        .where.not(requested_bucket_id: nil)
-        .distinct
-        .pluck(:requested_bucket_id) +
-        SignupRequest
-          .where(target_run_id: run_ids, state: "pending")
-          .where.not(requested_bucket_id: nil)
-          .distinct
-          .pluck(:requested_bucket_id) +
-        SignupRankedChoice
-          .where(target_run_id: run_ids)
-          .where.not(requested_bucket_id: nil)
-          .distinct
-          .pluck(:requested_bucket_id)
-    ).uniq
-  end
 
   def validate_registration_policy
     return unless registration_policy
