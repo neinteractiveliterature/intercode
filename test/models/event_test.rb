@@ -112,6 +112,20 @@ class EventTest < ActiveSupport::TestCase
     end
   end
 
+  describe ".bucket_ids_with_pending_signups_or_requests" do
+    it "keeps each event's buckets apart, and leaves out events without any" do
+      events = create_list(:event, 3)
+      events
+        .first(2)
+        .each do |event|
+          create(:signup, run: create(:run, event:), requested_bucket: event.registration_policy.buckets.first)
+        end
+
+      expected = events.first(2).to_h { |event| [event.id, [event.registration_policy.buckets.first.id]] }
+      assert_equal expected, Event.bucket_ids_with_pending_signups_or_requests(events.map(&:id))
+    end
+  end
+
   describe "#bucket_ids_with_pending_signups_or_requests" do
     it "returns an empty array for an event with no runs" do
       assert_equal [], event.bucket_ids_with_pending_signups_or_requests

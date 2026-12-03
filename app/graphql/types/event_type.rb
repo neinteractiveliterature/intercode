@@ -55,7 +55,11 @@ class Types::EventType < Types::BaseObject
     MARKDOWN
   end
 
-  field :bucket_ids_with_pending_signups_or_requests, [ID], null: false do # rubocop:disable GraphQL/ExtractType
+  # rubocop:disable-next GraphQL/ExtractType
+  field :bucket_ids_with_pending_signups_or_requests,
+        [ID],
+        resolve_batch: :batch_bucket_ids_with_pending_signups_or_requests,
+        null: false do
     authorize_action :update
     description <<~MARKDOWN
       The distinct requested_bucket_id values from active signups, pending signup requests, and active signup ranked
@@ -261,4 +265,6 @@ class Types::EventType < Types::BaseObject
   end
 
   source_resolver :images, Sources::ActiveStorageAttachment, Event, :images
+
+  source_resolver :bucket_ids_with_pending_signups_or_requests, Sources::EventPendingBucketIds
 end

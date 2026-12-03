@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 class ConventionReportsPresenter
   class OrganizationAttendanceCount
     attr_reader :user_id, :current_convention_user_con_profile, :user_con_profile_ids, :attended_convention_ids
@@ -16,7 +17,7 @@ class ConventionReportsPresenter
     @convention = convention
   end
 
-  # rubocop:disable Metrics/MethodLength
+  # rubocop:disable-next Metrics/MethodLength
   def sales_count_by_product_and_payment_amount
     @sales_count_by_product_and_payment_amount ||=
       begin
@@ -52,7 +53,6 @@ class ConventionReportsPresenter
         end
       end
   end
-  # rubocop:enable Metrics/MethodLength
 
   def ticket_count_by_type_and_payment_amount
     @ticket_count_by_type_and_payment_amount ||=
@@ -74,6 +74,7 @@ class ConventionReportsPresenter
       end
   end
 
+  # rubocop:disable-next Metrics/CyclomaticComplexity
   def sum_revenue(product_ids: nil, order_statuses: nil)
     sales_count_rows =
       sales_count_by_product_and_payment_amount.filter do |row|
@@ -86,8 +87,13 @@ class ConventionReportsPresenter
   end
 
   def event_provided_tickets
+    # Authorizing each ticket and its holder reads the holder's convention, team memberships and staff positions
     tickets =
-      convention.tickets.joins(:provided_by_event).where(events: { status: "active" }).includes(:provided_by_event)
+      convention
+        .tickets
+        .joins(:provided_by_event)
+        .where(events: { status: "active" })
+        .includes(:provided_by_event, user_con_profile: %i[convention team_members staff_positions])
     tickets
       .to_a
       .group_by(&:provided_by_event)
