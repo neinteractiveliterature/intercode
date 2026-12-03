@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class Sources::ModelPermission < GraphQL::Dataloader::Source
   def initialize(model, includes = nil)
+    super()
     @model = model
     @includes = includes
   end
@@ -20,6 +21,7 @@ class Sources::ModelPermission < GraphQL::Dataloader::Source
       end
     end
 
-    keys.map { |key| result_by_key[key] }
+    # A key with no record to check, because none was named or it doesn't exist, isn't permitted
+    keys.map { |key| result_by_key.fetch(key, false) }
   end
 end
