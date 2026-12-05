@@ -12,7 +12,7 @@ gem "benchmark", "0.5.0"
 gem "prettyprint", github: "ruby/prettyprint", tag: "v0.2.1"
 
 gem "pg", "1.7.0"
-gem "puma", "8.1.3"
+gem "puma", "8.1.4"
 
 
 gem "dotenv-rails", "3.2.0", require: "dotenv/load"
@@ -29,7 +29,7 @@ gem "doorkeeper-openid_connect", "2.1.1"
 gem "pundit", "2.5.2"
 
 # Let's store sessions in the database, shall we?
-gem "activerecord-session_store", "2.3.0"
+gem "activerecord-session_store", "2.3.1"
 
 # Lightweight open-source CMS (written by Nat for Gively Inc.)
 gem "cadmus", github: "gively/cadmus", branch: "syntax_conformance"
@@ -43,8 +43,8 @@ gem "scheduled_value", "1.4.0"
 gem "civil_service", github: "neinteractiveliterature/civil_service", branch: "no-double-validate"
 
 # File uploading
-gem "aws-sdk-s3", "1.245.2"
-gem "image_processing", "2.2.2"
+gem "aws-sdk-s3", "1.247.0"
+gem "image_processing", "2.3.0"
 gem "ruby-vips", "2.3.0"
 
 # Filthy lucre
@@ -65,19 +65,19 @@ gem "graphql-rails_logger", "1.2.5", groups: %i[development test]
 
 # Email stuff
 gem "aws-actionmailer-ses", "1.2.0"
-gem "aws-sdk-rails", "5.2.0"
-gem "aws-sdk-ses", "1.116.0"
-gem "aws-sdk-sns", "1.133.0"
+gem "aws-sdk-rails", "5.3.0"
+gem "aws-sdk-ses", "1.117.0"
+gem "aws-sdk-sns", "1.134.0"
 
 # Markdown
 gem "redcarpet", "3.6.1"
 
 # SMS and phone support
 gem "phonelib", "0.11.0"
-gem "twilio-ruby", "7.13.1"
+gem "twilio-ruby", "7.14.0"
 
 # Background workers and scheduling
-gem "aws-sdk-sqs", "1.131.0"
+gem "aws-sdk-sqs", "1.132.0"
 gem "cloudwatch_scheduler", github: "neinteractiveliterature/cloudwatch_scheduler"
 gem "shoryuken", "7.0.4"
 
