@@ -4,6 +4,8 @@ class RegistrationsController < Devise::RegistrationsController
 
   prepend_before_action :check_captcha, only: [:create] # rubocop:disable Rails/LexicallyScopedActionFilter
   prepend_before_action :disable_destroy, only: [:destroy] # rubocop:disable Rails/LexicallyScopedActionFilter
+  # Prepended so that it runs before Devise asks for a sign-in, which has to happen on the root site
+  prepend_before_action :redirect_to_root_site, only: [:edit]
   # Prepended last so that it runs first: a failed captcha check responds with the form
   prepend_before_action :require_json_submission, only: %i[create update] # rubocop:disable Rails/LexicallyScopedActionFilter
 
@@ -32,5 +34,13 @@ class RegistrationsController < Devise::RegistrationsController
 
   def disable_destroy
     redirect_to root_path
+  end
+
+  # The account page is only on the root site, but links to it (such as in profile forms) can be relative
+  def redirect_to_root_site
+    return unless convention
+
+    url = URI.join(oidc_issuer_url, edit_user_registration_path)
+    redirect_to url.to_s, allow_other_host: true unless url.host == request.host
   end
 end

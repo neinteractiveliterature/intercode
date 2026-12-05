@@ -7,6 +7,7 @@ import camelCaseAttrMap from 'html-to-react/lib/camel-case-attribute-names';
 import { Link } from 'react-router';
 import { ErrorBoundary } from '@neinteractiveliterature/litform';
 
+import EditAccountLink, { EDIT_ACCOUNT_PATH } from './Authentication/EditAccountLink';
 import SignInButton from './Authentication/SignInButton';
 import SignOutButton from './Authentication/SignOutButton';
 import SignUpButton from './Authentication/SignUpButton';
@@ -308,9 +309,26 @@ function traverseWithInstructions(
 
 type AnyProcessingInstruction = ProcessingInstruction<unknown>;
 
+function processEditAccountLinkNode(node: Element, children: ReactNode[], index: number) {
+  const otherAttributes = [...node.attributes].filter((attribute) => attribute.name.toLowerCase() !== 'href');
+
+  return (
+    <EditAccountLink key={index} {...jsxAttributesFromHTMLAttributes(node, otherAttributes)}>
+      {children}
+    </EditAccountLink>
+  );
+}
+
 function buildProcessingInstructions(componentMap: ComponentMap): AnyProcessingInstruction[] {
   return [
     ...(AUTHENTICATION_LINK_PROCESSING_INSTRUCTIONS as AnyProcessingInstruction[]),
+    {
+      shouldProcessNode: (node) =>
+        nodeIsElement(node) &&
+        node.nodeName.toLowerCase() === 'a' &&
+        node.attributes.getNamedItem('href')?.value === EDIT_ACCOUNT_PATH,
+      processNode: processEditAccountLinkNode as unknown as AnyProcessingInstruction['processNode'],
+    },
     {
       shouldProcessNode: (node) => nodeIsElement(node) && node.nodeName.toLowerCase() === 'a',
       processNode: processCmsLinkNode as unknown as AnyProcessingInstruction['processNode'],
