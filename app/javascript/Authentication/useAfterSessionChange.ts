@@ -15,7 +15,6 @@ export default function useAfterSessionChange(): (
         destUrl = new URL('/', window.location.href);
       }
 
-      destUrl.searchParams.delete('show_authentication');
       if (toastMessage) {
         toastOnNextPageLoad(toastMessage);
       }

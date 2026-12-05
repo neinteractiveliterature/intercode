@@ -172,8 +172,8 @@ export default [
             ),
             userConProfilesRoutes,
           ]),
+          route('/users/sign_in', 'Authentication/SignInRoute.tsx'),
           layout('routeModules/rootSiteGuard.ts', [
-            route('/users/sign_in', 'Authentication/DeviseSignInPage.tsx'),
             route('/users/sign_up', 'Authentication/DeviseSignUpPage.tsx'),
             route('/users/password/new', 'Authentication/DeviseForgotPasswordPage.tsx'),
             route('/users/edit', 'Authentication/EditUser.tsx'),

@@ -36,16 +36,16 @@ module IntercodeControllerBehavior # rubocop:disable Metrics/ModuleLength
     delegate :cms_parent, :cadmus_renderer, :preload_cms_layout_content, to: :cms_rendering_context
 
     # Defines what to do if the current user doesn't have access to the page they're
-    # trying to view.  In this case we'll either redirect to a login screen if they're not
-    # logged in, or throw them back to the root URL with an error if they are.
+    # trying to view.  Someone opening it in their browser without being logged in is sent
+    # to sign in.  Anyone else is thrown back to the root URL.
     rescue_from Pundit::NotAuthorizedError do |error|
       Rails.logger.warn(error.message)
 
-      if user_signed_in?
-        redirect_to root_url
+      if !user_signed_in? && request.get? && request.format.html?
+        session[:user_return_to] = request.fullpath
+        redirect_to new_user_session_path
       else
-        session[:user_return_to] = request.url
-        redirect_to root_url(show_authentication: "signIn")
+        redirect_to root_url
       end
     end
   end
