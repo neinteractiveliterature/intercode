@@ -17,7 +17,7 @@ describe('useAfterSessionChange', () => {
   beforeEach(() => {
     user = userEvent.setup();
     toastOnNextPageLoad.mockReset();
-    location = { href: 'https://example.com/events?show_authentication=true', host: 'example.com', reload: vi.fn() };
+    location = { href: 'https://example.com/events', host: 'example.com', reload: vi.fn() };
     vi.stubGlobal('location', location);
   });
 
@@ -56,22 +56,19 @@ describe('useAfterSessionChange', () => {
     expect(location.href).toBe('https://other.example.org/page');
   });
 
-  it('strips show_authentication from the destination', async () => {
-    await go('/events?show_authentication=true&page=2');
+  it('keeps the query string of the destination', async () => {
+    await go('/events?page=2');
 
     expect(location.href).toBe('https://example.com/events?page=2');
   });
 
-  it('goes to the current page without show_authentication if that is what it had', async () => {
+  it('reloads when there is no destination', async () => {
     await go(undefined);
 
-    expect(location.href).toBe('https://example.com/events');
-    expect(location.reload).not.toHaveBeenCalled();
+    expect(location.reload).toHaveBeenCalled();
   });
 
   it('reloads when the destination is the current page', async () => {
-    location.href = 'https://example.com/events';
-
     await go('/events');
 
     expect(location.reload).toHaveBeenCalled();

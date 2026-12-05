@@ -47,6 +47,51 @@ class CsvExportsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  describe "refusing a visitor" do
+    let(:browser_headers) { { "Accept" => "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" } }
+
+    it "sends a signed-out browser to sign in" do
+      sign_out con_admin
+
+      get csv_exports_coupons_path, headers: browser_headers
+
+      assert_redirected_to new_user_session_path
+    end
+
+    it "sends a signed-out request that isn't a page load to the home page" do
+      sign_out con_admin
+
+      get csv_exports_coupons_path, headers: { "Accept" => "*/*" }
+
+      assert_redirected_to root_url
+    end
+
+    it "sends a signed-in browser to the home page" do
+      sign_out con_admin
+      sign_in create(:user_con_profile, convention:).user
+
+      get csv_exports_coupons_path, headers: browser_headers
+
+      assert_redirected_to root_url
+    end
+
+    it "brings someone who signs in on the root site back to the page" do
+      sign_out con_admin
+      create(:root_site)
+      site_admin = create(:site_admin)
+      host! URI(Doorkeeper::OpenidConnect.configuration.issuer.call).host
+      https!
+
+      get "/csv_exports/users", headers: browser_headers
+      assert_redirected_to new_user_session_path
+
+      post user_session_path, params: { user: { email: site_admin.email, password: site_admin.password } }, as: :json
+
+      assert_response :success
+      assert_equal "/csv_exports/users", response.parsed_body["location"]
+    end
+  end
+
   # The SPA's OAuth/OIDC login (OAuthSessionsController#exchange) never calls Devise's
   # sign_in -- it only mints a Doorkeeper access token, held in memory and sent as an
   # `Authorization: Bearer` header on GraphQL requests. A plain <a href> navigation (which

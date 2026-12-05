@@ -33,7 +33,7 @@ function LoginRedirectError({ error, onRetry }: { error: Error; onRetry: () => v
 // (the spinner); rendering nothing here is what produced the white-screen-on-
 // login. And if discovery fails (blocked/unreachable), we surface it with a
 // retry instead of leaving a blank page and a silent unhandled rejection.
-export default function useLoginRequired(): React.JSX.Element | false {
+export default function useLoginRequired(returnPath?: string): React.JSX.Element | false {
   const authenticationManager = useContext(AuthenticationManagerContext);
   const { currentUser } = useContext(AppRootContext);
   const location = useLocation();
@@ -43,7 +43,7 @@ export default function useLoginRequired(): React.JSX.Element | false {
   const initiateLogin = useCallback(() => {
     setAuthenticationError(undefined);
     authenticationManager
-      .initiateAuthentication(location.pathname)
+      .initiateAuthentication(returnPath ?? location.pathname)
       .then(({ redirectUrl }) => {
         window.location.href = redirectUrl.toString();
       })
@@ -52,7 +52,7 @@ export default function useLoginRequired(): React.JSX.Element | false {
         errorReporting().error(error, { tags: { context: 'login-redirect' } });
         setAuthenticationError(error);
       });
-  }, [authenticationManager, location.pathname]);
+  }, [authenticationManager, location.pathname, returnPath]);
 
   useEffect(() => {
     if (currentUser || initiatedRef.current) {
