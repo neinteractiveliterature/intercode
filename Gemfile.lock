@@ -208,9 +208,9 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.9)
     csv (3.3.7)
-    cuprite (0.21)
+    cuprite (0.22)
       capybara (~> 3.0)
-      ferrum (~> 0.21.0)
+      ferrum (~> 0.22.0)
     database_cleaner-active_record (2.2.2)
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0)
@@ -286,7 +286,7 @@ GEM
       logger
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
-    ferrum (0.21.0)
+    ferrum (0.22.0)
       addressable (~> 2.5)
       base64 (~> 0.2)
       concurrent-ruby (~> 1.1)
@@ -448,7 +448,7 @@ GEM
     psych (5.5.1)
       date
       stringio
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     puma (8.1.4)
       nio4r (~> 2.0)
     pundit (2.5.2)
@@ -635,7 +635,7 @@ GEM
     useragent (0.16.11)
     warden (1.2.9)
       rack (>= 2.0.9)
-    websocket-driver (0.9.1)
+    websocket-driver (0.9.2)
       base64
       websocket-extensions (>= 0.2.0)
     websocket-extensions (0.3.0)
@@ -674,7 +674,7 @@ DEPENDENCIES
   civil_service!
   cloudwatch_scheduler!
   csv (= 3.3.7)
-  cuprite (= 0.21)
+  cuprite (= 0.22)
   database_cleaner-active_record (= 2.2.2)
   dead_end (= 4.0.0)
   debug (= 1.11.1)
