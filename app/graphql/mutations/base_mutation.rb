@@ -5,6 +5,11 @@ class Mutations::BaseMutation < GraphQL::Schema::RelayClassicMutation
   field_class Types::UncamelizedField
   input_object_class Types::BaseInputObject
 
+  # A mutation's payload fields are keys in the hash that its resolve method returns
+  def self.field(name, *, **, &)
+    super(name, *, hash_key: name, **, &)
+  end
+
   def self.require_user_con_profile
     define_method :authorized? do |_args|
       !!user_con_profile
@@ -22,9 +27,9 @@ class Mutations::BaseMutation < GraphQL::Schema::RelayClassicMutation
     raise IntercodeSchema::NotAuthorizedError.new(message, current_user:)
   end
 
-  def self.define_authorization_check(message: "Unauthorized mutation", &block)
+  def self.define_authorization_check(message: "Unauthorized mutation", &)
     define_method :authorized? do |*args, **kwargs|
-      auth_result = instance_exec(*args, **kwargs, &block)
+      auth_result = instance_exec(*args, **kwargs, &)
       self.class.return_true_or_not_authorized_error(auth_result, current_user, message:)
     end
   end

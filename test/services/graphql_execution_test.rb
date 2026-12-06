@@ -2,6 +2,7 @@
 require "test_helper"
 
 class GraphqlExecutionTest < ActiveSupport::TestCase
+  SWITCHES = %w[GRAPHQL_EXECUTION_NEXT GRAPHQL_EXECUTION_NEXT_MUTATIONS GRAPHQL_EXECUTION_COMPARE_RATE].freeze
   QUERY = "query ConventionName { conventionByRequestHost { name } }"
 
   let(:convention) { create(:convention, name: "Testcon") }
@@ -11,14 +12,12 @@ class GraphqlExecutionTest < ActiveSupport::TestCase
   end
 
   def with_env(values, &)
-    original = ENV.to_h.slice("GRAPHQL_EXECUTION_NEXT", "GRAPHQL_EXECUTION_COMPARE_RATE")
-    ENV.delete("GRAPHQL_EXECUTION_NEXT")
-    ENV.delete("GRAPHQL_EXECUTION_COMPARE_RATE")
+    original = ENV.to_h.slice(*SWITCHES)
+    SWITCHES.each { |name| ENV.delete(name) }
     ENV.update(values)
     yield
   ensure
-    ENV.delete("GRAPHQL_EXECUTION_NEXT")
-    ENV.delete("GRAPHQL_EXECUTION_COMPARE_RATE")
+    SWITCHES.each { |name| ENV.delete(name) }
     ENV.update(original)
   end
 
@@ -66,11 +65,33 @@ class GraphqlExecutionTest < ActiveSupport::TestCase
     end
   end
 
-  it "keeps mutations on the original engine, and doesn't run them twice" do
+  it "keeps mutations on the original engine unless they're switched on, and doesn't run them twice" do
     mutation = "mutation { __typename }"
 
     with_env({ "GRAPHQL_EXECUTION_NEXT" => "1", "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
       assert_equal([:legacy], engines_used { run_query(mutation) })
+    end
+  end
+
+  it "runs mutations on the new engine when they're switched on, without comparing them" do
+    mutation = "mutation { __typename }"
+
+    with_env({ "GRAPHQL_EXECUTION_NEXT_MUTATIONS" => "1", "GRAPHQL_EXECUTION_COMPARE_RATE" => "1" }) do
+      assert_equal([:next], engines_used { run_query(mutation) })
+      assert_empty(comparisons_logged { run_query(mutation) })
+    end
+  end
+
+  it "doesn't let the mutation switch change how queries run" do
+    with_env({ "GRAPHQL_EXECUTION_NEXT_MUTATIONS" => "1" }) { assert_equal([:legacy], engines_used { run_query }) }
+  end
+
+  it "switches a batch with a mutation in it" do
+    requests = [QUERY, "mutation { __typename }"].map { |query| { query:, context:, variables: {} } }
+
+    with_env({}) { assert_equal([:legacy], engines_used { GraphqlExecution.multiplex(requests) }) }
+    with_env({ "GRAPHQL_EXECUTION_NEXT_MUTATIONS" => "1" }) do
+      assert_equal([:next], engines_used { GraphqlExecution.multiplex(requests) })
     end
   end
 
