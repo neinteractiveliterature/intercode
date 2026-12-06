@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class Mutations::DeleteFormItem < Mutations::BaseMutation
-  argument :id, ID, required: false
+  description "Delete a form item."
+  argument :id, ID, required: false, description: "The ID of the form item to delete."
 
   load_and_authorize_model_with_id FormItem, :id, :destroy
 

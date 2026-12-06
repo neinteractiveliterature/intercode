@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 class Mutations::TransitionEventProposal < Mutations::BaseMutation
-  field :event_proposal, Types::EventProposalType, null: false, camelize: false
+  description "Transition event proposal."
+  field :event_proposal,
+        Types::EventProposalType,
+        hash_key: :event_proposal,
+        null: false,
+        camelize: false,
+        description: "The event proposal that this mutation affected."
 
-  argument :drop_event, Boolean, required: false, camelize: false
-  argument :id, ID, required: false
-  argument :status, String, required: true
+  argument :drop_event, Boolean, required: false, camelize: false, description: "If true, drop the event as well."
+  argument :id, ID, required: false, description: "The ID of the transition event proposal to use."
+  argument :status, String, required: true, description: "The status to transition to."
 
   attr_reader :event_proposal
 

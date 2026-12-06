@@ -5,7 +5,7 @@ class Mutations::CreateOrUpdateRunForEvent < Mutations::BaseMutation
     created.
   MARKDOWN
 
-  field :run, Types::RunType, null: false, description: "The created or updated run."
+  field :run, Types::RunType, hash_key: :run, null: false, description: "The created or updated run."
 
   argument :event_id, ID, required: false, camelize: true, description: "The ID of the event the run is for."
   argument :run, Types::RunInputType, required: true, description: "The run attributes to create or update."

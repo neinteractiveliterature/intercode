@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 class Mutations::CreateRoom < Mutations::BaseMutation
-  field :room, Types::RoomType, null: false
+  description "Create a new room."
+  field :room, Types::RoomType, hash_key: :room, null: false, description: "The room that was created."
 
-  argument :room, Types::RoomInputType, required: true
+  argument :room, Types::RoomInputType, required: true, description: "The room to create."
   authorize_create_convention_associated_model :rooms
 
   def resolve(**args)

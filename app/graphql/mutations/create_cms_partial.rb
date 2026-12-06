@@ -2,7 +2,7 @@
 class Mutations::CreateCmsPartial < Mutations::BaseMutation
   description "Creates a new CMS partial"
 
-  field :cms_partial, Types::CmsPartialType, null: false do
+  field :cms_partial, Types::CmsPartialType, hash_key: :cms_partial, null: false do
     description "The partial that was just created"
   end
 

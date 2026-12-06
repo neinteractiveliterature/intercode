@@ -10,7 +10,9 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type CreateOrderEntryInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the order. */
   orderId?: string | number | null | undefined;
+  /** The order entry to create. */
   order_entry: OrderEntryInput;
 };
 
@@ -18,6 +20,7 @@ export type CreateOrderEntryInput = {
 export type DeleteOrderEntryInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the order entry to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -54,7 +57,9 @@ export type OrderStatus =
 export type UpdateOrderEntryInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the order entry to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the order entry. */
   order_entry: OrderEntryInput;
 };
 

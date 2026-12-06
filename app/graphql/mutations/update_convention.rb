@@ -1,11 +1,19 @@
 # frozen_string_literal: true
 class Mutations::UpdateConvention < Mutations::BaseMutation
+  description "Update an existing convention."
   include ScheduledValueInputs
 
-  field :convention, Types::ConventionType, null: false
+  field :convention,
+        Types::ConventionType,
+        hash_key: :convention,
+        null: false,
+        description: "The convention that was updated."
 
-  argument :convention, Types::ConventionInputType, required: true
-  argument :id, ID, required: false
+  argument :convention,
+           Types::ConventionInputType,
+           required: true,
+           description: "The new attributes for the convention."
+  argument :id, ID, required: false, description: "The ID of the convention to update."
 
   define_authorization_check do |args|
     @convention = args[:id] ? Convention.find(args[:id]) : context[:convention]
@@ -30,7 +38,7 @@ class Mutations::UpdateConvention < Mutations::BaseMutation
       @convention.update!(convention_data)
       if desired_signup_rounds.present?
         @convention.signup_rounds.destroy_all
-        @convention.signup_rounds.insert_all(desired_signup_rounds)
+        @convention.signup_rounds.insert_all(desired_signup_rounds) # rubocop:disable Rails/SkipsModelValidations
       end
     end
 

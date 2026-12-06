@@ -2,7 +2,7 @@
 class Mutations::UpdateSignupBucket < Mutations::BaseMutation
   description "Move a signup into a different bucket, backfilling the vacancy it leaves behind"
 
-  field :signup, Types::SignupType, null: false, description: "The updated signup"
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The updated signup"
 
   argument :bucket_id, ID, required: false, description: "The bucket to move the signup into"
   argument :bucket_key,
@@ -11,7 +11,7 @@ class Mutations::UpdateSignupBucket < Mutations::BaseMutation
            camelize: false,
            deprecation_reason: "Use bucketId instead",
            description: "The bucket key to move the signup into"
-  argument :id, ID, required: false, description: "The ID of the signup to move" # rubocop:disable GraphQL/ExtractInputType
+  argument :id, ID, required: false, description: "The ID of the signup to move"
 
   load_and_authorize_convention_associated_model :signups, :id, :update_bucket
 

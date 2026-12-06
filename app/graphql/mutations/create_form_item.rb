@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 class Mutations::CreateFormItem < Mutations::BaseMutation
-  field :form_item, Types::FormItemType, null: false
+  description "Create a new form item."
+  field :form_item,
+        Types::FormItemType,
+        hash_key: :form_item,
+        null: false,
+        description: "The form item that was created."
 
-  argument :form_item, Types::FormItemInputType, required: true, camelize: false
-  argument :form_section_id, ID, required: false, camelize: true
+  argument :form_item,
+           Types::FormItemInputType,
+           required: true,
+           camelize: false,
+           description: "The form item to create."
+  argument :form_section_id, ID, required: false, camelize: true, description: "The ID of the form section."
 
   attr_reader :form_item
 

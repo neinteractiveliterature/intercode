@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::UpdateTicket < Mutations::BaseMutation
-  field :ticket, Types::TicketType, null: false
+  description "Update an existing ticket."
+  field :ticket, Types::TicketType, hash_key: :ticket, null: false, description: "The ticket that was updated."
 
-  argument :id, ID, required: false
-  argument :ticket, Types::TicketInputType, required: true
+  argument :id, ID, required: false, description: "The ID of the ticket to update."
+  argument :ticket, Types::TicketInputType, required: true, description: "The new attributes for the ticket."
 
   load_and_authorize_convention_associated_model :tickets, :id, :update
 

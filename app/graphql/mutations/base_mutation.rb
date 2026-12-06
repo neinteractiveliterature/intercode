@@ -5,11 +5,6 @@ class Mutations::BaseMutation < GraphQL::Schema::RelayClassicMutation
   field_class Types::UncamelizedField
   input_object_class Types::BaseInputObject
 
-  # A mutation's payload fields are keys in the hash that its resolve method returns
-  def self.field(name, *, **, &)
-    super(name, *, hash_key: name, **, &)
-  end
-
   def self.require_user_con_profile
     define_method :authorized? do |_args|
       !!user_con_profile

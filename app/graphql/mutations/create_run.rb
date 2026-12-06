@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::CreateRun < Mutations::BaseMutation
-  field :run, Types::RunType, null: false
+  description "Create a new run."
+  field :run, Types::RunType, hash_key: :run, null: false, description: "The run that was created."
 
-  argument :event_id, ID, required: false, camelize: true
-  argument :run, Types::RunInputType, required: true
+  argument :event_id, ID, required: false, camelize: true, description: "The ID of the event."
+  argument :run, Types::RunInputType, required: true, description: "The run to create."
 
   attr_reader :event
 

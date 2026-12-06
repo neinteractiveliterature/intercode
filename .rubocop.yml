@@ -80,6 +80,17 @@ GraphQL/ObjectDescription:
   Exclude:
     - app/graphql/sources/**/*.rb
 
+# execute_next doesn't fall back to hash lookups, so a mutation's payload fields need hash_key: even when it matches the
+# field's name, which this cop would otherwise remove.  See test/graphql/execution_next_coverage_test.rb.
+GraphQL/UnnecessaryFieldAlias:
+  Exclude:
+    - app/graphql/mutations/**/*.rb
+
+# Grouping a mutation's arguments into an input type would change the public API
+GraphQL/ExtractInputType:
+  Exclude:
+    - app/graphql/mutations/**/*.rb
+
 # prettier and rubocop are fighting about this one, let prettier win
 Style/StringLiteralsInInterpolation:
   Enabled: false

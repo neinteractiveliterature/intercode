@@ -2,7 +2,7 @@
 class Mutations::DeleteSignupRankedChoice < Mutations::BaseMutation
   description "Deletes a SignupRankedChoice from a user's signup queue"
 
-  field :signup_ranked_choice, Types::SignupRankedChoiceType, null: false do
+  field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
     description "The SignupRankedChoice that has been deleted"
   end
 

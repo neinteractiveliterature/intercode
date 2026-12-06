@@ -2,7 +2,7 @@
 class Mutations::CreateMySignup < Mutations::BaseMutation
   description "Sign the current user up for a run, as a self-service signup"
 
-  field :signup, Types::SignupType, null: false, description: "The signup that was created"
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The signup that was created"
 
   argument :no_requested_bucket,
            Boolean,
@@ -14,17 +14,13 @@ class Mutations::CreateMySignup < Mutations::BaseMutation
            required: false,
            camelize: true,
            description: "The bucket to request, or null for no preference"
-  argument :requested_bucket_key, # rubocop:disable GraphQL/ExtractInputType
+  argument :requested_bucket_key,
            String,
            required: false,
            camelize: false,
            deprecation_reason: "Use requestedBucketId instead",
            description: "The bucket key to request, or null for no preference"
-  argument :run_id, # rubocop:disable GraphQL/ExtractInputType
-           ID,
-           required: false,
-           camelize: true,
-           description: "The ID of the run to sign up for"
+  argument :run_id, ID, required: false, camelize: true, description: "The ID of the run to sign up for"
 
   attr_reader :run
 

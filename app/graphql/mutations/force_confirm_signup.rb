@@ -2,7 +2,7 @@
 class Mutations::ForceConfirmSignup < Mutations::BaseMutation
   description "Force-confirm a signup into a specific bucket, bypassing capacity limits"
 
-  field :signup, Types::SignupType, null: false, description: "The signup that was confirmed"
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The signup that was confirmed"
 
   argument :bucket_id, ID, required: false, description: "The bucket to confirm the signup into"
   argument :bucket_key,
@@ -11,7 +11,7 @@ class Mutations::ForceConfirmSignup < Mutations::BaseMutation
            camelize: false,
            deprecation_reason: "Use bucketId instead",
            description: "The bucket key to confirm the signup into"
-  argument :id, ID, required: false, description: "The ID of the signup to confirm" # rubocop:disable GraphQL/ExtractInputType
+  argument :id, ID, required: false, description: "The ID of the signup to confirm"
 
   load_and_authorize_convention_associated_model :signups, :id, :force_confirm
 

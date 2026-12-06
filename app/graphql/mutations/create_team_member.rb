@@ -1,14 +1,43 @@
 # frozen_string_literal: true
 class Mutations::CreateTeamMember < Mutations::BaseMutation
-  field :converted_signups, [Types::SignupType], null: false
-  field :move_results, [Types::SignupMoveResultType], null: false
-  field :team_member, Types::TeamMemberType, null: false
-  field :ticket, Types::TicketType, null: true
+  description "Create a new team member."
+  field :converted_signups,
+        [Types::SignupType],
+        hash_key: :converted_signups,
+        null: false,
+        description: "Signups that were converted when the ticket was provided."
+  field :move_results,
+        [Types::SignupMoveResultType],
+        hash_key: :move_results,
+        null: false,
+        description: "The outcomes of any signups that were moved."
+  field :team_member,
+        Types::TeamMemberType,
+        hash_key: :team_member,
+        null: false,
+        description: "The team member that was created."
+  field :ticket,
+        Types::TicketType,
+        hash_key: :ticket,
+        null: true,
+        description: "The ticket provided to the team member, if any."
 
-  argument :event_id, ID, required: false, camelize: true
-  argument :provide_ticket_type_id, ID, required: false, camelize: true
-  argument :team_member, Types::TeamMemberInputType, required: true, camelize: false
-  argument :user_con_profile_id, ID, required: false, camelize: true
+  argument :event_id, ID, required: false, camelize: true, description: "The ID of the event."
+  argument :provide_ticket_type_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of a ticket type to provide to the team member, if any."
+  argument :team_member,
+           Types::TeamMemberInputType,
+           required: true,
+           camelize: false,
+           description: "The team member to create."
+  argument :user_con_profile_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of the user profile to make a team member."
 
   attr_reader :event
 

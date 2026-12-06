@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 class Mutations::DeleteUserConProfile < Mutations::BaseMutation
-  field :user_con_profile, Types::UserConProfileType, null: false
+  description "Delete a user con profile."
+  field :user_con_profile,
+        Types::UserConProfileType,
+        hash_key: :user_con_profile,
+        null: false,
+        description: "The user con profile that was deleted."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the user con profile to delete."
 
   load_and_authorize_convention_associated_model :user_con_profiles, :id, :destroy
 

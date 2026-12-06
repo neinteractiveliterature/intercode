@@ -2,7 +2,7 @@
 class Mutations::CreateFillerEvent < Mutations::BaseMutation
   description "Create a new filler event (a single-run event with no signup process, e.g. an ongoing activity)"
 
-  field :event, Types::EventType, null: false, description: "The newly-created event"
+  field :event, Types::EventType, hash_key: :event, null: false, description: "The newly-created event"
 
   argument :event, Types::EventInputType, required: true, description: "The event attributes"
   argument :run, Types::RunInputType, required: false, description: "The initial run to create for this event"
@@ -13,7 +13,7 @@ class Mutations::CreateFillerEvent < Mutations::BaseMutation
 
   authorize_create_convention_associated_model :events
 
-  # rubocop:disable Metrics/AbcSize
+  # rubocop:disable-next Metrics/AbcSize
   def resolve(signed_image_blob_ids: nil, **args)
     event_attrs = args[:event].to_h.merge(updated_by: user_con_profile.user).stringify_keys
     form_response_attrs = JSON.parse(event_attrs.delete("form_response_attrs_json"))
@@ -39,5 +39,4 @@ class Mutations::CreateFillerEvent < Mutations::BaseMutation
 
     { event: }
   end
-  # rubocop:enable Metrics/AbcSize
 end

@@ -2,7 +2,7 @@
 class Mutations::CreateEvent < Mutations::BaseMutation
   description "Create a new event"
 
-  field :event, Types::EventType, null: false, description: "The newly-created event"
+  field :event, Types::EventType, hash_key: :event, null: false, description: "The newly-created event"
 
   argument :event, Types::EventInputType, required: true, description: "The event attributes"
   argument :signed_image_blob_ids,

@@ -2,7 +2,11 @@
 class Mutations::UpdateEventProposal < Mutations::BaseMutation
   description "Update an event proposal"
 
-  field :event_proposal, Types::EventProposalType, null: false, description: "The updated event proposal"
+  field :event_proposal,
+        Types::EventProposalType,
+        hash_key: :event_proposal,
+        null: false,
+        description: "The updated event proposal"
 
   argument :event_proposal,
            Types::EventProposalInputType,

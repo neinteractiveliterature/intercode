@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::UpdateRoom < Mutations::BaseMutation
-  field :room, Types::RoomType, null: false
+  description "Update an existing room."
+  field :room, Types::RoomType, hash_key: :room, null: false, description: "The room that was updated."
 
-  argument :id, ID, required: false
-  argument :room, Types::RoomInputType, required: true
+  argument :id, ID, required: false, description: "The ID of the room to update."
+  argument :room, Types::RoomInputType, required: true, description: "The new attributes for the room."
 
   load_and_authorize_convention_associated_model :rooms, :id, :update
 

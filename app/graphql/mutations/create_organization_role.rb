@@ -1,11 +1,20 @@
 # frozen_string_literal: true
 class Mutations::CreateOrganizationRole < Mutations::BaseMutation
-  field :organization_role, Types::OrganizationRoleType, null: false
+  description "Create a new organization role."
+  field :organization_role,
+        Types::OrganizationRoleType,
+        hash_key: :organization_role,
+        null: false,
+        description: "The organization role that was created."
 
-  argument :organization_id, ID, required: false, camelize: true
-  argument :organization_role, Types::OrganizationRoleInputType, required: true, camelize: false
-  argument :permissions, [Types::PermissionInputType], required: true
-  argument :user_ids, [ID], required: false, camelize: true
+  argument :organization_id, ID, required: false, camelize: true, description: "The ID of the organization."
+  argument :organization_role,
+           Types::OrganizationRoleInputType,
+           required: true,
+           camelize: false,
+           description: "The organization role to create."
+  argument :permissions, [Types::PermissionInputType], required: true, description: "The permissions to set."
+  argument :user_ids, [ID], required: false, camelize: true, description: "The IDs of the users."
 
   attr_reader :organization
 

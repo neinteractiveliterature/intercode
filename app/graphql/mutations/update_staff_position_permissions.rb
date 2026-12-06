@@ -1,9 +1,23 @@
 # frozen_string_literal: true
 class Mutations::UpdateStaffPositionPermissions < Mutations::BaseMutation
-  field :staff_position, Types::StaffPositionType, null: false, camelize: false
-  argument :grant_permissions, [Types::PermissionInputType], required: true, camelize: false
-  argument :revoke_permissions, [Types::PermissionInputType], required: true, camelize: false
-  argument :staff_position_id, ID, required: false, camelize: true
+  description "Update an existing staff position permissions."
+  field :staff_position,
+        Types::StaffPositionType,
+        hash_key: :staff_position,
+        null: false,
+        camelize: false,
+        description: "The staff position that was updated."
+  argument :grant_permissions,
+           [Types::PermissionInputType],
+           required: true,
+           camelize: false,
+           description: "Permissions to grant."
+  argument :revoke_permissions,
+           [Types::PermissionInputType],
+           required: true,
+           camelize: false,
+           description: "Permissions to revoke."
+  argument :staff_position_id, ID, required: false, camelize: true, description: "The ID of the staff position."
 
   attr_reader :staff_position
 

@@ -2,7 +2,11 @@
 class Mutations::SetupMyProfile < Mutations::BaseMutation
   description "Creates a UserConProfile for the currently signed-in user in the current convention."
 
-  field :my_profile, Types::UserConProfileType, null: false, description: "The created or existing profile."
+  field :my_profile,
+        Types::UserConProfileType,
+        hash_key: :my_profile,
+        null: false,
+        description: "The created or existing profile."
 
   require_user
 

@@ -157,7 +157,9 @@ export type TimezoneMode =
 export type UpdateConventionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The new attributes for the convention. */
   convention: ConventionInput;
+  /** The ID of the convention to update. */
   id?: string | number | null | undefined;
 };
 

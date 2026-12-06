@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 class Mutations::SubmitEventProposal < Mutations::BaseMutation
-  field :event_proposal, Types::EventProposalType, null: false
+  description "Submit event proposal."
+  field :event_proposal,
+        Types::EventProposalType,
+        hash_key: :event_proposal,
+        null: false,
+        description: "The event proposal that this mutation affected."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the submit event proposal to use."
 
   load_and_authorize_convention_associated_model :event_proposals, :id, :submit
 

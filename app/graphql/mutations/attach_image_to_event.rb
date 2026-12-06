@@ -1,9 +1,15 @@
+# frozen_string_literal: true
 class Mutations::AttachImageToEvent < Mutations::BaseMutation
-  field :attachment, Types::ActiveStorageAttachmentType, null: false
-  field :event, Types::EventType, null: false
+  description "Attach image to event."
+  field :attachment,
+        Types::ActiveStorageAttachmentType,
+        hash_key: :attachment,
+        null: false,
+        description: "The attached image."
+  field :event, Types::EventType, hash_key: :event, null: false, description: "The event that was attached."
 
-  argument :id, ID, required: false
-  argument :signed_blob_id, ID, required: true
+  argument :id, ID, required: false, description: "The ID of the image to event to attach."
+  argument :signed_blob_id, ID, required: true, description: "The signed ID of the uploaded file."
 
   load_and_authorize_convention_associated_model :events, :id, :update
 

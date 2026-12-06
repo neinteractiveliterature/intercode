@@ -31,7 +31,9 @@ export type TicketInput = {
 export type UpdateUserConProfileInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the user con profile to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the user con profile. */
   user_con_profile: UserConProfileInput;
 };
 

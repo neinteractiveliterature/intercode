@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 class Mutations::CreateFormSection < Mutations::BaseMutation
-  field :form_section, Types::FormSectionType, null: false
+  description "Create a new form section."
+  field :form_section,
+        Types::FormSectionType,
+        hash_key: :form_section,
+        null: false,
+        description: "The form section that was created."
 
-  argument :form_id, ID, required: false, camelize: true
-  argument :form_section, Types::FormSectionInputType, required: true, camelize: false
+  argument :form_id, ID, required: false, camelize: true, description: "The ID of the form."
+  argument :form_section,
+           Types::FormSectionInputType,
+           required: true,
+           camelize: false,
+           description: "The form section to create."
 
   attr_reader :form_section
 

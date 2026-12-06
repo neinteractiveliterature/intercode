@@ -6,7 +6,11 @@ class Mutations::CreateUserConProfile < Mutations::BaseMutation
     see (the same ones the Add Attendee modal lists) can be added.
   MARKDOWN
 
-  field :user_con_profile, Types::UserConProfileType, null: false, description: "The user profile that was created"
+  field :user_con_profile,
+        Types::UserConProfileType,
+        hash_key: :user_con_profile,
+        null: false,
+        description: "The user profile that was created"
 
   argument :user_con_profile,
            Types::UserConProfileInputType,
@@ -17,7 +21,7 @@ class Mutations::CreateUserConProfile < Mutations::BaseMutation
 
   authorize_create_convention_associated_model :user_con_profiles
 
-  # rubocop:disable Metrics/AbcSize
+  # rubocop:disable-next Metrics/AbcSize
   def resolve(**args)
     # Only users the caller is allowed to see (the same ones the Add Attendee modal lists), since this pre-fills the
     # new profile with details from the user's profiles at other conventions
@@ -44,7 +48,6 @@ class Mutations::CreateUserConProfile < Mutations::BaseMutation
 
     { user_con_profile: }
   end
-  # rubocop:enable Metrics/AbcSize
 
   def assign_filtered_attrs(user_con_profile, attrs)
     user_con_profile.assign_form_response_attributes(

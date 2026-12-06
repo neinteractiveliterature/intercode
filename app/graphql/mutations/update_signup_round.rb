@@ -2,7 +2,7 @@
 class Mutations::UpdateSignupRound < Mutations::BaseMutation
   description "Modify an existing SignupRound"
 
-  field :signup_round, Types::SignupRoundType, null: false do
+  field :signup_round, Types::SignupRoundType, hash_key: :signup_round, null: false do
     description "The SignupRound that has just been reprioritized"
   end
 

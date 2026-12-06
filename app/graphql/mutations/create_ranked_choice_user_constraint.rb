@@ -2,7 +2,10 @@
 class Mutations::CreateRankedChoiceUserConstraint < Mutations::BaseMutation
   description "Create a new RankedChoiceUserConstraint"
 
-  field :ranked_choice_user_constraint, Types::RankedChoiceUserConstraintType, null: false do
+  field :ranked_choice_user_constraint,
+        Types::RankedChoiceUserConstraintType,
+        hash_key: :ranked_choice_user_constraint,
+        null: false do
     description "The RankedChoiceUserConstraint that has just been created."
   end
 

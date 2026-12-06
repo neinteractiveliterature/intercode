@@ -23,6 +23,20 @@ class ExecutionNextCoverageTest < ActiveSupport::TestCase
     assert_empty field_names(unconverted), "Add resolve_static:, resolve_each:, resolve_batch: or dataload: to these"
   end
 
+  # A mutation's resolve method returns a Hash, and execute_next doesn't look in a Hash unless the field says to
+  test "every field in a mutation's payload says which hash key to read" do
+    unconverted =
+      IntercodeSchema
+        .mutation
+        .fields
+        .values
+        .flat_map { |mutation_field| mutation_field.resolver.payload_type.fields.values }
+        .reject { |field| field.execution_mode == :hash_key }
+
+    assert_empty unconverted.map { |field| "#{field.owner.graphql_name}.#{field.graphql_name}" }.sort,
+                 "Add hash_key: to these fields in their mutation classes"
+  end
+
   # Two implementations of a field can drift apart, so that what a viewer may see depends on the engine
   test "the original engine's resolver methods go through the class methods execute_next uses" do
     separate =

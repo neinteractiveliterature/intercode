@@ -1,8 +1,17 @@
 # frozen_string_literal: true
 class Mutations::CreateCmsLayout < Mutations::BaseMutation
-  field :cms_layout, Types::CmsLayoutType, null: false
+  description "Create a new CMS layout."
+  field :cms_layout,
+        Types::CmsLayoutType,
+        hash_key: :cms_layout,
+        null: false,
+        description: "The cms layout that was created."
 
-  argument :cms_layout, Types::CmsLayoutInputType, required: true, camelize: false
+  argument :cms_layout,
+           Types::CmsLayoutInputType,
+           required: true,
+           camelize: false,
+           description: "The attributes for the new cms layout."
 
   authorize_create_cms_model :cms_layouts
 

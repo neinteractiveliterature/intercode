@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class Mutations::DeleteFormSection < Mutations::BaseMutation
-  argument :id, ID, required: false
+  description "Delete a form section."
+  argument :id, ID, required: false, description: "The ID of the form section to delete."
 
   load_and_authorize_model_with_id FormSection, :id, :destroy
 

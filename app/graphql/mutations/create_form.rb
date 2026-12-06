@@ -2,7 +2,7 @@
 class Mutations::CreateForm < Mutations::BaseMutation
   description "Create a new form in a convention."
 
-  field :form, Types::FormType, null: false, description: "The form that has just been created."
+  field :form, Types::FormType, hash_key: :form, null: false, description: "The form that has just been created."
 
   argument :form, Types::FormInputType, required: true, description: "The properties for the form to create."
   argument :form_type, Types::FormTypeType, required: true, camelize: false do

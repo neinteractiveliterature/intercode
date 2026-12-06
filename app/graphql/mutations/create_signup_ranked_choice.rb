@@ -2,7 +2,7 @@
 class Mutations::CreateSignupRankedChoice < Mutations::BaseMutation
   description "Create a new SignupRankedChoice in a user's signup queue"
 
-  field :signup_ranked_choice, Types::SignupRankedChoiceType, null: false do
+  field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
     description "The SignupRankedChoice that has been created"
   end
 

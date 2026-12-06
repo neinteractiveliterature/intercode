@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 class Mutations::DeleteCmsGraphqlQuery < Mutations::BaseMutation
-  field :query, Types::CmsGraphqlQueryType, null: false
+  description "Delete a CMS graphql query."
+  field :query,
+        Types::CmsGraphqlQueryType,
+        hash_key: :query,
+        null: false,
+        description: "The root query, for refetching data after this change."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the CMS graphql query to delete."
 
   load_and_authorize_cms_model :cms_graphql_queries, :id, :destroy
 

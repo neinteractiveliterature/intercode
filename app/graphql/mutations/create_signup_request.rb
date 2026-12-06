@@ -2,7 +2,11 @@
 class Mutations::CreateSignupRequest < Mutations::BaseMutation
   description "Create a request to sign up for a run, for the current user, in a moderated-signup convention"
 
-  field :signup_request, Types::SignupRequestType, null: false, description: "The signup request that was created"
+  field :signup_request,
+        Types::SignupRequestType,
+        hash_key: :signup_request,
+        null: false,
+        description: "The signup request that was created"
 
   argument :replace_signup_id,
            ID,
@@ -14,17 +18,13 @@ class Mutations::CreateSignupRequest < Mutations::BaseMutation
            required: false,
            camelize: true,
            description: "The bucket to request, or null for no preference"
-  argument :requested_bucket_key, # rubocop:disable GraphQL/ExtractInputType
+  argument :requested_bucket_key,
            String,
            required: false,
            camelize: false,
            deprecation_reason: "Use requestedBucketId instead",
            description: "The bucket key to request, or null for no preference"
-  argument :target_run_id, # rubocop:disable GraphQL/ExtractInputType
-           ID,
-           required: false,
-           camelize: true,
-           description: "The ID of the run to request a signup for"
+  argument :target_run_id, ID, required: false, camelize: true, description: "The ID of the run to request a signup for"
 
   attr_reader :target_run
 

@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 class Mutations::AcceptClickwrapAgreement < Mutations::BaseMutation
-  field :my_profile, Types::UserConProfileType, null: false
+  description "Accept clickwrap agreement."
+  field :my_profile,
+        Types::UserConProfileType,
+        hash_key: :my_profile,
+        null: false,
+        description: "The current user's profile."
 
   def resolve
     user_con_profile.update!(accepted_clickwrap_agreement: true)

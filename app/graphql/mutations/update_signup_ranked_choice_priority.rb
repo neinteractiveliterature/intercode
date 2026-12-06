@@ -2,7 +2,7 @@
 class Mutations::UpdateSignupRankedChoicePriority < Mutations::BaseMutation
   description "Change the priority of a SignupRankedChoice in a user's queue"
 
-  field :signup_ranked_choice, Types::SignupRankedChoiceType, null: false do
+  field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
     description "The SignupRankedChoice that has just been reprioritized"
   end
 

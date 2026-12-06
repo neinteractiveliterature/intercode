@@ -2,7 +2,10 @@
 class Mutations::DeleteRankedChoiceUserConstraint < Mutations::BaseMutation
   description "Delete a RankedChoiceUserConstraint from a user's profile."
 
-  field :ranked_choice_user_constraint, Types::RankedChoiceUserConstraintType, null: false do
+  field :ranked_choice_user_constraint,
+        Types::RankedChoiceUserConstraintType,
+        hash_key: :ranked_choice_user_constraint,
+        null: false do
     description "The constraint that has just been deleted."
   end
 

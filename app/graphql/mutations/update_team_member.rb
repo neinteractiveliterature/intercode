@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 class Mutations::UpdateTeamMember < Mutations::BaseMutation
-  field :team_member, Types::TeamMemberType, null: false
+  description "Update an existing team member."
+  field :team_member,
+        Types::TeamMemberType,
+        hash_key: :team_member,
+        null: false,
+        description: "The team member that was updated."
 
-  argument :id, ID, required: false
-  argument :team_member, Types::TeamMemberInputType, required: true, camelize: false
+  argument :id, ID, required: false, description: "The ID of the team member to update."
+  argument :team_member,
+           Types::TeamMemberInputType,
+           required: true,
+           camelize: false,
+           description: "The new attributes for the team member."
 
   load_and_authorize_model_with_id TeamMember, :id, :update
 

@@ -2,7 +2,11 @@
 class Mutations::UpdateOAuthApplication < Mutations::BaseMutation
   description "Updates an existing OAuth2 application."
 
-  field :oauth_application, Types::OAuthApplicationType, null: false, description: "The updated OAuth2 application."
+  field :oauth_application,
+        Types::OAuthApplicationType,
+        hash_key: :oauth_application,
+        null: false,
+        description: "The updated OAuth2 application."
 
   argument :id, ID, required: true, description: "The ID of the OAuth2 application to update."
   argument :oauth_application,
