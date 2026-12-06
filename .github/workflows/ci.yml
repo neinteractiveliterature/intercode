@@ -156,6 +156,7 @@ jobs:
       RAILS_ENV: test
       PARALLEL_WORKERS: 4
       GRAPHQL_EXECUTION_NEXT: 1
+      GRAPHQL_EXECUTION_NEXT_MUTATIONS: 1
     services:
       postgres:
         image: postgres:18

@@ -4,34 +4,45 @@
 # (execute) to the new one (execute_next).  Both settings are read at runtime and are off by default:
 #
 # GRAPHQL_EXECUTION_NEXT=1
-#   Queries run on the new engine.  Mutations haven't been converted, so they always run on the original one.
+#   Queries run on the new engine.
+#
+# GRAPHQL_EXECUTION_NEXT_MUTATIONS=1
+#   Mutations run on the new engine, along with anything sent in the same batch.  This is separate so that it can be
+#   rolled back on its own.  Mutations are never compared (see below), since running one twice repeats its effects.
 #
 # GRAPHQL_EXECUTION_COMPARE_RATE=0.01
-#   This fraction of query requests also runs on the other engine, and any difference in the results is reported.  The
-#   response is still the one from the engine chosen above.  A sampled request does its work twice.  Each one also gets
-#   a log line, so that no reports can be told apart from no comparisons.
+#   This fraction of query requests (not mutations) also runs on the other engine, and any difference in the results is
+#   reported.  The response is still the one from the engine chosen above.  A sampled request does its work twice.  Each
+#   one also gets a log line, so that no reports can be told apart from no comparisons.
 #
 # Once the original engine is gone, so is the need for this.
+# rubocop:disable-next Metrics/ModuleLength
 module GraphqlExecution
   # Running these a second time would repeat an effect that rolling back the database can't undo
   FIELDS_NOT_TO_REPEAT = ["account_onboarding_link"].freeze
 
   class << self
     def execute(query, **options)
-      return IntercodeSchema.execute(query, **options) unless switched_on_for?([query])
+      return execute_mutation(query, **options) if mutation?(query)
+      return IntercodeSchema.execute(query, **options) unless switched_on?
 
       request = options.merge(query:)
       run([request]) { |engine, (only_request)| [run_one(engine, only_request)] }.first
     end
 
     def multiplex(requests)
-      return IntercodeSchema.multiplex(requests) unless switched_on_for?(requests.pluck(:query))
+      return multiplex_with_mutation(requests) if requests.any? { |request| mutation?(request[:query]) }
+      return IntercodeSchema.multiplex(requests) unless switched_on?
 
       run(requests) { |engine, engine_requests| run_many(engine, engine_requests) }
     end
 
     def next_engine?
       ENV["GRAPHQL_EXECUTION_NEXT"] == "1"
+    end
+
+    def next_mutations?
+      ENV["GRAPHQL_EXECUTION_NEXT_MUTATIONS"] == "1"
     end
 
     def compare_rate
@@ -51,10 +62,20 @@ module GraphqlExecution
 
     private
 
-    # Whether anything other than the default applies.  Mutations stay on the original engine, along with anything sent
-    # in the same batch.
-    def switched_on_for?(queries)
-      (next_engine? || compare_rate.positive?) && queries.none? { |query| mutation?(query) }
+    # Whether anything other than the default applies to queries
+    def switched_on?
+      next_engine? || compare_rate.positive?
+    end
+
+    # Mutations are never sampled for comparison, so they run on one engine only
+    def execute_mutation(query, **options)
+      return IntercodeSchema.execute(query, **options) unless next_mutations?
+
+      run_one(:next, options.merge(query:))
+    end
+
+    def multiplex_with_mutation(requests)
+      next_mutations? ? IntercodeSchema.multiplex_next(requests) : IntercodeSchema.multiplex(requests)
     end
 
     def run(requests)
