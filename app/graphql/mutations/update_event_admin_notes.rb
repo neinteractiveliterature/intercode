@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::UpdateEventAdminNotes < Mutations::BaseMutation
-  field :event, Types::EventType, null: false, camelize: false
+  description "Update an existing event admin notes."
+  field :event, Types::EventType, hash_key: :event, null: false, description: "The event that was updated."
 
-  argument :admin_notes, String, required: true, camelize: false
-  argument :id, ID, required: false
+  argument :admin_notes, String, required: true, camelize: false, description: "The admin notes to save."
+  argument :id, ID, required: false, description: "The ID of the event admin notes to update."
 
   load_and_authorize_convention_associated_model :events, :id, :update_admin_notes
 

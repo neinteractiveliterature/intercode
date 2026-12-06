@@ -17,7 +17,9 @@ export type CmsNavigationItemInput = {
 export type UpdateCmsNavigationItemInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The cms navigation item to update. */
   cms_navigation_item?: CmsNavigationItemInput | null | undefined;
+  /** The ID of the CMS navigation item to update. */
   id?: string | number | null | undefined;
 };
 

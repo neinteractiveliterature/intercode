@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 class Mutations::DeleteCmsPartial < Mutations::BaseMutation
-  field :cms_partial, Types::CmsPartialType, null: false
+  description "Delete a CMS partial."
+  field :cms_partial,
+        Types::CmsPartialType,
+        hash_key: :cms_partial,
+        null: false,
+        description: "The cms partial that was deleted."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the CMS partial to delete."
 
   load_and_authorize_cms_model :cms_partials, :id, :destroy
 

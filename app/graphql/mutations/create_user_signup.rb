@@ -2,7 +2,7 @@
 class Mutations::CreateUserSignup < Mutations::BaseMutation
   description "Sign a user up for a run, as an admin action"
 
-  field :signup, Types::SignupType, null: false, description: "The signup that was created"
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The signup that was created"
 
   argument :no_requested_bucket,
            Boolean,
@@ -14,28 +14,24 @@ class Mutations::CreateUserSignup < Mutations::BaseMutation
            required: false,
            camelize: true,
            description: "The bucket to request, or null for no preference"
-  argument :requested_bucket_key, # rubocop:disable GraphQL/ExtractInputType
+  argument :requested_bucket_key,
            String,
            required: false,
            camelize: false,
            deprecation_reason: "Use requestedBucketId instead",
            description: "The bucket key to request, or null for no preference"
-  argument :run_id, # rubocop:disable GraphQL/ExtractInputType
-           ID,
-           required: false,
-           camelize: true,
-           description: "The ID of the run to sign up for"
-  argument :suppress_confirmation, # rubocop:disable GraphQL/ExtractInputType
+  argument :run_id, ID, required: false, camelize: true, description: "The ID of the run to sign up for"
+  argument :suppress_confirmation,
            Boolean,
            required: false,
            camelize: false,
            description: "Set to true to skip sending the signup confirmation notification"
-  argument :suppress_notifications, # rubocop:disable GraphQL/ExtractInputType
+  argument :suppress_notifications,
            Boolean,
            required: false,
            camelize: false,
            description: "Set to true to skip sending team member notifications for this signup"
-  argument :user_con_profile_id, # rubocop:disable GraphQL/ExtractInputType
+  argument :user_con_profile_id,
            ID,
            required: false,
            camelize: true,

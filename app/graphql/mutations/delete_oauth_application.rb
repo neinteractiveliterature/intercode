@@ -2,7 +2,11 @@
 class Mutations::DeleteOAuthApplication < Mutations::BaseMutation
   description "Deletes an OAuth2 application and revokes all associated tokens."
 
-  field :oauth_application, Types::OAuthApplicationType, null: false, description: "The deleted OAuth2 application."
+  field :oauth_application,
+        Types::OAuthApplicationType,
+        hash_key: :oauth_application,
+        null: false,
+        description: "The deleted OAuth2 application."
 
   argument :id, ID, required: true, description: "The ID of the OAuth2 application to delete."
 

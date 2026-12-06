@@ -4,7 +4,7 @@ class Mutations::UpdateNotificationTemplate < Mutations::BaseMutation
     Updates a notification template for a given event key.
   MARKDOWN
 
-  field :notification_template, Types::NotificationTemplateType, null: false do
+  field :notification_template, Types::NotificationTemplateType, hash_key: :notification_template, null: false do
     description "The updated notification template"
   end
 

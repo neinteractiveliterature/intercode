@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 class Mutations::CreateProduct < Mutations::BaseMutation
+  description "Create a new product."
   include ProductMutationHelper
 
-  field :product, Types::ProductType, null: false
+  field :product, Types::ProductType, hash_key: :product, null: false, description: "The product that was created."
 
-  argument :product, Types::ProductInputType, required: true
+  argument :product, Types::ProductInputType, required: true, description: "The product to create."
 
   define_authorization_check do |args|
     convention = context[:convention]

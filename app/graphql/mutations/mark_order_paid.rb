@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 class Mutations::MarkOrderPaid < Mutations::BaseMutation
-  field :order, Types::OrderType, null: false
+  description "Mark order paid."
+  field :order, Types::OrderType, hash_key: :order, null: false, description: "The order that this mutation affected."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the mark order paid to use."
 
   load_and_authorize_model_with_id Order, :id, :update
 

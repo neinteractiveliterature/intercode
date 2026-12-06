@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 class Mutations::UpdateUserConProfile < Mutations::BaseMutation
-  field :user_con_profile, Types::UserConProfileType, null: false
+  description "Update an existing user con profile."
+  field :user_con_profile,
+        Types::UserConProfileType,
+        hash_key: :user_con_profile,
+        null: false,
+        description: "The user con profile that was updated."
 
-  argument :id, ID, required: false
-  argument :user_con_profile, Types::UserConProfileInputType, required: true, camelize: false
+  argument :id, ID, required: false, description: "The ID of the user con profile to update."
+  argument :user_con_profile,
+           Types::UserConProfileInputType,
+           required: true,
+           camelize: false,
+           description: "The new attributes for the user con profile."
 
   attr_reader :user_con_profile
 

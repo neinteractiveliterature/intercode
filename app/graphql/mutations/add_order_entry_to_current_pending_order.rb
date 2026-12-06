@@ -2,7 +2,11 @@
 class Mutations::AddOrderEntryToCurrentPendingOrder < Mutations::BaseMutation
   description "Adds an order entry to the current user's pending order, creating one if necessary."
 
-  field :order_entry, Types::OrderEntryType, null: false, description: "The order entry that was added or updated."
+  field :order_entry,
+        Types::OrderEntryType,
+        hash_key: :order_entry,
+        null: false,
+        description: "The order entry that was added or updated."
   argument :order_entry, Types::OrderEntryInputType, required: true, camelize: false do
     description "The order entry to add."
   end

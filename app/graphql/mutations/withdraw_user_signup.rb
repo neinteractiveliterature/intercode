@@ -1,10 +1,23 @@
 # frozen_string_literal: true
 class Mutations::WithdrawUserSignup < Mutations::BaseMutation
-  field :signup, Types::SignupType, null: false
-  argument :run_id, ID, required: false, camelize: true
-  argument :suppress_confirmation, Boolean, required: false, camelize: false
-  argument :suppress_notifications, Boolean, required: false, camelize: false
-  argument :user_con_profile_id, ID, required: false, camelize: true
+  description "Withdraw user signup."
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The signup that was withdrawn."
+  argument :run_id, ID, required: false, camelize: true, description: "The ID of the run to use."
+  argument :suppress_confirmation,
+           Boolean,
+           required: false,
+           camelize: false,
+           description: "If true, don't send a confirmation notification."
+  argument :suppress_notifications,
+           Boolean,
+           required: false,
+           camelize: false,
+           description: "If true, don't send notifications about this change."
+  argument :user_con_profile_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of the user profile whose signup should be withdrawn."
 
   attr_reader :signup
 

@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 class Mutations::DeleteTicketType < Mutations::BaseMutation
+  description "Delete a ticket type."
   graphql_name "DeleteTicketType"
 
-  field :ticket_type, Types::TicketTypeType, null: false
+  field :ticket_type,
+        Types::TicketTypeType,
+        hash_key: :ticket_type,
+        null: false,
+        description: "The ticket type that was deleted."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the ticket type to delete."
 
   load_and_authorize_model_with_id TicketType, :id, :destroy
 

@@ -10,6 +10,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type CreateRoomInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The room to create. */
   room: RoomInput;
 };
 
@@ -17,6 +18,7 @@ export type CreateRoomInput = {
 export type DeleteRoomInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the room to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -28,7 +30,9 @@ export type RoomInput = {
 export type UpdateRoomInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the room to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the room. */
   room: RoomInput;
 };
 

@@ -2,7 +2,7 @@
 class Mutations::CreateSignupRound < Mutations::BaseMutation
   description "Create a new SignupRound in a convention"
 
-  field :signup_round, Types::SignupRoundType, null: false do
+  field :signup_round, Types::SignupRoundType, hash_key: :signup_round, null: false do
     description "The SignupRound that has been created"
   end
 

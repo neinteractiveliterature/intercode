@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::RenameCmsFile < Mutations::BaseMutation
-  field :cms_file, Types::CmsFileType, null: false
+  description "Rename cms file."
+  field :cms_file, Types::CmsFileType, hash_key: :cms_file, null: false, description: "The cms file that was renamed."
 
-  argument :filename, String, required: true
-  argument :id, ID, required: false
+  argument :filename, String, required: true, description: "The new filename."
+  argument :id, ID, required: false, description: "The ID of the CMS file to rename."
 
   load_and_authorize_cms_model :cms_files, :id, :update
 

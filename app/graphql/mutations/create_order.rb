@@ -1,13 +1,22 @@
 # frozen_string_literal: true
 class Mutations::CreateOrder < Mutations::BaseMutation
+  description "Create a new order."
   include OrderEntryInputs
 
-  field :order, Types::OrderType, null: false
+  field :order, Types::OrderType, hash_key: :order, null: false, description: "The order that was created."
 
-  argument :order, Types::OrderInputType, required: true
-  argument :order_entries, [Types::OrderEntryInputType], required: false, camelize: false
-  argument :status, Types::OrderStatusType, required: true
-  argument :user_con_profile_id, ID, required: false, camelize: true
+  argument :order, Types::OrderInputType, required: true, description: "The order to create."
+  argument :order_entries,
+           [Types::OrderEntryInputType],
+           required: false,
+           camelize: false,
+           description: "The entries in the order."
+  argument :status, Types::OrderStatusType, required: true, description: "The status to give the order."
+  argument :user_con_profile_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of the user profile placing the order."
 
   attr_reader :order
 
@@ -17,7 +26,7 @@ class Mutations::CreateOrder < Mutations::BaseMutation
     self.class.check_authorization(policy(@order), :create)
   end
 
-  # rubocop:disable Metrics/AbcSize
+  # rubocop:disable-next Metrics/AbcSize
   def resolve(**args)
     raise GraphQL::ExecutionError, "Cannot create pending orders" if args[:status] == "pending"
 
@@ -42,5 +51,4 @@ class Mutations::CreateOrder < Mutations::BaseMutation
 
     { order: }
   end
-  # rubocop:enable Metrics/AbcSize
 end

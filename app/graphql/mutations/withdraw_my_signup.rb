@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 class Mutations::WithdrawMySignup < Mutations::BaseMutation
-  field :signup, Types::SignupType, null: false
-  argument :run_id, ID, required: false, camelize: true
+  description "Withdraw my signup."
+  field :signup, Types::SignupType, hash_key: :signup, null: false, description: "The signup that was withdrawn."
+  argument :run_id, ID, required: false, camelize: true, description: "The ID of the run to use."
 
   attr_reader :signup
 

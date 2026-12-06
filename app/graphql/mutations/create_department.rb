@@ -1,10 +1,14 @@
 # frozen_string_literal: true
 class Mutations::CreateDepartment < Mutations::BaseMutation
-  graphql_name "CreateDepartment"
+  description "Create a new department."
 
-  field :department, Types::DepartmentType, null: false
+  field :department,
+        Types::DepartmentType,
+        hash_key: :department,
+        null: false,
+        description: "The department that was created."
 
-  argument :department, Types::DepartmentInputType, required: true, camelize: false
+  argument :department, Types::DepartmentInputType, required: true, description: "The department to create."
 
   authorize_create_convention_associated_model :departments
 

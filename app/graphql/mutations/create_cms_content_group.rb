@@ -1,10 +1,19 @@
 # frozen_string_literal: true
 class Mutations::CreateCmsContentGroup < Mutations::BaseMutation
+  description "Create a new CMS content group."
   include CmsContentGroupMutation
 
-  field :cms_content_group, Types::CmsContentGroupType, null: false
-  argument :cms_content_group, Types::CmsContentGroupInputType, required: true, camelize: false
-  argument :permissions, [Types::PermissionInputType], required: false
+  field :cms_content_group,
+        Types::CmsContentGroupType,
+        hash_key: :cms_content_group,
+        null: false,
+        description: "The cms content group that was created."
+  argument :cms_content_group,
+           Types::CmsContentGroupInputType,
+           required: true,
+           camelize: false,
+           description: "The attributes for the new cms content group."
+  argument :permissions, [Types::PermissionInputType], required: false, description: "The permissions to set."
 
   authorize_create_cms_model :cms_content_groups
 

@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 class Mutations::DeleteProduct < Mutations::BaseMutation
-  field :product, Types::ProductType, null: false
+  description "Delete a product."
+  field :product, Types::ProductType, hash_key: :product, null: false, description: "The product that was deleted."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the product to delete."
 
   load_and_authorize_convention_associated_model :products, :id, :destroy
 

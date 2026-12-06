@@ -10,6 +10,7 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type CreateStaffPositionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The staff position to create. */
   staff_position: StaffPositionInput;
 };
 
@@ -17,6 +18,7 @@ export type CreateStaffPositionInput = {
 export type DeleteStaffPositionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the staff position to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -50,7 +52,9 @@ export type StaffPositionInput = {
 export type UpdateStaffPositionInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the staff position to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the staff position. */
   staff_position: StaffPositionInput;
 };
 

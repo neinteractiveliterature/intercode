@@ -1,12 +1,29 @@
 # frozen_string_literal: true
 class Mutations::UpdateCmsContentGroup < Mutations::BaseMutation
+  description "Update an existing CMS content group."
   include CmsContentGroupMutation
 
-  field :cms_content_group, Types::CmsContentGroupType, null: false
-  argument :cms_content_group, Types::CmsContentGroupInputType, required: true, camelize: false
-  argument :grant_permissions, [Types::PermissionInputType], required: false, camelize: false
-  argument :id, ID, required: false
-  argument :revoke_permissions, [Types::PermissionInputType], required: false, camelize: false
+  field :cms_content_group,
+        Types::CmsContentGroupType,
+        hash_key: :cms_content_group,
+        null: false,
+        description: "The cms content group that was updated."
+  argument :cms_content_group,
+           Types::CmsContentGroupInputType,
+           required: true,
+           camelize: false,
+           description: "The cms content group to update."
+  argument :grant_permissions,
+           [Types::PermissionInputType],
+           required: false,
+           camelize: false,
+           description: "Permissions to grant."
+  argument :id, ID, required: false, description: "The ID of the CMS content group to update."
+  argument :revoke_permissions,
+           [Types::PermissionInputType],
+           required: false,
+           camelize: false,
+           description: "Permissions to revoke."
 
   authorize_create_cms_model :cms_content_groups
 

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::CreateFormWithJSON < Mutations::BaseMutation
-  field :form, Types::FormType, null: false
+  description "Create a new form."
+  field :form, Types::FormType, hash_key: :form, null: false, description: "The form that was created."
 
-  argument :form_json, String, required: true, camelize: false
-  argument :form_type, Types::FormTypeType, required: true, camelize: false
+  argument :form_json, String, required: true, camelize: false, description: "The form, as JSON."
+  argument :form_type, Types::FormTypeType, required: true, camelize: false, description: "The type of form to create."
 
   authorize_create_convention_associated_model :forms
 

@@ -49,8 +49,11 @@ export type CreateFillerEventInput = {
 export type CreateMaximumEventProvidedTicketsOverrideInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the event. */
   eventId?: string | number | null | undefined;
+  /** The number of tickets the event may provide. */
   override_value: number;
+  /** The ID of the ticket type. */
   ticketTypeId?: string | number | null | undefined;
 };
 
@@ -58,7 +61,9 @@ export type CreateMaximumEventProvidedTicketsOverrideInput = {
 export type CreateMultipleRunsInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the event. */
   eventId?: string | number | null | undefined;
+  /** The runs to create. */
   runs: Array<RunInput>;
 };
 
@@ -76,7 +81,9 @@ export type CreateOrUpdateRunForEventInput = {
 export type CreateRunInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the event. */
   eventId?: string | number | null | undefined;
+  /** The run to create. */
   run: RunInput;
 };
 
@@ -84,6 +91,7 @@ export type CreateRunInput = {
 export type DeleteMaximumEventProvidedTicketsOverrideInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the maximum event provided tickets override to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -91,6 +99,7 @@ export type DeleteMaximumEventProvidedTicketsOverrideInput = {
 export type DeleteRunInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the run to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -98,6 +107,7 @@ export type DeleteRunInput = {
 export type DropEventInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the drop event to use. */
   id?: string | number | null | undefined;
 };
 
@@ -126,6 +136,7 @@ export type FormItemRole =
 export type RestoreDroppedEventInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the restore dropped event to use. */
   id?: string | number | null | undefined;
 };
 
@@ -182,7 +193,9 @@ export type UpdateEventInput = {
 export type UpdateMaximumEventProvidedTicketsOverrideInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the maximum event provided tickets override to update. */
   id?: string | number | null | undefined;
+  /** The number of tickets the event may provide. */
   override_value: number;
 };
 
@@ -190,7 +203,9 @@ export type UpdateMaximumEventProvidedTicketsOverrideInput = {
 export type UpdateRunInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the run to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the run. */
   run: RunInput;
 };
 

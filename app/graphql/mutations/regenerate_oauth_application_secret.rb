@@ -4,10 +4,12 @@ class Mutations::RegenerateOAuthApplicationSecret < Mutations::BaseMutation
 
   field :oauth_application,
         Types::OAuthApplicationType,
+        hash_key: :oauth_application,
         null: false,
         description: "The OAuth2 application with a newly generated secret."
   field :secret,
         String,
+        hash_key: :secret,
         null: false,
         description: "The new plaintext client secret. Store it now; it will not be shown again."
 

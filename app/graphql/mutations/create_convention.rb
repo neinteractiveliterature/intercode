@@ -1,13 +1,26 @@
 # frozen_string_literal: true
 class Mutations::CreateConvention < Mutations::BaseMutation
+  description "Create a new convention."
   include ScheduledValueInputs
 
-  field :convention, Types::ConventionType, null: false
+  field :convention,
+        Types::ConventionType,
+        hash_key: :convention,
+        null: false,
+        description: "The convention that was created."
 
-  argument :clone_convention_id, ID, required: false, camelize: true
-  argument :cms_content_set_name, String, required: false, camelize: false
-  argument :convention, Types::ConventionInputType, required: true
-  argument :organization_id, ID, required: false, camelize: true
+  argument :clone_convention_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of an existing convention to copy settings and content from, if any."
+  argument :cms_content_set_name,
+           String,
+           required: false,
+           camelize: false,
+           description: "The name of the CMS content set to load."
+  argument :convention, Types::ConventionInputType, required: true, description: "The convention to create."
+  argument :organization_id, ID, required: false, camelize: true, description: "The ID of the organization."
 
   define_authorization_check { |_args| policy(Convention.new).create? }
 

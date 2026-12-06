@@ -2,7 +2,7 @@
 class Mutations::UpdateEvent < Mutations::BaseMutation
   description "Update an event"
 
-  field :event, Types::EventType, null: false, description: "The updated event"
+  field :event, Types::EventType, hash_key: :event, null: false, description: "The updated event"
 
   argument :event, Types::EventInputType, required: false, description: "The event attributes to update"
   argument :id, ID, required: false, description: "The ID of the event to update"

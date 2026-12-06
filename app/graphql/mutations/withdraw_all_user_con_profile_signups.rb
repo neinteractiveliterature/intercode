@@ -1,8 +1,18 @@
 # frozen_string_literal: true
 class Mutations::WithdrawAllUserConProfileSignups < Mutations::BaseMutation
-  field :user_con_profile, Types::UserConProfileType, null: false, camelize: false
+  description "Withdraw all user con profile signups."
+  field :user_con_profile,
+        Types::UserConProfileType,
+        hash_key: :user_con_profile,
+        null: false,
+        camelize: false,
+        description: "The user con profile that was withdrawn."
 
-  argument :user_con_profile_id, ID, required: false, camelize: true
+  argument :user_con_profile_id,
+           ID,
+           required: false,
+           camelize: true,
+           description: "The ID of the user profile whose signups should be withdrawn."
 
   attr_reader :user_con_profile
 

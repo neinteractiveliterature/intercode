@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::UpdateOrder < Mutations::BaseMutation
-  field :order, Types::OrderType, null: false
+  description "Update an existing order."
+  field :order, Types::OrderType, hash_key: :order, null: false, description: "The order that was updated."
 
-  argument :id, ID, required: false
-  argument :order, Types::OrderInputType, required: true
+  argument :id, ID, required: false, description: "The ID of the order to update."
+  argument :order, Types::OrderInputType, required: true, description: "The new attributes for the order."
 
   load_and_authorize_model_with_id Order, :id, :update
 

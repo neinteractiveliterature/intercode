@@ -2,7 +2,7 @@
 class Mutations::SubmitOrder < Mutations::BaseMutation
   description "Submit an order.  This triggers payment, unless the order is free."
 
-  field :order, Types::OrderType, null: false, description: "The order after successful submission."
+  field :order, Types::OrderType, hash_key: :order, null: false, description: "The order after successful submission."
 
   argument :id, ID, required: false, description: "The ID of the order to submit."
   argument :payment_intent_id, String, required: false, camelize: false do

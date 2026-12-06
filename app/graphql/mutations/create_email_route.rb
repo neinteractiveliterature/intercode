@@ -1,8 +1,17 @@
 # frozen_string_literal: true
 class Mutations::CreateEmailRoute < Mutations::BaseMutation
-  field :email_route, Types::EmailRouteType, null: false
+  description "Create a new email route."
+  field :email_route,
+        Types::EmailRouteType,
+        hash_key: :email_route,
+        null: false,
+        description: "The email route that was created."
 
-  argument :email_route, Types::EmailRouteInputType, required: true, camelize: false
+  argument :email_route,
+           Types::EmailRouteInputType,
+           required: true,
+           camelize: false,
+           description: "The email route to create."
 
   define_authorization_check { |_args| policy(EmailRoute.new).create? }
 

@@ -10,9 +10,13 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type CreateTeamMemberInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the event. */
   eventId?: string | number | null | undefined;
+  /** The ID of a ticket type to provide to the team member, if any. */
   provideTicketTypeId?: string | number | null | undefined;
+  /** The team member to create. */
   team_member: TeamMemberInput;
+  /** The ID of the user profile to make a team member. */
   userConProfileId?: string | number | null | undefined;
 };
 
@@ -20,6 +24,7 @@ export type CreateTeamMemberInput = {
 export type DeleteTeamMemberInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the team member to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -42,7 +47,9 @@ export type TeamMemberInput = {
 export type UpdateTeamMemberInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the team member to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the team member. */
   team_member: TeamMemberInput;
 };
 

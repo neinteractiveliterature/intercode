@@ -7,7 +7,11 @@ class Mutations::RerunModeratedRankedChoiceSignupRound < Mutations::BaseMutation
     them in that event if possible.
   MARKDOWN
 
-  field :signup_round, Types::SignupRoundType, null: false, description: "The SignupRound after being rerun."
+  field :signup_round,
+        Types::SignupRoundType,
+        hash_key: :signup_round,
+        null: false,
+        description: "The SignupRound after being rerun."
 
   argument :id, ID, required: false, description: "The ID of the SignupRound to rerun."
 

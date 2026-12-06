@@ -1,11 +1,20 @@
 # frozen_string_literal: true
 class Mutations::CreateOrderEntry < Mutations::BaseMutation
+  description "Create a new order entry."
   include OrderEntryInputs
 
-  field :order_entry, Types::OrderEntryType, null: false
+  field :order_entry,
+        Types::OrderEntryType,
+        hash_key: :order_entry,
+        null: false,
+        description: "The order entry that was created."
 
-  argument :order_entry, Types::OrderEntryInputType, required: true, camelize: false
-  argument :order_id, ID, required: false, camelize: true
+  argument :order_entry,
+           Types::OrderEntryInputType,
+           required: true,
+           camelize: false,
+           description: "The order entry to create."
+  argument :order_id, ID, required: false, camelize: true, description: "The ID of the order."
 
   attr_reader :order_entry
 

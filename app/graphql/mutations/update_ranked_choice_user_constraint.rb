@@ -2,7 +2,10 @@
 class Mutations::UpdateRankedChoiceUserConstraint < Mutations::BaseMutation
   description "Update a RankedChoiceUserConstraint by ID."
 
-  field :ranked_choice_user_constraint, Types::RankedChoiceUserConstraintType, null: false do
+  field :ranked_choice_user_constraint,
+        Types::RankedChoiceUserConstraintType,
+        hash_key: :ranked_choice_user_constraint,
+        null: false do
     description "The constraint after being updated."
   end
 

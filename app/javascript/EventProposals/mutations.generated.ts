@@ -35,6 +35,7 @@ export type FormType =
 export type SubmitEventProposalInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the submit event proposal to use. */
   id?: string | number | null | undefined;
 };
 

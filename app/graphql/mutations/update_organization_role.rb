@@ -1,13 +1,30 @@
 # frozen_string_literal: true
 class Mutations::UpdateOrganizationRole < Mutations::BaseMutation
-  field :organization_role, Types::OrganizationRoleType, null: false
+  description "Update an existing organization role."
+  field :organization_role,
+        Types::OrganizationRoleType,
+        hash_key: :organization_role,
+        null: false,
+        description: "The organization role that was updated."
 
-  argument :add_permissions, [Types::PermissionInputType], required: false, camelize: false
-  argument :add_user_ids, [ID], required: false, camelize: true
-  argument :id, ID, required: false, camelize: true
-  argument :organization_role, Types::OrganizationRoleInputType, required: true, camelize: false
-  argument :remove_permission_ids, [ID], required: false, camelize: true
-  argument :remove_user_ids, [ID], required: false, camelize: true
+  argument :add_permissions,
+           [Types::PermissionInputType],
+           required: false,
+           camelize: false,
+           description: "Permissions to add."
+  argument :add_user_ids, [ID], required: false, camelize: true, description: "The IDs of users to add."
+  argument :id, ID, required: false, description: "The ID of the organization role to update."
+  argument :organization_role,
+           Types::OrganizationRoleInputType,
+           required: true,
+           camelize: false,
+           description: "The new attributes for the organization role."
+  argument :remove_permission_ids,
+           [ID],
+           required: false,
+           camelize: true,
+           description: "The IDs of permissions to remove."
+  argument :remove_user_ids, [ID], required: false, camelize: true, description: "The IDs of users to remove."
 
   load_and_authorize_model_with_id OrganizationRole, :id, :update
 

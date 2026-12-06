@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 class Mutations::CreateCmsFile < Mutations::BaseMutation
-  field :cms_file, Types::CmsFileType, null: false
+  description "Create a new CMS file."
+  field :cms_file, Types::CmsFileType, hash_key: :cms_file, null: false, description: "The cms file that was created."
   argument :file,
            ApolloUploadServer::Upload,
            required: false,
            prepare: ->(upload, _) do
              upload&.__getobj__ # Unwrap value for ActiveStorage
            end,
+           description: "The file to upload.",
            deprecation_reason: "Migrating to ActiveStorage direct uploads; please use signed_blob_id instead"
-  argument :signed_blob_id, ID, required: false
+  argument :signed_blob_id, ID, required: false, description: "The signed ID of the uploaded file."
 
   authorize_create_cms_model :cms_files
 

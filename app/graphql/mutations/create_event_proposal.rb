@@ -2,7 +2,11 @@
 class Mutations::CreateEventProposal < Mutations::BaseMutation
   description "Create a new event proposal, optionally cloning form values from an existing one"
 
-  field :event_proposal, Types::EventProposalType, null: false, description: "The newly-created event proposal"
+  field :event_proposal,
+        Types::EventProposalType,
+        hash_key: :event_proposal,
+        null: false,
+        description: "The newly-created event proposal"
 
   argument :clone_event_proposal_id,
            ID,

@@ -1,8 +1,18 @@
 # frozen_string_literal: true
 class Mutations::UpdateRootSite < Mutations::BaseMutation
-  field :root_site, Types::RootSiteType, null: false, camelize: false
+  description "Update an existing root site."
+  field :root_site,
+        Types::RootSiteType,
+        hash_key: :root_site,
+        null: false,
+        camelize: false,
+        description: "The root site that was updated."
 
-  argument :root_site, Types::RootSiteInputType, required: true, camelize: false
+  argument :root_site,
+           Types::RootSiteInputType,
+           required: true,
+           camelize: false,
+           description: "The new attributes for the root site."
 
   attr_reader :root_site_instance
 

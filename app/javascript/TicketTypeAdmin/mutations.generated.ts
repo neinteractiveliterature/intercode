@@ -10,7 +10,9 @@ export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' |
 export type CreateTicketTypeInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the event. */
   eventId?: string | number | null | undefined;
+  /** The ticket type to create. */
   ticket_type: TicketTypeInput;
 };
 
@@ -18,6 +20,7 @@ export type CreateTicketTypeInput = {
 export type DeleteTicketTypeInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the ticket type to delete. */
   id?: string | number | null | undefined;
 };
 
@@ -58,7 +61,9 @@ export type TimespanWithMoneyValueInput = {
 export type UpdateTicketTypeInput = {
   /** A unique identifier for the client performing the mutation. */
   clientMutationId?: string | null | undefined;
+  /** The ID of the ticket type to update. */
   id?: string | number | null | undefined;
+  /** The new attributes for the ticket type. */
   ticket_type: TicketTypeInput;
 };
 

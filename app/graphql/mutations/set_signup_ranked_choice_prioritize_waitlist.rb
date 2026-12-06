@@ -2,7 +2,7 @@
 class Mutations::SetSignupRankedChoicePrioritizeWaitlist < Mutations::BaseMutation
   description "Set whether or not a SignupRankedChoice should prioritize itself if an event is full"
 
-  field :signup_ranked_choice, Types::SignupRankedChoiceType, null: false do
+  field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
     description "The SignupRankedChoice that has just been modified"
   end
 
@@ -11,7 +11,7 @@ class Mutations::SetSignupRankedChoicePrioritizeWaitlist < Mutations::BaseMutati
            Boolean,
            required: true,
            description: "Should this SignupRankedChoice prioritize itself for full events?"
-  argument :waitlist_position_cap, # rubocop:disable GraphQL/ExtractInputType
+  argument :waitlist_position_cap,
            Integer,
            required: false,
            description:

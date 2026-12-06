@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 class Mutations::ProvideEventTicket < Mutations::BaseMutation
-  field :ticket, Types::TicketType, null: false
+  description "Provide event ticket."
+  field :ticket,
+        Types::TicketType,
+        hash_key: :ticket,
+        null: false,
+        description: "The ticket that this mutation affected."
 
-  argument :event_id, ID, required: false, camelize: true
-  argument :ticket_type_id, ID, required: false, camelize: true
-  argument :user_con_profile_id, ID, required: false, camelize: true
+  argument :event_id, ID, required: false, camelize: true, description: "The ID of the event."
+  argument :ticket_type_id, ID, required: false, camelize: true, description: "The ID of the ticket type."
+  argument :user_con_profile_id, ID, required: false, camelize: true, description: "The ID of the user profile."
 
   attr_reader :event, :ticket_type, :subject_profile
 

@@ -1,8 +1,17 @@
 # frozen_string_literal: true
 class Mutations::CreateCmsNavigationItem < Mutations::BaseMutation
-  field :cms_navigation_item, Types::CmsNavigationItemType, null: false
+  description "Create a new CMS navigation item."
+  field :cms_navigation_item,
+        Types::CmsNavigationItemType,
+        hash_key: :cms_navigation_item,
+        null: false,
+        description: "The cms navigation item that was created."
 
-  argument :cms_navigation_item, Types::CmsNavigationItemInputType, required: true, camelize: false
+  argument :cms_navigation_item,
+           Types::CmsNavigationItemInputType,
+           required: true,
+           camelize: false,
+           description: "The attributes for the new cms navigation item."
 
   authorize_create_cms_model :cms_navigation_items
 

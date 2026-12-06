@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 class Mutations::DeleteTicket < Mutations::BaseMutation
-  field :ticket, Types::TicketType, null: false
+  description "Delete a ticket."
+  field :ticket, Types::TicketType, hash_key: :ticket, null: false, description: "The ticket that was deleted."
 
-  argument :id, ID, required: false
-  argument :refund, Boolean, required: false
+  argument :id, ID, required: false, description: "The ID of the ticket to delete."
+  argument :refund, Boolean, required: false, description: "If true, refund payment for this."
 
   load_and_authorize_convention_associated_model :tickets, :id, :destroy
 

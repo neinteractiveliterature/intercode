@@ -1,7 +1,16 @@
 # frozen_string_literal: true
 class Mutations::SortCmsNavigationItems < Mutations::BaseMutation
-  field :navigation_items, [Types::CmsNavigationItemType], null: false
-  argument :sort_items, [Mutations::UpdateCmsNavigationItem.input_type], required: true, camelize: false
+  description "Sort cms navigation items."
+  field :navigation_items,
+        [Types::CmsNavigationItemType],
+        hash_key: :navigation_items,
+        null: false,
+        description: "The CMS navigation items, in their new order."
+  argument :sort_items,
+           [Mutations::UpdateCmsNavigationItem.input_type],
+           required: true,
+           camelize: false,
+           description: "The items, in their new order."
 
   def authorized?(sort_items:)
     @navigation_items = CmsNavigationItem.find(sort_items.pluck(:id))

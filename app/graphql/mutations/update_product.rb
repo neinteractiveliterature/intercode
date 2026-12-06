@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 class Mutations::UpdateProduct < Mutations::BaseMutation
+  description "Update an existing product."
   include ProductMutationHelper
 
-  field :product, Types::ProductType, null: false
+  field :product, Types::ProductType, hash_key: :product, null: false, description: "The product that was updated."
 
-  argument :id, ID, required: false
-  argument :product, Types::ProductInputType, required: true
+  argument :id, ID, required: false, description: "The ID of the product to update."
+  argument :product, Types::ProductInputType, required: true, description: "The new attributes for the product."
 
   load_and_authorize_convention_associated_model :products, :id, :update
 

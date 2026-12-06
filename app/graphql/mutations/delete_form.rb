@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 class Mutations::DeleteForm < Mutations::BaseMutation
-  field :form, Types::FormType, null: false, camelize: false
+  description "Delete a form."
+  field :form, Types::FormType, hash_key: :form, null: false, description: "The form that was deleted."
 
-  argument :id, ID, required: false
+  argument :id, ID, required: false, description: "The ID of the form to delete."
 
   load_and_authorize_convention_associated_model :forms, :id, :destroy
 

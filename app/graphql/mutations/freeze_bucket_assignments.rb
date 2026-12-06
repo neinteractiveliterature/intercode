@@ -7,7 +7,11 @@ class Mutations::FreezeBucketAssignments < Mutations::BaseMutation
   prevents no-preference signups from being moved.
   MARKDOWN
 
-  field :event, Types::EventType, null: false, description: "The event after freeing bucket assignments."
+  field :event,
+        Types::EventType,
+        hash_key: :event,
+        null: false,
+        description: "The event after freeing bucket assignments."
   argument :id, ID, required: false, description: "The ID of the event to freeze bucket assignments for."
 
   load_and_authorize_convention_associated_model :events, :id, :update
