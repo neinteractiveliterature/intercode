@@ -11,7 +11,7 @@ gem "benchmark", "0.5.0"
 # GitHub tag has it. Using the git source avoids constant warnings on Ruby 4.0.
 gem "prettyprint", github: "ruby/prettyprint", tag: "v0.2.1"
 
-gem "pg", "1.7.0"
+gem "pg", "1.7.1"
 gem "puma", "8.1.4"
 
 
