@@ -314,7 +314,7 @@ GEM
       tilt
     heapy (0.2.0)
       thor
-    holidays (11.8.0)
+    holidays (11.9.0)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     icalendar (2.14.0)
@@ -695,7 +695,7 @@ DEPENDENCIES
   flamegraph (= 0.9.5)
   graphql (= 2.6.16)
   graphql-rails_logger (= 1.2.5)
-  holidays (= 11.8.0)
+  holidays (= 11.9.0)
   icalendar (= 2.14.0)
   image_processing (= 2.3.1)
   liquid (= 5.14.0)
