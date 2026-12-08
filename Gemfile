@@ -50,7 +50,7 @@ gem "ruby-vips", "2.3.0"
 # Filthy lucre
 gem "business_time", "0.13.0"
 gem "eu_central_bank", "2.0.0"
-gem "holidays", "11.8.0"
+gem "holidays", "11.9.0"
 gem "money-rails", "3.0.0"
 gem "stripe", "21.1.0"
 
