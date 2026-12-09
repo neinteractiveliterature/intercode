@@ -221,7 +221,7 @@
     "graphql-config/minimatch": "11.0.11",
     "node-gyp/tar": "8.1.5",
     "react-bootstrap4-modal": "3.0.11",
-    "rollup": "4.70.0",
+    "rollup": "4.70.1",
     "serialize-javascript": "7.1.5",
     "sharp": "0.35.6",
     "sockjs/uuid": "14.0.3",
