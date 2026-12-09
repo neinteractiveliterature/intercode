@@ -73,7 +73,7 @@ gem "aws-sdk-sns", "1.134.0"
 gem "redcarpet", "3.6.1"
 
 # SMS and phone support
-gem "phonelib", "0.11.1"
+gem "phonelib", "0.11.2"
 gem "twilio-ruby", "7.14.0"
 
 # Background workers and scheduling
