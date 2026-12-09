@@ -6973,28 +6973,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/browser-utils@npm:11.23.0":
-  version: 11.23.0
-  resolution: "@sentry/browser-utils@npm:11.23.0"
+"@sentry/browser-utils@npm:11.24.0":
+  version: 11.24.0
+  resolution: "@sentry/browser-utils@npm:11.24.0"
   dependencies:
     "@sentry/conventions": "npm:^0.37.0"
-    "@sentry/core": "npm:11.23.0"
+    "@sentry/core": "npm:11.24.0"
     web-vitals: "npm:^6.2.3"
-  checksum: 10c0/c249415c2e27b8b11ed4688534766caa444e6b83da5d568ec5862aa3b9251af5051a6aa28ed235b824cf2cde298e1d5781fd6441752ac9a55ee3126dc4490da2
+  checksum: 10c0/500112d2607ff11b7bec5b6f0e4236f593ed3027405eb8ea38d5fd929f8a1cc366845331c2edf7f0aa892660e4bc3a1b88a5a3c76afb7532fb546997f140d728
   languageName: node
   linkType: hard
 
 "@sentry/browser@npm:^11.0.0":
-  version: 11.23.0
-  resolution: "@sentry/browser@npm:11.23.0"
+  version: 11.24.0
+  resolution: "@sentry/browser@npm:11.24.0"
   dependencies:
-    "@sentry/browser-utils": "npm:11.23.0"
+    "@sentry/browser-utils": "npm:11.24.0"
     "@sentry/conventions": "npm:^0.37.0"
-    "@sentry/core": "npm:11.23.0"
-    "@sentry/feedback": "npm:11.23.0"
-    "@sentry/replay": "npm:11.23.0"
-    "@sentry/replay-canvas": "npm:11.23.0"
-  checksum: 10c0/7cc8f0a8c8876b46eb2719985df9ae2bb90aa2f20d1251081e4a4297c17d34c42fcf3d7cc7ab7f3ddaccf30627841ce9189266999d47d8682235e46fab22c685
+    "@sentry/core": "npm:11.24.0"
+    "@sentry/feedback": "npm:11.24.0"
+    "@sentry/replay": "npm:11.24.0"
+    "@sentry/replay-canvas": "npm:11.24.0"
+  checksum: 10c0/36bd74d09980e709269f772484aaa155ab6030e832b72900abaf44b69d054d8b7d30fe0e494f18b8a949b9cf1d656a94953ddc2b5f3488207eb2d9c375933866
   languageName: node
   linkType: hard
 
@@ -7005,41 +7005,42 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@sentry/core@npm:11.23.0, @sentry/core@npm:^11.11.0":
-  version: 11.23.0
-  resolution: "@sentry/core@npm:11.23.0"
+"@sentry/core@npm:11.24.0, @sentry/core@npm:^11.11.0":
+  version: 11.24.0
+  resolution: "@sentry/core@npm:11.24.0"
   dependencies:
     "@sentry/conventions": "npm:^0.37.0"
-  checksum: 10c0/6d845db5b77cc014ec554bea8a6012e5217b846bbfc1de639facedd4db5da857db343863178e63fb84d3720723efbd0ef65ac8e70dbeec742309b9417fb6dda6
+  checksum: 10c0/6f4c57f6fa54dd9be1b59b3b020b534bc783b7425d8a9d31a80334444b08e6dfd430ec613383b61f0c7bd767b12ac8bca3c84f99d6f579c224730bc6518709ef
   languageName: node
   linkType: hard
 
-"@sentry/feedback@npm:11.23.0":
-  version: 11.23.0
-  resolution: "@sentry/feedback@npm:11.23.0"
+"@sentry/feedback@npm:11.24.0":
+  version: 11.24.0
+  resolution: "@sentry/feedback@npm:11.24.0"
   dependencies:
-    "@sentry/core": "npm:11.23.0"
-  checksum: 10c0/c21c29addcc5a4af27105879fd2da52bf3d9543650c89741432f1294be9c2ef484e5d8d182c3bd7185f7e412cb79aef203f7af6ce14283b69d90719c1897753d
+    "@sentry/core": "npm:11.24.0"
+  checksum: 10c0/0f6c9f05171677cbdc22c9717ce1c770f3a538d5461f3bef06f10ca3f59526d82b53cc1bc4d3f214215c71361a0e1059efef9a35aaa0d0337a6f7cfaac450c69
   languageName: node
   linkType: hard
 
-"@sentry/replay-canvas@npm:11.23.0":
-  version: 11.23.0
-  resolution: "@sentry/replay-canvas@npm:11.23.0"
+"@sentry/replay-canvas@npm:11.24.0":
+  version: 11.24.0
+  resolution: "@sentry/replay-canvas@npm:11.24.0"
   dependencies:
-    "@sentry/core": "npm:11.23.0"
-    "@sentry/replay": "npm:11.23.0"
-  checksum: 10c0/8ef33646ada48e50957754d3523286c4430007ae5100465c4aa79b23ecaa950ed9c284753986fb92723c73c415f6fd14d91cd4a2a84f4cd93d0811d340780b50
+    "@sentry/browser-utils": "npm:11.24.0"
+    "@sentry/core": "npm:11.24.0"
+    "@sentry/replay": "npm:11.24.0"
+  checksum: 10c0/b2ede3fac8e6b5f227fbdf95df7864047c45cf436ed9f5a91ceecba476f1576c07883eaf62cfceda49bb33cf0f379fab3a92a3de096bfc78cdab06e27236b240
   languageName: node
   linkType: hard
 
-"@sentry/replay@npm:11.23.0":
-  version: 11.23.0
-  resolution: "@sentry/replay@npm:11.23.0"
+"@sentry/replay@npm:11.24.0":
+  version: 11.24.0
+  resolution: "@sentry/replay@npm:11.24.0"
   dependencies:
-    "@sentry/browser-utils": "npm:11.23.0"
-    "@sentry/core": "npm:11.23.0"
-  checksum: 10c0/6bec4ded16afb8ea7ecbd5b352c7460ffa5da7e2d8cb1e85ae08ec9dd7cdbe5e3b06a7f3d12bf27ea271d57f225d94ab14853f7ea30bd6a8f9588a35d0c0f5de
+    "@sentry/browser-utils": "npm:11.24.0"
+    "@sentry/core": "npm:11.24.0"
+  checksum: 10c0/86cbadc76d1b7dd413142391a89eb750ec937861da6618a9ef826e8e7c717ff091ee093215b6ba682174023e3ca48dfc17b221edf0f5358d4568874670f0e3c5
   languageName: node
   linkType: hard
 
@@ -9876,10 +9877,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:1.0.30001830, caniuse-lite@npm:^1.0.0, caniuse-lite@npm:^1.0.30001826, caniuse-lite@npm:^1.0.30001828":
-  version: 1.0.30001830
-  resolution: "caniuse-lite@npm:1.0.30001830"
-  checksum: 10c0/5fb49b3359a92e2fa326300103b5bd328fef7033677fd4dc0e54a0ff6c58f4d1b8b796f6220190ebd09d7c452ad806facb3901795292b0e6647ade7561860e75
+"caniuse-lite@npm:1.0.30001832, caniuse-lite@npm:^1.0.0, caniuse-lite@npm:^1.0.30001826, caniuse-lite@npm:^1.0.30001828":
+  version: 1.0.30001832
+  resolution: "caniuse-lite@npm:1.0.30001832"
+  checksum: 10c0/089f61c4378c44f1bd9d699e3a9c4527e405473645f64fc830c3ffeaf783beb8c86e384b9d261d42d4b0739a4d99bd486527c70e257a536601e6aa013127bf28
   languageName: node
   linkType: hard
 
@@ -15839,13 +15840,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.10":
-  version: 11.0.10
-  resolution: "minimatch@npm:11.0.10"
+"minimatch@npm:11.0.11":
+  version: 11.0.11
+  resolution: "minimatch@npm:11.0.11"
   dependencies:
     "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/076259fbe3668047a9ca9ac46aac1eccf3cf2e2ffa6df3ff1fab0f0d628cd197b5d30576639b7e3c7e99a1966a5a5eb6eb5260108f76877c1a73339eabf7c70c
+  checksum: 10c0/84efdfafe202130b5be9bdb7ab972e25309706a9a1a58f333c6bf316479e774e8243dd67a4c488330249ae19a0d42b73d42a264682e273926c26ded4e8ec55d5
   languageName: node
   linkType: hard
 
@@ -19224,7 +19225,7 @@ __metadata:
     buffer: "npm:6.0.3"
     bytes: "npm:3.1.2"
     cadmus-navbar-admin: "npm:6.0.0"
-    caniuse-lite: "npm:1.0.30001830"
+    caniuse-lite: "npm:1.0.30001832"
     classnames: "npm:2.5.1"
     cm6-graphql: "npm:^1.0.0"
     codemirror: "npm:^6.0.1"
@@ -20416,10 +20417,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:8.1.4":
-  version: 8.1.4
-  resolution: "tar@npm:8.1.4"
-  checksum: 10c0/742611a44fe46338d9f13e82b260db0171fc262ffbac794b62ae3d0d61ece925687e7c93a7bafbb2680f28d3537d5ca2ca8981879e61161568496942bde948f7
+"tar@npm:8.1.5":
+  version: 8.1.5
+  resolution: "tar@npm:8.1.5"
+  checksum: 10c0/82bb85f64fbf0669313030750f86dc94a59810e8a2c29509e57662d20157aaa3b8bcda23d051ec6584ac6f2f1ee63c5ab90f9f7637c50cfaab2109a906197116
   languageName: node
   linkType: hard
 

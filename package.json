@@ -88,7 +88,7 @@
     "buffer": "6.0.3",
     "bytes": "3.1.2",
     "cadmus-navbar-admin": "6.0.0",
-    "caniuse-lite": "1.0.30001830",
+    "caniuse-lite": "1.0.30001832",
     "classnames": "2.5.1",
     "cm6-graphql": "^1.0.0",
     "codemirror": "^6.0.1",
@@ -218,8 +218,8 @@
     "vitest": "^5.0.0"
   },
   "resolutions": {
-    "graphql-config/minimatch": "11.0.10",
-    "node-gyp/tar": "8.1.4",
+    "graphql-config/minimatch": "11.0.11",
+    "node-gyp/tar": "8.1.5",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "4.70.0",
     "serialize-javascript": "7.1.5",
