@@ -168,7 +168,7 @@
     "@graphql-codegen/typescript": "7.0.1",
     "@graphql-codegen/typescript-operations": "7.0.4",
     "@graphql-codegen/typescript-react-apollo": "6.0.1",
-    "@graphql-inspector/cli": "^7.0.2",
+    "@graphql-inspector/cli": "^8.0.0",
     "@playwright/test": "^1.58.1",
     "@prettier/plugin-ruby": "4.0.4",
     "@react-router/dev": "8.5.3",
