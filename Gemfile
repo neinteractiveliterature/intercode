@@ -122,7 +122,7 @@ group :development do
   gem "listen", "3.10.1"
 
   # Doc generation
-  gem "yard", "0.9.46"
+  gem "yard", "0.9.47"
 
   # Automatic annotation for models
   gem "annotaterb", "4.26.0"
