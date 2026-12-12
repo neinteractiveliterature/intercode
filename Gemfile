@@ -12,7 +12,7 @@ gem "benchmark", "0.5.0"
 gem "prettyprint", github: "ruby/prettyprint", tag: "v0.2.1"
 
 gem "pg", "1.7.1"
-gem "puma", "8.1.4"
+gem "puma", "8.2.0"
 
 
 gem "dotenv-rails", "3.2.0", require: "dotenv/load"
@@ -34,7 +34,7 @@ gem "activerecord-session_store", "2.3.1"
 # Lightweight open-source CMS (written by Nat for Gively Inc.)
 gem "cadmus", github: "gively/cadmus", branch: "syntax_conformance"
 gem "cadmus_navbar", "0.1.0"
-gem "liquid", "5.14.0"
+gem "liquid", "5.14.1"
 
 # Extracted from this app!  Values that change over time based on a schedule
 gem "scheduled_value", "1.4.0"
@@ -50,7 +50,7 @@ gem "ruby-vips", "2.3.0"
 # Filthy lucre
 gem "business_time", "0.13.0"
 gem "eu_central_bank", "2.0.0"
-gem "holidays", "11.9.0"
+gem "holidays", "11.9.1"
 gem "money-rails", "3.0.0"
 gem "stripe", "21.1.0"
 
@@ -91,7 +91,7 @@ gem "lograge", "0.16.0"
 gem "browser", "6.2.0"
 gem "csv", "3.3.7"
 gem "domain_prefix", "1.0.20241203"
-gem "faraday", "2.15.1"
+gem "faraday", "2.16.0"
 gem "icalendar", "2.14.0"
 gem "positioning", "0.5.0"
 gem "rack-cors", "3.0.0"
@@ -107,7 +107,7 @@ gem "rollbar", "3.8.0"
 gem "bootsnap", "1.26.2", require: false
 
 group :development do
-  gem "rack-mini-profiler", "5.0.0", require: false
+  gem "rack-mini-profiler", "5.0.2", require: false
 
   # For memory profiling (requires Ruby MRI 2.1+)
   gem "memory_profiler", "1.1.0"
@@ -128,12 +128,12 @@ group :development do
   gem "annotaterb", "4.26.0"
 
   # Debugging
-  gem "debug", "1.11.1"
+  gem "debug", "1.11.2"
 
   # Linting
   gem "prettier", "4.0.4"
   gem "prettier_print", "1.2.1"
-  gem "prism", "2.1.0"
+  gem "prism", "2.3.0"
   gem "rubocop", "1.93.0"
   gem "rubocop-capybara", "3.1.0", require: false
   gem "rubocop-factory_bot", "2.28.0", require: false
