@@ -218,8 +218,8 @@
     "vitest": "^5.0.0"
   },
   "resolutions": {
-    "graphql-config/minimatch": "11.0.12",
-    "node-gyp/tar": "8.1.7",
+    "graphql-config/minimatch": "11.0.13",
+    "node-gyp/tar": "8.1.8",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "4.70.2",
     "serialize-javascript": "7.1.5",
