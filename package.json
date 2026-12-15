@@ -72,7 +72,7 @@
     "@types/lodash": "4.17.28",
     "@types/luxon": "3.7.6",
     "@types/minimist": "1.2.5",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-click-outside-hook": "1.0.3",
     "@types/react-color": "3.0.13",
     "@types/react-onclickoutside": "6.7.10",
