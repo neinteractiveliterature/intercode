@@ -11,21 +11,14 @@ jobs:
       - uses: actions/checkout@v7
       - name: Log in to registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-      # The image covers more than one architecture. Pulling, tagging and pushing it would keep only the runner's own,
-      # so copy the whole manifest in the registry instead.
-      - name: Tag image as latest and with the version
+      # The images cover more than one architecture. Pulling, tagging and pushing them would keep only the runner's own,
+      # so copy each whole manifest in the registry instead.
+      - name: Tag images as latest and with the version
         run: |
-          image=ghcr.io/neinteractiveliterature/intercode
-          docker buildx imagetools create --tag $image:latest --tag $image:${{ github.event.release.name }} $image:${{ github.sha }}
-      # Now do the same for the assets
-      - name: Pull built image
-        run: docker pull ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}
-      - name: Tag image with version Tag
-        run: docker tag ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }} ghcr.io/neinteractiveliterature/intercode-assets:${{ github.event.release.name }}
-      - name: Tag image as latest
-        run: docker tag ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }} ghcr.io/neinteractiveliterature/intercode-assets:latest
-      - name: Push to registry
-        run: docker push ghcr.io/neinteractiveliterature/intercode-assets:latest && docker push ghcr.io/neinteractiveliterature/intercode-assets:${{ github.event.release.name }}
+          for name in intercode intercode-assets; do
+            image=ghcr.io/neinteractiveliterature/$name
+            docker buildx imagetools create --tag $image:latest --tag $image:${{ github.event.release.name }} $image:${{ github.sha }}
+          done
   # Keeps each release's built assets in an S3 bucket, without deleting earlier releases' files, so that stale
   # tabs and cached pages can still load their chunks. Skipped unless ASSETS_BUCKET is set; see
   # terraform/modules/assets_bucket_intercode and upload-assets-to-bucket.yml.
