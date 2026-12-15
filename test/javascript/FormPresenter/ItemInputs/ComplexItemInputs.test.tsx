@@ -103,6 +103,65 @@ describe('the more complex item inputs', () => {
       expect(onInteract).toHaveBeenCalledWith('email');
     });
 
+    describe('leaving a team mailing list', () => {
+      const teamListValue: EventEmailValue = {
+        con_mail_destination: 'event_email',
+        team_mailing_list_name: 'my-game',
+        email: 'my-game@events.example.com',
+      };
+
+      it('does not carry the old list address over as the specified contact email', async () => {
+        const { getByRole } = await render(<Harness initial={teamListValue} />);
+
+        await user.click(getByRole('radio', { name: /contact email I specify/i }));
+
+        // an explicit empty string, not undefined: JSON.stringify drops undefined keys, so the server would keep the
+        // dead list address as the event's email
+        expect(onChange).toHaveBeenLastCalledWith({
+          con_mail_destination: 'event_email',
+          team_mailing_list_name: null,
+          email: '',
+        });
+        expect(getByRole('textbox')).toHaveValue('');
+      });
+
+      it('compares the old list address ignoring case', async () => {
+        const { getByRole } = await render(
+          <Harness
+            initial={{ ...teamListValue, team_mailing_list_name: 'My-Game', email: 'my-game@EVENTS.example.com' }}
+          />,
+        );
+
+        await user.click(getByRole('radio', { name: /contact email I specify/i }));
+
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ email: '' }));
+      });
+
+      it('keeps a contact email the user typed earlier, if they flip to a team list and straight back', async () => {
+        const { getByRole } = await render(
+          <Harness initial={{ con_mail_destination: 'event_email', email: 'me@example.com' }} />,
+        );
+
+        await user.click(getByRole('radio', { name: /mailing list/i }));
+        await user.click(getByRole('radio', { name: /contact email I specify/i }));
+
+        expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ email: 'me@example.com' }));
+        expect(getByRole('textbox')).toHaveValue('me@example.com');
+      });
+
+      it('leaves the email alone when switching to team members, so a required item stays complete', async () => {
+        const { getByRole } = await render(<Harness initial={teamListValue} />);
+
+        await user.click(getByRole('radio', { name: /individual team members/i }));
+
+        expect(onChange).toHaveBeenLastCalledWith({
+          con_mail_destination: 'gms',
+          team_mailing_list_name: null,
+          email: 'my-game@events.example.com',
+        });
+      });
+    });
+
     it('reports the typed contact email', async () => {
       const { getAllByRole, getByRole } = await render(<Harness domain={null} />);
       await user.click(getAllByRole('radio')[0]);

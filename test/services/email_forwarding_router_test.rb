@@ -174,6 +174,50 @@ class EmailForwardingRouterTest < ActiveSupport::TestCase
 
       assert_empty(EmailForwardingRouter.all_team_member_mappings.values.select { |m| m.inbound_local.blank? })
     end
+
+    # The event form sends an empty string for the name while a team is still choosing one.  This used to normalize to
+    # nil, which made the mapping look like a catch-all and synced "*@<events domain>" to ForwardEmail, sending all
+    # unmatched mail to that one event's team.
+    it "doesn't turn an event with a blank team mailing list name into a catch-all" do
+      convention.update!(event_mailing_list_domain: "events.example.com")
+      ["", "   "].each do |blank_name|
+        event = create(:event, convention:, team_mailing_list_name: blank_name)
+        create(:team_member, event:, user_con_profile: user_con_profile1)
+      end
+
+      assert_empty EmailForwardingRouter.all_team_member_mappings.values
+      assert_empty EmailForwardingRouter.all_mappings_for_domains(["events.example.com"]).values
+    end
+  end
+
+  describe "Mapping" do
+    def build_mapping(local, *destinations)
+      EmailForwardingRouter::Mapping.new(
+        inbound_domain: "example.com",
+        inbound_local: local,
+        destination_addresses: destinations
+      )
+    end
+
+    it "is a catch-all only when no local part is given at all" do
+      assert build_mapping(nil).catch_all?
+
+      ["foo.", "", ".", "  "].each { |local| assert_not build_mapping(local).catch_all?, local.inspect }
+    end
+
+    it "treats a local part that normalizes to nothing as unroutable" do
+      assert build_mapping("foo.").routable?
+      ["", ".", "  "].each { |local| assert_not build_mapping(local).routable?, local.inspect }
+    end
+
+    it "keeps a catch-all mapping a catch-all when MappingSet merges two of them" do
+      mappings = [build_mapping(nil, "a@gmail.com"), build_mapping(nil, "b@gmail.com")]
+      set = EmailForwardingRouter::MappingSet.new(mappings)
+
+      assert_equal 1, set.values.size
+      assert set.values.first.catch_all?
+      assert_equal %w[a@gmail.com b@gmail.com], set.values.first.destination_addresses.sort
+    end
   end
 
   describe "all_email_route_mappings" do

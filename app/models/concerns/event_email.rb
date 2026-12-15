@@ -1,10 +1,15 @@
 # frozen_string_literal: true
-require 'mail'
+require "mail"
 
 module EventEmail
   extend ActiveSupport::Concern
 
+  # Characters that are safe in the local part of a team mailing list address.  In particular no dots (our address
+  # normalization strips them, but ForwardEmail doesn't, so they break routing) and no whitespace.
+  TEAM_MAILING_LIST_NAME_FORMAT = /\A[A-Za-z0-9_-]+\z/
+
   included do
+    validate :team_mailing_list_name_must_be_valid_format, if: :team_mailing_list_name_changed?
     validate :team_mailing_list_name_must_not_be_taken
     validate :team_mailing_list_name_must_not_be_reserved
   end
@@ -21,15 +26,23 @@ module EventEmail
     symbolized_attributes = attributes.symbolize_keys
     if symbolized_attributes[:team_mailing_list_name]
       assign_form_response_attributes(team_mailing_list_name: symbolized_attributes[:team_mailing_list_name])
-      assign_form_response_attributes(con_mail_destination: 'event_email', email: team_mailing_list_email)
+      assign_form_response_attributes(con_mail_destination: "event_email", email: team_mailing_list_email)
     else
-      assign_form_response_attributes(symbolized_attributes)
+      # No team mailing list name (or an explicit nil/false), so the team isn't using a mailing list any more.  Clear
+      # any previously-saved name even if the client left the key out entirely (JSON.stringify drops undefined keys);
+      # otherwise the stale name would stay in the database and its alias would keep being synced to ForwardEmail.
+      assign_form_response_attributes(symbolized_attributes.reverse_merge(team_mailing_list_name: nil))
     end
     event_email
   end
 
+  # nil while the team hasn't chosen a name yet (the event form sends an empty string for that), rather than a
+  # meaningless address like "@events.example.com"
   def team_mailing_list_email
-    "#{read_form_response_attribute(:team_mailing_list_name)}@" + convention.event_mailing_list_domain.to_s
+    name = read_form_response_attribute(:team_mailing_list_name)
+    return nil if name.blank?
+
+    "#{name}@" + convention.event_mailing_list_domain.to_s
   end
 
   def reserved_team_mailing_list_names
@@ -38,6 +51,17 @@ module EventEmail
       address = Mail::Address.new(staff_position.email)
       address.local
     end
+  end
+
+  # A blank name is allowed here, since the event form sends an empty string while a team is still choosing a name.
+  # Blank names are left out of email routing entirely.
+  def team_mailing_list_name_must_be_valid_format
+    return if team_mailing_list_name.blank?
+    return if TEAM_MAILING_LIST_NAME_FORMAT.match?(team_mailing_list_name)
+
+    errors.add :event_email,
+               "#{team_mailing_list_name.inspect} is not a valid mailing list name.  Names can only contain letters, \
+numbers, hyphens, and underscores (no dots or spaces)."
   end
 
   def team_mailing_list_name_must_not_be_reserved

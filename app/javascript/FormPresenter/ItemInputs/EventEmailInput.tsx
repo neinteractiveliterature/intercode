@@ -16,6 +16,14 @@ export type EventEmailInputProps = CommonFormItemInputProps<EventEmailFormItem> 
 
 type EventEmailBehavior = NonNullable<'team_mailing_list' | EventEmailValue['con_mail_destination']>;
 
+function teamMailingListAddress(name: string | null | undefined, domain: string | null | undefined) {
+  if (name == null || name.trim() === '' || !domain) {
+    return undefined;
+  }
+
+  return `${name}@${domain}`;
+}
+
 function EventEmailInput({
   convention,
   value: uncheckedValue,
@@ -44,10 +52,7 @@ function EventEmailInput({
           // a team mailing list
           team_mailing_list_name: '',
           ...newValue,
-          email:
-            newValue.team_mailing_list_name && newValue.team_mailing_list_name.trim() !== ''
-              ? `${newValue.team_mailing_list_name}@${convention.event_mailing_list_domain}`
-              : undefined,
+          email: teamMailingListAddress(newValue.team_mailing_list_name, convention.event_mailing_list_domain),
         });
       } else {
         onChange({
@@ -72,8 +77,23 @@ function EventEmailInput({
         con_mail_destination: 'event_email',
       });
     } else {
+      // While a team mailing list is selected, the email is just the list's own address, filled in automatically.
+      // Once the list is going away that address would be dead, so don't carry it over as the contact email the user
+      // is about to specify (they'll be asked for one, since the item is incomplete without it).  Only do this for
+      // the specified-email option: for "team members", an email is optional, and an empty one would make a required
+      // item look incomplete.
+      const emailIsOldListAddress =
+        emailBehavior === 'team_mailing_list' &&
+        newBehavior === 'event_email' &&
+        value.email != null &&
+        value.email.toLowerCase() ===
+          teamMailingListAddress(value.team_mailing_list_name, convention.event_mailing_list_domain)?.toLowerCase();
+
       onChange({
-        ...(value || {}),
+        ...value,
+        // an explicit empty string (not undefined) so this actually reaches the server; JSON.stringify drops
+        // undefined keys, which would leave the old list address saved as the email
+        ...(emailIsOldListAddress ? { email: '' } : {}),
         con_mail_destination: newBehavior,
         // explicit null (not undefined) so this actually reaches the server and clears
         // any previously-saved team mailing list name; JSON.stringify drops undefined keys

@@ -304,6 +304,22 @@ class SyncForwardEmailServiceTest < ActiveSupport::TestCase
       assert result.success?
     end
 
+    it "tags each reported failure and fingerprints it by alias, so a bad alias gets its own Sentry issue" do
+      stub_domains("example.com")
+      stub_aliases("example.com", [])
+      stub_api(:post, "/v1/domains/example.com/aliases", { "message" => "bad" }, status: 400)
+
+      sync("example.com" => [mapping("one", "a@gmail.com"), mapping("two", "b@gmail.com")])
+
+      contexts = @reported_errors.map(&:last).sort_by { |context| context[:alias_name] }
+      assert_equal({ operation: "add_alias", domain: "example.com", alias_name: '"one"' }, contexts.first[:tags])
+      assert_equal(
+        %w[forward_email_alias_sync add_alias example.com one Faraday::BadRequestError],
+        contexts.first[:fingerprint]
+      )
+      assert_not_equal contexts.first[:fingerprint], contexts.last[:fingerprint]
+    end
+
     it "reports a failed delete and still processes the other changes" do
       stub_domains("example.com")
       stub_aliases(
