@@ -11,14 +11,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Log in to registry
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-      - name: Pull built image
-        run: docker pull ghcr.io/neinteractiveliterature/intercode:${{ github.sha }}
-      - name: Tag image with version Tag
-        run: docker tag ghcr.io/neinteractiveliterature/intercode:${{ github.sha }} ghcr.io/neinteractiveliterature/intercode:${{ github.event.release.name }}
-      - name: Tag image as latest
-        run: docker tag ghcr.io/neinteractiveliterature/intercode:${{ github.sha }} ghcr.io/neinteractiveliterature/intercode:latest
-      - name: Push to registry
-        run: docker push ghcr.io/neinteractiveliterature/intercode:latest && docker push ghcr.io/neinteractiveliterature/intercode:${{ github.event.release.name }}
+      # The image covers more than one architecture. Pulling, tagging and pushing it would keep only the runner's own,
+      # so copy the whole manifest in the registry instead.
+      - name: Tag image as latest and with the version
+        run: |
+          image=ghcr.io/neinteractiveliterature/intercode
+          docker buildx imagetools create --tag $image:latest --tag $image:${{ github.event.release.name }} $image:${{ github.sha }}
       # Now do the same for the assets
       - name: Pull built image
         run: docker pull ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}
