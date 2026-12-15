@@ -357,7 +357,6 @@ jobs:
       # release's files stay available for tabs that are still open (see the assets stage of the Dockerfile); latest is
       # only retagged when a release is published.
       - name: Build the assets image
-        if: matrix.arch == 'amd64'
         run: >
           docker buildx build --load --target assets -t intercode-assets:ci
           --build-arg NODE_VERSION=${{ steps.node-version.outputs.node-version }}
@@ -365,7 +364,6 @@ jobs:
           ${{ github.event_name == 'push' && github.event.ref == 'refs/heads/main' && '--build-arg PREVIOUS_ASSETS_IMAGE=ghcr.io/neinteractiveliterature/intercode-assets:latest' || '' }}
           .
       - name: Check the assets image with and without ASSETS_HOST
-        if: matrix.arch == 'amd64'
         run: |
           docker run -d --name with-host -e ASSETS_HOST=assets.example.com:3135 -p 8081:80 intercode-assets:ci
           docker run -d --name without-host -p 8082:80 intercode-assets:ci
@@ -381,7 +379,6 @@ jobs:
             curl -sf http://localhost:$port$manifest | grep -q __reactRouterManifest
           done
       - name: Check the assets image as a front server (RAILS_UPSTREAM)
-        if: matrix.arch == 'amd64'
         run: |
           cat > stub-rails.conf <<'EOF'
           server {
@@ -406,10 +403,10 @@ jobs:
           # A missing asset is a 404, not the shell
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8083/assets/nope.js)" = 404
       - name: Push the assets image (on main)
-        if: matrix.arch == 'amd64' && github.event_name == 'push' && github.event.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.event.ref == 'refs/heads/main'
         run: |
-          docker tag intercode-assets:ci ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}
-          docker push ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}
+          docker tag intercode-assets:ci ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}-${{ matrix.arch }}
+          docker push ghcr.io/neinteractiveliterature/intercode-assets:${{ github.sha }}-${{ matrix.arch }}
   # Named for the required status check on main. It runs even when a build failed, because a skipped required check
   # counts as passing.
   docker-publish:
@@ -425,11 +422,13 @@ jobs:
       - name: Log in to registry
         if: github.event_name == 'push' && github.event.ref == 'refs/heads/main'
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-      - name: Join the images into one multi-architecture tag (on main)
+      - name: Join each image's architectures under one tag (on main)
         if: github.event_name == 'push' && github.event.ref == 'refs/heads/main'
         run: |
-          image=ghcr.io/neinteractiveliterature/intercode:${{ github.sha }}
-          docker buildx imagetools create --tag $image $image-amd64 $image-arm64
+          for name in intercode intercode-assets; do
+            image=ghcr.io/neinteractiveliterature/$name:${{ github.sha }}
+            docker buildx imagetools create --tag $image $image-amd64 $image-arm64
+          done
   doc-site:
     name: Build doc site
     runs-on: ubuntu-latest
