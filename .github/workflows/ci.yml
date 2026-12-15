@@ -363,6 +363,19 @@ jobs:
           --build-arg REVISION=${{ github.sha }}
           ${{ github.event_name == 'push' && github.event.ref == 'refs/heads/main' && '--build-arg PREVIOUS_ASSETS_IMAGE=ghcr.io/neinteractiveliterature/intercode-assets:latest' || '' }}
           .
+      # docker-publish compares these between architectures. Files carried over from earlier releases are left out.
+      - name: List the files this build made
+        run: |
+          docker run --rm --entrypoint sh intercode-assets:ci -ec '
+            cd /usr/share/intercode-assets
+            (cd assets && xargs sha256sum < /etc/intercode-assets/current-files.txt)
+            find . -path ./assets -prune -o -type f -print | sort | xargs sha256sum
+          ' > assets-${{ matrix.arch }}.sha256
+      - name: Upload the file list
+        uses: actions/upload-artifact@v7
+        with:
+          name: assets-list-${{ matrix.arch }}
+          path: assets-${{ matrix.arch }}.sha256
       - name: Check the assets image with and without ASSETS_HOST
         run: |
           docker run -d --name with-host -e ASSETS_HOST=assets.example.com:3135 -p 8081:80 intercode-assets:ci
@@ -419,6 +432,15 @@ jobs:
       - name: Check that both architectures built
         if: needs.docker-build.result != 'success'
         run: exit 1
+      - name: Download the lists of built assets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: assets-list-*
+          merge-multiple: true
+      # Each architecture builds the frontend itself, but the assets bucket is filled from the amd64 image alone. If the
+      # two builds differed, a server of the other architecture would refer to files that were never uploaded.
+      - name: Check that both architectures built the same assets
+        run: diff assets-amd64.sha256 assets-arm64.sha256
       - name: Log in to registry
         if: github.event_name == 'push' && github.event.ref == 'refs/heads/main'
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
