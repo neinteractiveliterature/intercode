@@ -177,7 +177,7 @@ end
 gem "sentry-rails", "7.3.0"
 gem "sentry-ruby", "7.3.0"
 
-gem "openssl", "4.0.2"
+gem "openssl", "4.1.0"
 
 gem "readline", "0.0.4"
 
