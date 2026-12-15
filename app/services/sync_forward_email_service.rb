@@ -33,7 +33,7 @@ class SyncForwardEmailService < CivilService::Service
     success
   end
 
-  # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+  # rubocop:disable-next Metrics/AbcSize,Metrics/MethodLength,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
   def sync_mappings_for_domain(domain:)
     mappings = @mappings_by_domain[domain].index_by { |m| m.catch_all? ? "*" : m.inbound_local }
     return if mappings.nil?
@@ -89,7 +89,6 @@ class SyncForwardEmailService < CivilService::Service
 
     { errors: }
   end
-  # rubocop:enable Metrics/AbcSize,Metrics/MethodLength,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
 
   def fetch_domains
     paginate_request("/v1/domains?pagination=true").index_by { |d| d["name"] }
@@ -103,7 +102,7 @@ class SyncForwardEmailService < CivilService::Service
     Rails.logger.info "Adding alias for #{alias_name}@#{domain}"
     @connection.post("/v1/domains/#{domain}/aliases", name: alias_name, recipients:)
   rescue StandardError => e
-    ErrorReporting.error(e, operation: "add_alias", domain:, alias_name:, recipients:)
+    report_alias_error(e, operation: "add_alias", domain:, alias_name:, recipients:)
     raise e
   end
 
@@ -111,7 +110,7 @@ class SyncForwardEmailService < CivilService::Service
     Rails.logger.info "Deleting alias for #{alias_name}@#{domain}"
     @connection.delete("/v1/domains/#{domain}/aliases/#{id}")
   rescue StandardError => e
-    ErrorReporting.error(e, operation: "delete_alias", domain:, alias_name:, id:)
+    report_alias_error(e, operation: "delete_alias", domain:, alias_name:, id:)
     raise e
   end
 
@@ -119,8 +118,27 @@ class SyncForwardEmailService < CivilService::Service
     Rails.logger.info "Updating alias for #{alias_name}@#{domain}"
     @connection.put("/v1/domains/#{domain}/aliases/#{id}", recipients:)
   rescue StandardError => e
-    ErrorReporting.error(e, operation: "update_alias", domain:, alias_name:, id:, recipients:)
+    report_alias_error(e, operation: "update_alias", domain:, alias_name:, id:, recipients:)
     raise e
+  end
+
+  # Tags make these searchable in Sentry, and the fingerprint gives each failing alias its own issue instead of folding
+  # every ForwardEmail error on a domain into one.  The alias name is shown with #inspect so stray whitespace (a past
+  # cause of failures) is visible.
+  def report_alias_error(error, operation:, domain:, alias_name:, **extra)
+    ErrorReporting.error(
+      error,
+      operation:,
+      domain:,
+      alias_name:,
+      **extra,
+      tags: {
+        operation:,
+        domain:,
+        alias_name: alias_name.inspect
+      },
+      fingerprint: ["forward_email_alias_sync", operation, domain, alias_name, error.class.name]
+    )
   end
 
   def paginate_request(path)

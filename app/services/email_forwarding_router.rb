@@ -16,7 +16,11 @@ class EmailForwardingRouter
       )
     end
 
+    # Passing a nil inbound_local explicitly creates a catch-all mapping.  A local part that is present but
+    # normalizes to nothing (an empty or whitespace-only string, say) is NOT a catch-all; it's an unroutable
+    # mapping, which MappingSet will leave out.
     def initialize(inbound_domain:, inbound_local:, destination_addresses:)
+      @catch_all = inbound_local.nil?
       @inbound_domain = EmailRoute.normalize_domain(inbound_domain)
       @inbound_local = EmailRoute.normalize_local(inbound_local)
       @destination_addresses = EmailForwardingRouter.deduplicate_destinations(destination_addresses)
@@ -27,7 +31,11 @@ class EmailForwardingRouter
     end
 
     def catch_all?
-      inbound_local.nil?
+      @catch_all
+    end
+
+    def routable?
+      catch_all? || inbound_local.present?
     end
   end
 
@@ -40,7 +48,7 @@ class EmailForwardingRouter
     end
 
     def <<(mapping)
-      return if mapping.nil?
+      return if mapping.nil? || !mapping.routable?
 
       if @mappings[mapping.inbound_email]
         @mappings[mapping.inbound_email] = Mapping.new(
@@ -180,7 +188,7 @@ class EmailForwardingRouter
     ].compact.uniq
   end
 
-  # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
+  # rubocop:disable-next Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
   def staff_positions_for_recipient
     @staff_positions_for_recipient ||=
       if convention_by_domain
@@ -203,7 +211,6 @@ class EmailForwardingRouter
         []
       end
   end
-  # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
 
   def team_members_for_recipient
     @team_members_for_recipient ||=
