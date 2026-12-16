@@ -43,7 +43,7 @@ gem "scheduled_value", "1.4.0"
 gem "civil_service", github: "neinteractiveliterature/civil_service", branch: "no-double-validate"
 
 # File uploading
-gem "aws-sdk-s3", "1.248.0"
+gem "aws-sdk-s3", "1.248.1"
 gem "image_processing", "2.3.1"
 gem "ruby-vips", "2.3.0"
 
@@ -51,7 +51,7 @@ gem "ruby-vips", "2.3.0"
 gem "business_time", "0.13.0"
 gem "eu_central_bank", "2.0.0"
 gem "holidays", "11.9.1"
-gem "money-rails", "3.0.0"
+gem "money-rails", "3.1.0"
 gem "stripe", "21.1.0"
 
 # Pagination and search
@@ -74,7 +74,7 @@ gem "redcarpet", "3.6.1"
 
 # SMS and phone support
 gem "phonelib", "0.11.2"
-gem "twilio-ruby", "7.14.0"
+gem "twilio-ruby", "7.14.1"
 
 # Background workers and scheduling
 gem "aws-sdk-sqs", "1.133.0"
