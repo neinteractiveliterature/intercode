@@ -43,7 +43,7 @@ gem "scheduled_value", "1.4.0"
 gem "civil_service", github: "neinteractiveliterature/civil_service", branch: "no-double-validate"
 
 # File uploading
-gem "aws-sdk-s3", "1.248.1"
+gem "aws-sdk-s3", "1.248.2"
 gem "image_processing", "2.3.1"
 gem "ruby-vips", "2.3.0"
 
@@ -128,7 +128,7 @@ group :development do
   gem "annotaterb", "4.26.0"
 
   # Debugging
-  gem "debug", "1.11.2"
+  gem "debug", "1.12.0"
 
   # Linting
   gem "prettier", "4.0.4"
