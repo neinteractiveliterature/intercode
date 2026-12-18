@@ -6642,8 +6642,8 @@ __metadata:
   linkType: hard
 
 "@rollup/plugin-swc@npm:^0.5.0":
-  version: 0.5.0
-  resolution: "@rollup/plugin-swc@npm:0.5.0"
+  version: 0.5.1
+  resolution: "@rollup/plugin-swc@npm:0.5.1"
   dependencies:
     "@rollup/pluginutils": "npm:^5.6.0"
     smob: "npm:^1.4.0"
@@ -6653,7 +6653,7 @@ __metadata:
   peerDependenciesMeta:
     rollup:
       optional: true
-  checksum: 10c0/f021205dbba81b132bf8dc364be0498a10a42869c9c34fbb928bcf6107cf6d8febae9302db747cf70312c74fc0d84fcbcff67d13108d41859489fc3d4c824bc2
+  checksum: 10c0/ff20d6e84624fd44c737dbe26ead6781c689385b5a4515fe8865a18ff6109f7148f9a889fc6cd253a584b6e71bda198344396c471a364242e4461e08d1bdef9f
   languageName: node
   linkType: hard
 
