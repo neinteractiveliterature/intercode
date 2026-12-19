@@ -1883,10 +1883,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@colordx/core@npm:^7.3.0":
-  version: 7.3.0
-  resolution: "@colordx/core@npm:7.3.0"
-  checksum: 10c0/8140d00b39f64dceda74f295e931d80ade97ba5e3e8fb917ecf3a822c593b157ee6ef19f4db3f70794825473215e4c894d75622e75fca4065709d6133e04a5a6
+"@colordx/core@npm:^7.6.0":
+  version: 7.6.0
+  resolution: "@colordx/core@npm:7.6.0"
+  checksum: 10c0/c2499c186ed57c46d72a8b6d3435eca326153c1a616fba3b919fde6232d71900673e144b0eb9dba51bbb6cb6ce3e26761ffaf95e0ed6052ca4c46e821e726cdc
   languageName: node
   linkType: hard
 
@@ -1962,10 +1962,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@csstools/css-tokenizer@npm:^4.0.2":
-  version: 4.0.2
-  resolution: "@csstools/css-tokenizer@npm:4.0.2"
-  checksum: 10c0/748b42450064cca6a54d2bb8a719cb765c6433b8988ed8855f39c9814b8ef30c4daab235ffee9dacb0388916d6e250ec6bee454e8353d06161228e129e4272ae
+"@csstools/css-tokenizer@npm:^4.0.3":
+  version: 4.0.3
+  resolution: "@csstools/css-tokenizer@npm:4.0.3"
+  checksum: 10c0/c9c6522aac182a306caae7974c602d7158e21594adc8521f6684f688e15021ff63c586c84ca465b97584ca4c88167f13a0733305a32f6ed5399d2c2fba04e9fc
   languageName: node
   linkType: hard
 
@@ -9781,17 +9781,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-api@npm:^4.0.0":
-  version: 4.0.0
-  resolution: "caniuse-api@npm:4.0.0"
-  dependencies:
-    browserslist: "npm:^4.0.0"
-    caniuse-lite: "npm:^1.0.0"
-  checksum: 10c0/82ea9883954662951849c8882c2f513faf26e0ac5582881aeef53e10fc71de0889d70b1677b226e0770c287b064174d0e920e57a3b559ec5fcea486943a10939
-  languageName: node
-  linkType: hard
-
-"caniuse-lite@npm:1.0.30001835, caniuse-lite@npm:^1.0.0, caniuse-lite@npm:^1.0.30001826, caniuse-lite@npm:^1.0.30001828":
+"caniuse-lite@npm:1.0.30001835, caniuse-lite@npm:^1.0.0, caniuse-lite@npm:^1.0.30001826, caniuse-lite@npm:^1.0.30001828, caniuse-lite@npm:^1.0.30001835":
   version: 1.0.30001835
   resolution: "caniuse-lite@npm:1.0.30001835"
   checksum: 10c0/e471c4c5becc8e4d9c2339ca024c5a190a6dcbb092d91b07f2e444d4df0cc9006b482c395e7f16a3650176ce1bb7e285348797d7191d32487ddd69d0b13af95b
@@ -10882,18 +10872,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cssnano@npm:9.9.0":
-  version: 9.9.0
-  resolution: "cssnano@npm:9.9.0"
+"cssnano@npm:10.2.0":
+  version: 10.2.0
+  resolution: "cssnano@npm:10.2.0"
   dependencies:
-    "@colordx/core": "npm:^7.3.0"
-    "@csstools/css-tokenizer": "npm:^4.0.2"
-    browserslist: "npm:^4.29.3"
-    caniuse-api: "npm:^4.0.0"
-    postcss-calc: "npm:^11.2.2"
+    "@colordx/core": "npm:^7.6.0"
+    "@csstools/css-tokenizer": "npm:^4.0.3"
+    browserslist: "npm:^4.29.6"
+    caniuse-lite: "npm:^1.0.30001835"
+    postcss-calc: "npm:^11.3.0"
   peerDependencies:
-    postcss: ^8.5.29
-  checksum: 10c0/5951368f4b5371c55ec4c927c3e7b1e253492fa2c3c4dac577b9f3e9705efbaa3b2841ed1b987e61c737342cc2b1c309fc1b9dbbb53c3a7484aee8494d4588ad
+    postcss: ^8.5.35
+  checksum: 10c0/e7492f3eab70490a9aab2c80bac85d7a4a5147fd313a3849f13ef634412e34d2c483f2c2502941d4170e0b7fe24bfadad2d516f6141f557709e1fc7bdb9cd633
   languageName: node
   linkType: hard
 
@@ -16873,14 +16863,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss-calc@npm:^11.2.2":
-  version: 11.2.3
-  resolution: "postcss-calc@npm:11.2.3"
+"postcss-calc@npm:^11.3.0":
+  version: 11.3.1
+  resolution: "postcss-calc@npm:11.3.1"
   dependencies:
-    "@csstools/css-tokenizer": "npm:^4.0.2"
+    "@csstools/css-tokenizer": "npm:^4.0.3"
   peerDependencies:
-    postcss: ^8.5.29
-  checksum: 10c0/f4ed2d48149fcc09d8ec81985fe066a3216cbfd4727c98e254731baf354b17e3da66d9d7e4c60df21cb99514203b5c4bfc347ffbafdd21a727fd814190c33fdb
+    postcss: ^8.5.35
+  checksum: 10c0/3798fb84260a465ab41214c2f204bab5ccf7592487d34290a28ccfbf3a9f174c2f46d4b9b958b547e1bddd6a4611c8f1e0c81e598f99d9417bbc40213858b0e7
   languageName: node
   linkType: hard
 
@@ -19138,7 +19128,7 @@ __metadata:
     core-js: "npm:3.51.0"
     core-js-compat: "npm:3.51.0"
     crypto-browserify: "npm:3.12.1"
-    cssnano: "npm:9.9.0"
+    cssnano: "npm:10.2.0"
     csv-stringify: "npm:^6.5.1"
     custom-event-polyfill: "npm:1.0.7"
     debounce-promise: "npm:3.1.2"
