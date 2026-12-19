@@ -5369,7 +5369,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@isaacs/nonrecursive-glob-match@npm:^1.1.7":
+"@isaacs/nonrecursive-glob-match@npm:^1.1.8":
   version: 1.1.8
   resolution: "@isaacs/nonrecursive-glob-match@npm:1.1.8"
   checksum: 10c0/23c34b91908ec492cc9f30f2bf64975aabca047d793b619640775d419c7463dbe476ecf5310e9d1a7fc8842c9623510c84899c677254f155e024875869472b7d
@@ -15746,13 +15746,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.16":
-  version: 11.0.16
-  resolution: "minimatch@npm:11.0.16"
+"minimatch@npm:11.0.17":
+  version: 11.0.17
+  resolution: "minimatch@npm:11.0.17"
   dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.7"
+    "@isaacs/nonrecursive-glob-match": "npm:^1.1.8"
     brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/ad05c44c5a26d17336b72fbae1940cff10c0523856d8c10028a3eac068d2e62182aeb1a4898aa786d5c22fcd3e71e6dc983ea60b4fd3a5caf63c9809dec988e7
+  checksum: 10c0/207e4265aa18f6ef53f8bcac8b6b08ea6e22d0c8db48045f6258b29981cd5faa53e21aadd23650832a1ff2ce6e5d698401a3c71a85cf3e0cfa7e727cde08774d
   languageName: node
   linkType: hard
 
