@@ -211,14 +211,14 @@
     "tslib": "^2.8.1",
     "tsx": "^4.20.3",
     "typed-scss-modules": "^8.1.1",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "^8.0.0",
     "vite-bundle-visualizer": "^1.2.1",
     "vite-plugin-node-polyfills": "^0.28.0",
     "vitest": "^5.0.0"
   },
   "resolutions": {
-    "graphql-config/minimatch": "11.0.13",
+    "graphql-config/minimatch": "11.0.16",
     "node-gyp/tar": "8.1.9",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "4.71.1",
