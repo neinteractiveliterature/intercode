@@ -32,7 +32,7 @@
     "test:watch": "vitest watch"
   },
   "dependencies": {
-    "@apollo/client": "4.3.11",
+    "@apollo/client": "4.3.12",
     "@breezehr/currency-codes": "^2.2.1",
     "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.7.1",
@@ -219,7 +219,7 @@
   },
   "resolutions": {
     "graphql-config/minimatch": "11.0.18",
-    "node-gyp/tar": "8.1.9",
+    "node-gyp/tar": "8.1.10",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "4.71.1",
     "serialize-javascript": "7.1.5",
