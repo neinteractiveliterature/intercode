@@ -43,7 +43,7 @@ gem "scheduled_value", "1.4.0"
 gem "civil_service", github: "neinteractiveliterature/civil_service", branch: "no-double-validate"
 
 # File uploading
-gem "aws-sdk-s3", "1.248.2"
+gem "aws-sdk-s3", "1.249.0"
 gem "image_processing", "2.3.1"
 gem "ruby-vips", "2.3.0"
 
@@ -66,8 +66,8 @@ gem "graphql-rails_logger", "1.2.5", groups: %i[development test]
 # Email stuff
 gem "aws-actionmailer-ses", "1.2.0"
 gem "aws-sdk-rails", "5.3.0"
-gem "aws-sdk-ses", "1.118.0"
-gem "aws-sdk-sns", "1.135.0"
+gem "aws-sdk-ses", "1.119.0"
+gem "aws-sdk-sns", "1.136.0"
 
 # Markdown
 gem "redcarpet", "3.6.1"
@@ -77,7 +77,7 @@ gem "phonelib", "0.11.2"
 gem "twilio-ruby", "7.14.1"
 
 # Background workers and scheduling
-gem "aws-sdk-sqs", "1.133.0"
+gem "aws-sdk-sqs", "1.134.0"
 gem "cloudwatch_scheduler", github: "neinteractiveliterature/cloudwatch_scheduler"
 gem "shoryuken", "7.0.4"
 
