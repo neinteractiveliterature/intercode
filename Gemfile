@@ -67,7 +67,7 @@ gem "graphql-rails_logger", "1.2.5", groups: %i[development test]
 gem "aws-actionmailer-ses", "1.2.0"
 gem "aws-sdk-rails", "5.3.0"
 gem "aws-sdk-ses", "1.119.0"
-gem "aws-sdk-sns", "1.136.0"
+gem "aws-sdk-sns", "1.136.1"
 
 # Markdown
 gem "redcarpet", "3.6.1"
