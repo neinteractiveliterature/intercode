@@ -4570,17 +4570,17 @@ __metadata:
   linkType: hard
 
 "@graphql-tools/graphql-file-loader@npm:^9.0.0, @graphql-tools/graphql-file-loader@npm:^9.0.2, @graphql-tools/graphql-file-loader@npm:^9.0.6, @graphql-tools/graphql-file-loader@npm:^9.1.3":
-  version: 9.1.3
-  resolution: "@graphql-tools/graphql-file-loader@npm:9.1.3"
+  version: 9.1.4
+  resolution: "@graphql-tools/graphql-file-loader@npm:9.1.4"
   dependencies:
-    "@graphql-tools/import": "npm:^8.0.10"
-    "@graphql-tools/load-files": "npm:^8.0.10"
-    "@graphql-tools/utils": "npm:^13.2.3"
+    "@graphql-tools/import": "npm:^8.0.11"
+    "@graphql-tools/load-files": "npm:^8.0.11"
+    "@graphql-tools/utils": "npm:^13.2.4"
     tslib: "npm:^2.4.0"
     unixify: "npm:^1.0.0"
   peerDependencies:
     graphql: ^16.0.0 || ^17.0.0
-  checksum: 10c0/cb7c37abe15e147a886b35a60f72876a7065bf23f2c947565581493fc0f7427fb7b056d971ef31f24b36eb6bb20ab7c34a6cc5f03cd38a0762a84fe326ee822d
+  checksum: 10c0/f29e6b81d79aa0c9802df48e80960321826bc07e63d0ca3e66a7878d86590448994856526b1072cc725a632bff6dd107564a342882fd1c452fc3fb3ef0e01679
   languageName: node
   linkType: hard
 
@@ -4613,16 +4613,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@graphql-tools/import@npm:^8.0.10":
-  version: 8.0.10
-  resolution: "@graphql-tools/import@npm:8.0.10"
+"@graphql-tools/import@npm:^8.0.11":
+  version: 8.0.11
+  resolution: "@graphql-tools/import@npm:8.0.11"
   dependencies:
-    "@graphql-tools/utils": "npm:^13.2.3"
+    "@graphql-tools/utils": "npm:^13.2.4"
     resolve-from: "npm:5.0.0"
     tslib: "npm:^2.4.0"
   peerDependencies:
     graphql: ^16.0.0 || ^17.0.0
-  checksum: 10c0/1da7b87a269a94a516daafc9fcf2d1c302ca65c6d51372d92847d55c1d06aa4a9468c1d4d9e27bab7aeeea55e591b6e8bec7e3dcd67b33468e22055a83681f83
+  checksum: 10c0/34141abfc770fed3b75b3d37f24e85f02c2c83b80a9310a6b824a986b65933d145fa39c2cedf0275b6a64af2a27c05536dd7fb75cb88b9c1abb48df7d09d0484
   languageName: node
   linkType: hard
 
@@ -4640,16 +4640,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@graphql-tools/load-files@npm:^8.0.10":
-  version: 8.0.10
-  resolution: "@graphql-tools/load-files@npm:8.0.10"
+"@graphql-tools/load-files@npm:^8.0.10, @graphql-tools/load-files@npm:^8.0.11":
+  version: 8.0.11
+  resolution: "@graphql-tools/load-files@npm:8.0.11"
   dependencies:
-    "@graphql-tools/utils": "npm:^13.2.3"
+    "@graphql-tools/utils": "npm:^13.2.4"
     tslib: "npm:^2.4.0"
     unixify: "npm:^1.0.0"
   peerDependencies:
     graphql: ^16.0.0 || ^17.0.0
-  checksum: 10c0/50d9934c45fba8a682c42ed606e264f0732c9f2576ed8d5f07cfeef1675378f23d7472d33c977bd5b2e85d6c0a3019c3e2ab3394b6f43eccab7d033d7936c1e9
+  checksum: 10c0/d64eb0feacf9d5746eb7be46c480a625a2307ac91891d14ca12d8e20a98cd97d265f437b093bccb8beefecc86884d4aa452a52f7c79acad1f6898be58e8662db
   languageName: node
   linkType: hard
 
@@ -4790,16 +4790,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@graphql-tools/utils@npm:^12.1.0 || ^13.1.3, @graphql-tools/utils@npm:^13.0.2, @graphql-tools/utils@npm:^13.1.1, @graphql-tools/utils@npm:^13.1.3, @graphql-tools/utils@npm:^13.2.1, @graphql-tools/utils@npm:^13.2.2, @graphql-tools/utils@npm:^13.2.3":
-  version: 13.2.3
-  resolution: "@graphql-tools/utils@npm:13.2.3"
+"@graphql-tools/utils@npm:^12.1.0 || ^13.1.3, @graphql-tools/utils@npm:^13.0.2, @graphql-tools/utils@npm:^13.1.1, @graphql-tools/utils@npm:^13.1.3, @graphql-tools/utils@npm:^13.2.1, @graphql-tools/utils@npm:^13.2.2, @graphql-tools/utils@npm:^13.2.3, @graphql-tools/utils@npm:^13.2.4":
+  version: 13.2.4
+  resolution: "@graphql-tools/utils@npm:13.2.4"
   dependencies:
     "@graphql-typed-document-node/core": "npm:^3.2.0"
     "@whatwg-node/promise-helpers": "npm:^2.0.2"
     tslib: "npm:^2.4.0"
   peerDependencies:
     graphql: ^16.0.0 || ^17.0.0
-  checksum: 10c0/49245e09ca0de735daf017b3ac66abe420c86ea0d8686ddf660aa8901a93a0f989622b0a2d34a4a3cf256f6e5aa76ba7b0d064c89bf101af051b047b5d070d23
+  checksum: 10c0/6c01f2dc02f21c5fe9daf13612a1e6fed6c9d6f737b065daeb5cfa39fca33794fc43e594353506bb781516d5f9708b2c999389fbc05c68df1d0771a339f1eef1
   languageName: node
   linkType: hard
 
@@ -7343,44 +7343,48 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-store@npm:^0.11.2":
-  version: 0.11.2
-  resolution: "@tanstack/react-store@npm:0.11.2"
+"@tanstack/react-store@npm:^0.11.4":
+  version: 0.11.4
+  resolution: "@tanstack/react-store@npm:0.11.4"
   dependencies:
-    "@tanstack/store": "npm:0.11.2"
+    "@tanstack/store": "npm:0.11.3"
     use-sync-external-store: "npm:^1.6.0"
   peerDependencies:
+    "@types/react": "*"
     react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/a755aa369c13824709ca5b29355ab7a72ba913d3561786f993412c8c375f36c54b20c0366bd406cf21b363b12e516a251a774ee7140479571b628e895448a93d
+  peerDependenciesMeta:
+    "@types/react":
+      optional: true
+  checksum: 10c0/d2fc2abae241625b78d61ea778894ad045088fe15362fbff0af75be7e13cbb677b05229e21f83c321ed1e32ac0cce9bbfcce8e28f957bda5e46c3bc76e6f8f7e
   languageName: node
   linkType: hard
 
 "@tanstack/react-table@npm:^9.3.1":
-  version: 9.3.1
-  resolution: "@tanstack/react-table@npm:9.3.1"
+  version: 9.3.3
+  resolution: "@tanstack/react-table@npm:9.3.3"
   dependencies:
-    "@tanstack/react-store": "npm:^0.11.2"
-    "@tanstack/table-core": "npm:9.3.1"
+    "@tanstack/react-store": "npm:^0.11.4"
+    "@tanstack/table-core": "npm:9.3.3"
   peerDependencies:
     react: ">=18"
-  checksum: 10c0/f9661605c1aa1308622cb26cd6867bd84c446c1a7586be2248d8aee1637ca918fa31740fdc3147fd08faf9a0409111b2a71c6c48a5cd2d920b97607b91966461
+  checksum: 10c0/6e96dfa4ddc7b37dc2065c452418f9701e05604a57ebf18d8df9282f296e36f7118870114208b101275c1af5f4ec527baff256281e1ac1a4a779e4e4644cb41d
   languageName: node
   linkType: hard
 
-"@tanstack/store@npm:0.11.2, @tanstack/store@npm:^0.11.2":
-  version: 0.11.2
-  resolution: "@tanstack/store@npm:0.11.2"
-  checksum: 10c0/5422149c853c16e642a0ddfb51c2b4a867a11516069d3b9647659212e9762b86d609144de6ac6ec099b0360c3b198d1243f613148d69c1028dee56382f0430cd
+"@tanstack/store@npm:0.11.3, @tanstack/store@npm:^0.11.3":
+  version: 0.11.3
+  resolution: "@tanstack/store@npm:0.11.3"
+  checksum: 10c0/4a3ca3c4e3b4eb93b9683cb154ac8f51fbd18cef5a8e30b1f246bbf8e3a44d8f2918f7e844d5e62a6c814b0a2ef9d4e97abff232f55445a41c618aca371984db
   languageName: node
   linkType: hard
 
-"@tanstack/table-core@npm:9.3.1":
-  version: 9.3.1
-  resolution: "@tanstack/table-core@npm:9.3.1"
+"@tanstack/table-core@npm:9.3.3":
+  version: 9.3.3
+  resolution: "@tanstack/table-core@npm:9.3.3"
   dependencies:
-    "@tanstack/store": "npm:^0.11.2"
-  checksum: 10c0/c3210477e552a046e9e80b8108dd5bad00d7651481ff47a2ffe7d18b0f51d4dcbeaa2e4d05fd8c2af2175ba7d6f730c597d0e791faa0032cea10b1fdc4b747d8
+    "@tanstack/store": "npm:^0.11.3"
+  checksum: 10c0/b54663de2a33e4b82c3cc77e4b56c09fffa25da2631ee3a4a6029b9c6d207e0df614564848c1eb14a94dafc59636bcaca466f0f3483b49543f9f8796d642168e
   languageName: node
   linkType: hard
 
@@ -13337,15 +13341,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:27.2.15":
-  version: 27.2.15
-  resolution: "i18next@npm:27.2.15"
+"i18next@npm:27.2.16":
+  version: 27.2.16
+  resolution: "i18next@npm:27.2.16"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/07ec909db84b1d38efab0e8f7f744c0f128b2d74830dc03bb9670ac4985802451b1c65cefd9dd40b58ddfdb0e1e2fffe39e3049f279a84ac72a34b57a52c5397
+  checksum: 10c0/7028b5cef87ddd8e6c28287706f375a2119d146c3e7a9ab645b0716b89dec29ca82febefdd74e1c163e79b0eec6f99a7e2a3f20b458e4ad3805446080d223c47
   languageName: node
   linkType: hard
 
@@ -14436,9 +14440,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"lint-staged@npm:17.7.0":
-  version: 17.7.0
-  resolution: "lint-staged@npm:17.7.0"
+"lint-staged@npm:17.7.1":
+  version: 17.7.1
+  resolution: "lint-staged@npm:17.7.1"
   dependencies:
     picomatch: "npm:^4.0.7"
     string-argv: "npm:^0.4.0"
@@ -14449,7 +14453,7 @@ __metadata:
       optional: true
   bin:
     lint-staged: bin/lint-staged.js
-  checksum: 10c0/dec222c7de410e3c5c365e95f2697406368a08184251cee59ba28ac9f0b7d52e35391a3083425f141da8402e85f3d12084cc4e0986a989545b84bc6c2f2c9434
+  checksum: 10c0/a4bfb09642cdd77e2e3938fefc2664a94bb326887b158426fbc00dd5ec482257bd448e838ef5682c294b3aa40af021be90fdaa362df3053d85ef5e5c5944f377
   languageName: node
   linkType: hard
 
@@ -19156,14 +19160,14 @@ __metadata:
     history: "npm:5.3.0"
     html-to-react: "npm:1.7.0"
     husky: "npm:9.1.7"
-    i18next: "npm:27.2.15"
+    i18next: "npm:27.2.16"
     i18next-chained-backend: "npm:^5.0.0"
     i18next-intervalplural-postprocessor: "npm:3.0.0"
     i18next-localstorage-backend: "npm:^4.2.0"
     isbot: "npm:^5"
     js-search: "npm:2.0.1"
     jsdom: "npm:^31.0.0"
-    lint-staged: "npm:17.7.0"
+    lint-staged: "npm:17.7.1"
     lodash: "npm:4.18.1"
     luxon: "npm:3.7.2"
     md5: "npm:2.3.0"
