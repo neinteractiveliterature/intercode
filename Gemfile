@@ -128,7 +128,7 @@ group :development do
   gem "annotaterb", "4.26.0"
 
   # Debugging
-  gem "debug", "1.13.1"
+  gem "debug", "1.13.2"
 
   # Linting
   gem "prettier", "4.0.4"
