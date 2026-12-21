@@ -256,6 +256,12 @@ class AutoscaleServersServiceTest < ActiveSupport::TestCase
       adapter.verify
     end
 
+    it "succeeds without doing anything when there is no hosting adapter" do
+      result = HostingServiceAdapters.stub(:find_adapter, nil) { Service.new.call }
+
+      assert result.success?
+    end
+
     it "skips the run without calling the adapter when another run holds the lock" do
       # (advisory locks are re-entrant within one connection, so simulate another session holding it)
       result =
