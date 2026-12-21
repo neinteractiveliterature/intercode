@@ -18116,9 +18116,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:18.0.3":
-  version: 18.0.3
-  resolution: "react-i18next@npm:18.0.3"
+"react-i18next@npm:18.0.4":
+  version: 18.0.4
+  resolution: "react-i18next@npm:18.0.4"
   dependencies:
     html-parse-stringify: "npm:^4.0.1"
   peerDependencies:
@@ -18131,7 +18131,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/69814ea0554b1aff2ef4fb105e965d9e81cfec069394bd0925004f0efbb746e498eb65988a741f9fff628ab0a9ca0c39969607837ed4370d640a51a84c34ce93
+  checksum: 10c0/e5064b41c3408be46c83844832900646b73bc2230ac09ce282f8f98cf9120f0687f2e37d43de3fbd342b37fea577ac93360281b38e8b952528a580e7f3b491ae
   languageName: node
   linkType: hard
 
@@ -19190,7 +19190,7 @@ __metadata:
     react-cookie-consent: "npm:10.0.2"
     react-dom: "npm:19.3.1"
     react-html-id: "npm:0.1.5"
-    react-i18next: "npm:18.0.3"
+    react-i18next: "npm:18.0.4"
     react-intersection-observer: "npm:11.0.1"
     react-onclickoutside: "npm:6.13.2"
     react-router: "npm:8.5.5"
