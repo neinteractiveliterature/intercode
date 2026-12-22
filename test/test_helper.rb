@@ -55,6 +55,11 @@ require "capybara/minitest"
 
 DatabaseCleaner.strategy = :truncation
 
+# cloudflare-rails fetches Cloudflare's address ranges on first use; tests use the copy bundled with the gem instead
+CloudflareRails::Importer.define_singleton_method(:cloudflare_ips) do |**|
+  CloudflareRails::FallbackIps::IPS_V4 + CloudflareRails::FallbackIps::IPS_V6
+end
+
 class ActiveSupport::TestCase
   include FactoryBot::Syntax::Methods
   include ActionMailer::TestCase::ClearTestDeliveries
