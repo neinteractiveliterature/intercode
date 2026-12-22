@@ -182,3 +182,6 @@ gem "openssl", "4.1.0"
 gem "readline", "0.0.4"
 
 gem "pg-aws_rds_iam", "0.8.0"
+
+# Makes request.ip and request.remote_ip the visitor's address for requests proxied through Cloudflare
+gem "cloudflare-rails", "~> 8.1"
