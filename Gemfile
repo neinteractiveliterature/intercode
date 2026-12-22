@@ -90,7 +90,7 @@ gem "lograge", "0.16.0"
 
 # Miscellany
 gem "browser", "6.2.0"
-gem "csv", "3.3.7"
+gem "csv", "3.3.8"
 gem "domain_prefix", "1.0.20241203"
 gem "faraday", "2.16.0"
 gem "icalendar", "2.14.0"
