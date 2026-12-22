@@ -100,67 +100,51 @@ jobs:
       contents: read
     concurrency:
       group: ecs-release
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       CLUSTER: neil-production
-      WEB_SERVICE: intercode_production_web
-      WORKER_SERVICE: intercode_production_shoryuken
+      IMAGE: ghcr.io/neinteractiveliterature/intercode:${{ github.event.release.name }}
     steps:
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ vars.ECS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
-      # Off while Fly's release_command (fly.toml) runs the same task against the same database. Set
-      # ECS_RUN_RELEASE_TASK to true when fly-release goes away.
-      - name: Run release:perform as a one-off task
-        if: vars.ECS_RUN_RELEASE_TASK == 'true'
-        run: |
-          task_definition=$(aws ecs describe-services --cluster "$CLUSTER" --services "$WEB_SERVICE" \
-            --query 'services[0].taskDefinition' --output text)
-          result=$(aws ecs run-task --cluster "$CLUSTER" --task-definition "$task_definition" --output json \
-            --overrides '{"containerOverrides":[{"name":"web","command":["bundle","exec","rails","release:perform"]}]}')
-          task=$(echo "$result" | jq -r '.tasks[0].taskArn // empty')
-          if [ -z "$task" ]; then
-            echo "The task did not start: $(echo "$result" | jq -c .failures)" >&2
-            exit 1
-          fi
-          echo "Waiting for $task (its output is in the /ecs/intercode_production log group)"
-          aws ecs wait tasks-stopped --cluster "$CLUSTER" --tasks "$task"
-          stopped=$(aws ecs describe-tasks --cluster "$CLUSTER" --tasks "$task" --query 'tasks[0]' --output json)
-          if [ "$(echo "$stopped" | jq -r '.containers[0].exitCode')" != "0" ]; then
-            echo "release:perform failed: $(echo "$stopped" | jq -c '{stoppedReason, containers: [.containers[] | {exitCode, reason}]}')" >&2
-            exit 1
-          fi
-      # "aws ecs wait services-stable" also succeeds after the circuit breaker has rolled a failed deployment back, so
-      # watch the rollout state of the deployments started here instead.
-      - name: Redeploy the services and wait for the rollout
-        run: |
-          deploy() {
-            aws ecs update-service --cluster "$CLUSTER" --service "$1" --force-new-deployment \
-              --query "service.deployments[?status=='PRIMARY'] | [0].id" --output text
-          }
-
-          wait_for_rollout() {
-            for _ in $(seq 1 80); do
-              state=$(aws ecs describe-services --cluster "$CLUSTER" --services "$1" \
-                --query "services[0].deployments[?id=='$2'] | [0].rolloutState" --output text)
-              case "$state" in
-                COMPLETED) echo "$1 deployed"; return 0 ;;
-                IN_PROGRESS) sleep 15 ;;
-                *) echo "$1 deployment $2 failed or was replaced (rollout state: $state)" >&2; return 1 ;;
-              esac
-            done
-            echo "Timed out waiting for $1 to deploy" >&2
-            return 1
-          }
-
-          web_deployment=$(deploy "$WEB_SERVICE")
-          worker_deployment=$(deploy "$WORKER_SERVICE")
-
-          status=0
-          wait_for_rollout "$WEB_SERVICE" "$web_deployment" || status=1
-          wait_for_rollout "$WORKER_SERVICE" "$worker_deployment" || status=1
-          exit $status
+      # Each release registers a new revision of the latest task definition (which Terraform creates) with this
+      # release's image
+      - name: Render the web task definition
+        id: web
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition-family: intercode_production_web
+          container-name: web
+          image: ${{ env.IMAGE }}
+      # The release:perform task is off while Fly's release_command (fly.toml) runs it against the same database. Set
+      # ECS_RUN_RELEASE_TASK to true when fly-release goes away. It runs before the service is updated.
+      - name: Deploy the web service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          cluster: ${{ env.CLUSTER }}
+          service: intercode_production_web
+          task-definition: ${{ steps.web.outputs.task-definition }}
+          wait-for-service-stability: true
+          run-task: ${{ vars.ECS_RUN_RELEASE_TASK == 'true' }}
+          run-task-capacity-provider-strategy: '[{"capacityProvider":"neil-production-ec2","weight":1}]'
+          run-task-container-overrides: '[{"name":"web","command":["bundle","exec","rails","release:perform"]}]'
+          wait-for-task-stopped: true
+      - name: Render the worker task definition
+        id: worker
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition-family: intercode_production_shoryuken
+          container-name: shoryuken
+          image: ${{ env.IMAGE }}
+      - name: Deploy the worker service
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          cluster: ${{ env.CLUSTER }}
+          service: intercode_production_shoryuken
+          task-definition: ${{ steps.worker.outputs.task-definition }}
+          wait-for-service-stability: true
   notify-slack:
     runs-on: ubuntu-latest
     needs:
