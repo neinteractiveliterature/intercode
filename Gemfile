@@ -65,6 +65,7 @@ gem "graphql-rails_logger", "1.2.5", groups: %i[development test]
 
 # Email stuff
 gem "aws-actionmailer-ses", "1.2.0"
+gem "aws-sdk-ecs", "1.265.0"
 gem "aws-sdk-rails", "5.3.0"
 gem "aws-sdk-ses", "1.119.0"
 gem "aws-sdk-sns", "1.136.1"

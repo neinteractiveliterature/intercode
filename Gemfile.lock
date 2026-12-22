@@ -150,6 +150,9 @@ GEM
       jmespath (~> 1, >= 1.6.1)
       logger
       rexml (~> 3.4, >= 3.4.2)
+    aws-sdk-ecs (1.265.0)
+      aws-sdk-core (~> 3, >= 3.277.0)
+      aws-sigv4 (~> 1.5)
     aws-sdk-kms (1.148.0)
       aws-sdk-core (~> 3, >= 3.277.0)
       aws-sigv4 (~> 1.5)
@@ -664,6 +667,7 @@ DEPENDENCIES
   annotaterb (= 4.26.0)
   apollo_upload_server (= 2.1.8)
   aws-actionmailer-ses (= 1.2.0)
+  aws-sdk-ecs (= 1.265.0)
   aws-sdk-rails (= 5.3.0)
   aws-sdk-s3 (= 1.249.0)
   aws-sdk-ses (= 1.119.0)

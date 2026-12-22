@@ -134,7 +134,7 @@ class AutoscaleServersService < CivilService::Service
   # Skip rather than wait if another run is in progress: this task can be delivered to more than one worker (and SQS
   # delivers at least once), and the next scheduled run re-evaluates from scratch anyway
   def inner_call
-    # Where capacity is managed outside the app (e.g. ECS), there's no hosting adapter and nothing for us to scale
+    # Where capacity is managed outside the app, there's no hosting adapter and nothing for us to scale
     return success unless adapter
 
     lock_result =
