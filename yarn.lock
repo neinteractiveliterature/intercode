@@ -1871,15 +1871,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@codemirror/view@npm:6.44.3, @codemirror/view@npm:^6.0.0, @codemirror/view@npm:^6.17.0, @codemirror/view@npm:^6.23.0, @codemirror/view@npm:^6.27.0, @codemirror/view@npm:^6.36.3, @codemirror/view@npm:^6.42.0":
-  version: 6.44.3
-  resolution: "@codemirror/view@npm:6.44.3"
+"@codemirror/view@npm:6.44.4, @codemirror/view@npm:^6.0.0, @codemirror/view@npm:^6.17.0, @codemirror/view@npm:^6.23.0, @codemirror/view@npm:^6.27.0, @codemirror/view@npm:^6.36.3, @codemirror/view@npm:^6.42.0":
+  version: 6.44.4
+  resolution: "@codemirror/view@npm:6.44.4"
   dependencies:
     "@codemirror/state": "npm:^6.7.0"
     crelt: "npm:^1.0.6"
     style-mod: "npm:^4.1.0"
     w3c-keyname: "npm:^2.2.4"
-  checksum: 10c0/e34c52cd7113cfac531b901a77d341701048a1f03d01f28b4172b84be69f8c80ec6b00427fbd4b62eccaca5c6524bb2957465195fd6eb9e08df02a5fe49cbd59
+  checksum: 10c0/f611b340d76f776e04e893f5d75a4767fae4fe9530ab6ac181143a8568243a39c5916f6142cb8e896fbb50861c922c0f2ad1681ff35124b0e55d93c1cb9a7c58
   languageName: node
   linkType: hard
 
@@ -7361,14 +7361,14 @@ __metadata:
   linkType: hard
 
 "@tanstack/react-table@npm:^9.3.1":
-  version: 9.3.5
-  resolution: "@tanstack/react-table@npm:9.3.5"
+  version: 9.3.6
+  resolution: "@tanstack/react-table@npm:9.3.6"
   dependencies:
     "@tanstack/react-store": "npm:^0.11.4"
-    "@tanstack/table-core": "npm:9.3.5"
+    "@tanstack/table-core": "npm:9.3.6"
   peerDependencies:
     react: ">=18"
-  checksum: 10c0/c8e1a243734aca8f52939193619e612c57d5501cd3f7fc2e23953e18e2e314e61aa5b457fa163ccaffb4ec9260d5dd488e1dccd628aec89345751ee01ad3fbb3
+  checksum: 10c0/1553d63ab786948c775f7c51c6dfdaa0528df6073673b6f000625ead19140a8d3d95757f73850fcc5b45402dd0374af87a5cb04ee77f9ebfa0717570d7e94e5d
   languageName: node
   linkType: hard
 
@@ -7379,12 +7379,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/table-core@npm:9.3.5":
-  version: 9.3.5
-  resolution: "@tanstack/table-core@npm:9.3.5"
+"@tanstack/table-core@npm:9.3.6":
+  version: 9.3.6
+  resolution: "@tanstack/table-core@npm:9.3.6"
   dependencies:
     "@tanstack/store": "npm:^0.11.3"
-  checksum: 10c0/808126c77fbb9b2bce319f8e841d54b7ce14b5935c7c4b17333ff25719e33273b8285ceb3887b890b2a0606a54fb68bd34d62aecaabf924dd3c5e9afe2752a6d
+  checksum: 10c0/367d5271ce43a5cf9b66766fcc569e30b5b51c4046b698819f5ef6517e89b7ec226c71413dfba55128e96332287a632a52e5030d06c646cf1975990d995b10ab
   languageName: node
   linkType: hard
 
@@ -19050,7 +19050,7 @@ __metadata:
     "@codemirror/language": "npm:6.13.1"
     "@codemirror/lint": "npm:^6.9.6"
     "@codemirror/state": "npm:6.7.6"
-    "@codemirror/view": "npm:6.44.3"
+    "@codemirror/view": "npm:6.44.4"
     "@dnd-kit/core": "npm:6.3.1"
     "@dnd-kit/sortable": "npm:10.0.0"
     "@dnd-kit/utilities": "npm:3.2.2"
@@ -19486,10 +19486,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"serialize-javascript@npm:7.1.5":
-  version: 7.1.5
-  resolution: "serialize-javascript@npm:7.1.5"
-  checksum: 10c0/04ece616266a01044a2c1c006fafa70670b2ae8c18aff73226d21fe0c56b72c259db11bce580c29acf60ebc07d823ab685e5b7f3b0845b0330c604cdf92eae1a
+"serialize-javascript@npm:7.1.6":
+  version: 7.1.6
+  resolution: "serialize-javascript@npm:7.1.6"
+  checksum: 10c0/11c060600923183826d3210f1d658ee3c86a0a3c780a1169d7e6ec122deaad18c4ac1e5e20fe19983e05997f0499cd0fdb6d945ad48287eb69a3cc409d2340c8
   languageName: node
   linkType: hard
 
