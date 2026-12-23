@@ -19,7 +19,7 @@ Intercode 2 was a ground-up rewrite of Intercode, making it more robust, more fl
 - **Frontend**: React and Apollo-based single-page JavaScript app
 - **Database engine**: PostgreSQL
 - **Background queue system**: Amazon SQS + Shoryuken (this might change in the future)
-- **Production infrastructure**: For [New England Interactive Literature](http://interactiveliterature.org)'s installation of Intercode, we're hosting it on AWS: Docker containers on [Amazon ECS](https://aws.amazon.com/ecs/), behind an Application Load Balancer. The Terraform for it is in [neil-terraform](https://github.com/neinteractiveliterature/neil-terraform).
+- **Production infrastructure**: For [New England Interactive Literature](http://interactiveliterature.org)'s installation of Intercode, we're hosting it on [Amazon ECS](https://aws.amazon.com/ecs/).
 
 ## Getting Started with Developing Intercode
 
