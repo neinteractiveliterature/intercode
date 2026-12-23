@@ -148,7 +148,7 @@
     "require-from-string": "2.0.2",
     "rollbar": "^4.0.0",
     "rxjs": "^7.8.2",
-    "sass": "1.109.0",
+    "sass": "2.3.0",
     "source-map-support": "0.5.21",
     "stream-browserify": "3.0.0",
     "tiny-invariant": "^1.3.3",
