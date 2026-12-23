@@ -34,13 +34,13 @@ jobs:
     with:
       sha: ${{ github.sha }}
       phase: hashed
-  # Nothing refers to the hashed files until the entry files do, so they are uploaded alongside the Fly deploy. The entry
+  # Nothing refers to the hashed files until the entry files do, so they are uploaded alongside the deploy. The entry
   # files, which make the new frontend live, wait until the new backend is serving.
   assets-bucket-release-publish:
     if: vars.ASSETS_BUCKET != ''
     needs:
       - assets-bucket-release-hashed
-      - fly-release
+      - ecs-release
     permissions:
       id-token: write
       contents: read
@@ -67,7 +67,7 @@ jobs:
     if: vars.FRAMEWORK_SHELL_BUCKET != ''
     needs:
       - framework-shell-release-hashed
-      - fly-release
+      - ecs-release
     permissions:
       id-token: write
       contents: read
@@ -76,25 +76,13 @@ jobs:
     with:
       sha: ${{ github.sha }}
       phase: publish
-  fly-release:
-    runs-on: ubuntu-latest
-    needs:
-      - docker-release
-    steps:
-      - uses: actions/checkout@v7
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: flyctl deploy --remote-only -a intercode
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-  # Deploys to the ECS services that run beside the Fly app (intercode_ecs.tf in neil-terraform). Their task definitions
-  # name the :latest image, so forcing a new deployment is what picks up this release. Skipped unless
+  # Deploys to the ECS services that serve production (intercode_ecs.tf in neil-terraform). Skipped unless
   # ECS_DEPLOY_ROLE_ARN is set. The role only trusts tag refs.
   ecs-release:
     if: vars.ECS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-latest
-    # Fly's release_command has migrated the shared database by the time this starts
     needs:
-      - fly-release
+      - docker-release
     permissions:
       id-token: write
       contents: read
@@ -118,8 +106,8 @@ jobs:
           task-definition-family: intercode_production_web
           container-name: web
           image: ${{ env.IMAGE }}
-      # The release:perform task is off while Fly's release_command (fly.toml) runs it against the same database. Set
-      # ECS_RUN_RELEASE_TASK to true when fly-release goes away. It runs before the service is updated.
+      # ECS_RUN_RELEASE_TASK turns on the release:perform task (database migrations and so on), which runs before the
+      # service is updated
       - name: Deploy the web service
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
@@ -145,10 +133,21 @@ jobs:
           service: intercode_production_shoryuken
           task-definition: ${{ steps.worker.outputs.task-definition }}
           wait-for-service-stability: true
+  # Updates the Fly app, which still serves a few hosts. It waits for ECS, whose release task migrates the shared database.
+  fly-release:
+    runs-on: ubuntu-latest
+    needs:
+      - ecs-release
+    steps:
+      - uses: actions/checkout@v7
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only -a intercode
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
   notify-slack:
     runs-on: ubuntu-latest
     needs:
-      - fly-release
+      - ecs-release
     steps:
       - name: Format release notes for Slack
         id: format-release-notes

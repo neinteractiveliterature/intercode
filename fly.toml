@@ -12,7 +12,6 @@ console_command = "/usr/src/intercode/bin/entrypoint.sh /bin/bash"
 image = "ghcr.io/neinteractiveliterature/intercode:latest"
 
 [deploy]
-release_command = "bundle exec rails release:perform"
 strategy = "bluegreen"
 
 [env]
@@ -29,8 +28,9 @@ RAILS_SERVE_STATIC_FILES = "enabled"
 RUBY_YJIT_ENABLE = "1"
 WEB_CONCURRENCY = "0"
 
+# Production runs on AWS (ECS), which also runs the background workers, the autoscaler and the release task. This app
+# only serves web requests for the hosts that still point at Fly.
 [processes]
-shoryuken = "bundle exec shoryuken --rails -C config/shoryuken.yml"
 web = "bundle exec bin/rails server -p 3000 -b 0.0.0.0"
 
 [http_service]
@@ -52,9 +52,3 @@ cpu_kind = "shared"
 cpus = 1
 memory_mb = 1024
 processes = ["web"]
-
-[[vm]]
-cpu_kind = "shared"
-cpus = 1
-memory_mb = 1024
-processes = ["shoryuken"]
