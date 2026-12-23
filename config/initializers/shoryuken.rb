@@ -1,4 +1,7 @@
 # frozen_string_literal: true
+# Initializers run before lib/ can be autoloaded
+require Rails.root.join("lib/intercode/shoryuken_heartbeat").to_s
+
 # Adapted from https://github.com/liefery-it-legacy/loggery-gem
 class ShoryukenJSONLogging
   class << self
@@ -87,6 +90,11 @@ Shoryuken.configure_server do |config|
   Shoryuken.sqs_client_receive_message_opts[:mailers] = { wait_time_seconds: 20 }
   Shoryuken.sqs_client_receive_message_opts[:ahoy] = { wait_time_seconds: 20 }
   Shoryuken.sqs_client_receive_message_opts[:cloudwatch_scheduler] = { wait_time_seconds: 20 }
+
+  # For the worker's container health check
+  heartbeat = Intercode::ShoryukenHeartbeat.new
+  config.on(:startup) { heartbeat.start(Shoryuken.ungrouped_queues) }
+  config.on(:dispatch) { |options| heartbeat.beat(options[:queue_name]) }
 
   config.server_middleware do |chain|
     chain.add ShoryukenJSONLogging if ENV["JSON_LOGGING"]
