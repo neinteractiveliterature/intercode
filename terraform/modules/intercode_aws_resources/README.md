@@ -6,6 +6,7 @@ Provisions the core AWS resources the Intercode app needs to run:
 - **S3 bucket** — for uploaded CMS content and product images
 - **IAM user + group + policy** — grants the app access to SQS, S3, SES, and optionally SNS/KMS
 - **CloudWatch alarm** — fires when the oldest message in any non-DLQ queue exceeds 10 minutes
+- **CloudWatch alarm** — fires when there are any messages in the dead letter queue
 
 Email receiving is handled separately; wire in an email module's outputs via
 the optional `inbox_bucket_arn`, `inbox_sns_topic_arn`, and `kms_key_arn`
