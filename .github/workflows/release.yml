@@ -107,18 +107,20 @@ jobs:
           container-name: web
           image: ${{ env.IMAGE }}
       # ECS_RUN_RELEASE_TASK turns on the release:perform task (database migrations and so on), which runs before the
-      # service is updated
+      # service is updated. Neither deploy step waits for its service, so that the web and worker services roll out at
+      # the same time; the last step waits for both.
       - name: Deploy the web service
+        id: deploy-web
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           cluster: ${{ env.CLUSTER }}
           service: intercode_production_web
           task-definition: ${{ steps.web.outputs.task-definition }}
-          wait-for-service-stability: true
           run-task: ${{ vars.ECS_RUN_RELEASE_TASK == 'true' }}
           run-task-capacity-provider-strategy: '[{"capacityProvider":"neil-production-ec2","weight":1}]'
           run-task-container-overrides: '[{"name":"web","command":["bundle","exec","rails","release:perform"]}]'
           wait-for-task-stopped: true
+          wait-max-delay-seconds: 15
       - name: Render the worker task definition
         id: worker
         uses: aws-actions/amazon-ecs-render-task-definition@v1
@@ -127,12 +129,31 @@ jobs:
           container-name: shoryuken
           image: ${{ env.IMAGE }}
       - name: Deploy the worker service
+        id: deploy-worker
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
         with:
           cluster: ${{ env.CLUSTER }}
           service: intercode_production_shoryuken
           task-definition: ${{ steps.worker.outputs.task-definition }}
-          wait-for-service-stability: true
+      # The waiter checks every 15 seconds. A deployment that the circuit breaker rolled back ends up stable too, so check
+      # that each service is on the task definition this release registered.
+      - name: Wait for both services
+        env:
+          WEB_TASK_DEFINITION: ${{ steps.deploy-web.outputs.task-definition-arn }}
+          WORKER_TASK_DEFINITION: ${{ steps.deploy-worker.outputs.task-definition-arn }}
+        run: |
+          aws ecs wait services-stable --cluster "$CLUSTER" \
+            --services intercode_production_web intercode_production_shoryuken
+          check() {
+            actual=$(aws ecs describe-services --cluster "$CLUSTER" --services "$1" \
+              --query 'services[0].taskDefinition' --output text)
+            if [ "$actual" != "$2" ]; then
+              echo "::error::$1 is running $actual, not $2; the deployment was rolled back"
+              return 1
+            fi
+          }
+          check intercode_production_web "$WEB_TASK_DEFINITION"
+          check intercode_production_shoryuken "$WORKER_TASK_DEFINITION"
   # Updates the Fly app, which still serves a few hosts. It waits for ECS, whose release task migrates the shared database.
   fly-release:
     runs-on: ubuntu-latest
