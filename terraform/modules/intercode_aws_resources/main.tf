@@ -91,6 +91,24 @@ resource "aws_cloudwatch_metric_alarm" "queue_backup" {
   }
 }
 
+# Jobs land here after a single failed attempt unless they retry themselves, and SQS discards them after a few days
+resource "aws_cloudwatch_metric_alarm" "dead_letter" {
+  alarm_name          = "${var.name} dead letter queue"
+  alarm_description   = "There are failed jobs in the ${aws_sqs_queue.dead_letter.name} SQS queue."
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = aws_sqs_queue.dead_letter.name }
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 0
+  # SQS stops publishing metrics for a queue that has been idle for a while
+  treat_missing_data = "notBreaching"
+
+  alarm_actions = [aws_sns_topic.alarms.arn]
+}
+
 # ---------------------------------------------------------------------------
 # S3 bucket for uploaded CMS content and product images
 # ---------------------------------------------------------------------------
