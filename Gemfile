@@ -150,7 +150,7 @@ group :development do
   gem "dead_end", "4.0.0"
 
   # Type profiling for IDEs
-  gem "typeprof", "0.33.2"
+  gem "typeprof", "0.33.3"
 end
 
 group :development, :test do
