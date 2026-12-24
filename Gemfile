@@ -12,7 +12,7 @@ gem "benchmark", "0.5.0"
 gem "prettyprint", github: "ruby/prettyprint", tag: "v0.2.1"
 
 gem "pg", "1.7.1"
-gem "puma", "8.2.0"
+gem "puma", "8.2.1"
 
 
 gem "dotenv-rails", "3.2.0", require: "dotenv/load"
@@ -105,7 +105,7 @@ gem "oj", "3.17.8"
 gem "rollbar", "3.8.0"
 
 # Reduces boot times through caching; required in config/boot.rb
-gem "bootsnap", "1.27.0", require: false
+gem "bootsnap", "1.27.1", require: false
 
 group :development do
   gem "rack-mini-profiler", "5.0.2", require: false
