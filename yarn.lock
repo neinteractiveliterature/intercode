@@ -1871,15 +1871,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@codemirror/view@npm:6.44.4, @codemirror/view@npm:^6.0.0, @codemirror/view@npm:^6.17.0, @codemirror/view@npm:^6.23.0, @codemirror/view@npm:^6.27.0, @codemirror/view@npm:^6.36.3, @codemirror/view@npm:^6.42.0":
-  version: 6.44.4
-  resolution: "@codemirror/view@npm:6.44.4"
+"@codemirror/view@npm:6.44.5, @codemirror/view@npm:^6.0.0, @codemirror/view@npm:^6.17.0, @codemirror/view@npm:^6.23.0, @codemirror/view@npm:^6.27.0, @codemirror/view@npm:^6.36.3, @codemirror/view@npm:^6.42.0":
+  version: 6.44.5
+  resolution: "@codemirror/view@npm:6.44.5"
   dependencies:
     "@codemirror/state": "npm:^6.7.0"
     crelt: "npm:^1.0.6"
     style-mod: "npm:^4.1.0"
     w3c-keyname: "npm:^2.2.4"
-  checksum: 10c0/f611b340d76f776e04e893f5d75a4767fae4fe9530ab6ac181143a8568243a39c5916f6142cb8e896fbb50861c922c0f2ad1681ff35124b0e55d93c1cb9a7c58
+  checksum: 10c0/57fb8c50f9e0b7b527ef2affdb8550888cc55e6bc28d8ccc8c9b00c09ca3573fb2d70f47a4cc144cef641b8eb80fd44400937d0d306f93ae9ea0043af7fec461
   languageName: node
   linkType: hard
 
@@ -19050,7 +19050,7 @@ __metadata:
     "@codemirror/language": "npm:6.13.1"
     "@codemirror/lint": "npm:^6.9.6"
     "@codemirror/state": "npm:6.7.6"
-    "@codemirror/view": "npm:6.44.4"
+    "@codemirror/view": "npm:6.44.5"
     "@dnd-kit/core": "npm:6.3.1"
     "@dnd-kit/sortable": "npm:10.0.0"
     "@dnd-kit/utilities": "npm:3.2.2"
@@ -19214,7 +19214,7 @@ __metadata:
     tsx: "npm:^4.20.3"
     typed-scss-modules: "npm:^8.1.1"
     typescript: "npm:7.1.2"
-    tzdata: "npm:1.0.54"
+    tzdata: "npm:1.0.56"
     uuid: "npm:14.0.3"
     vite: "npm:^8.0.0"
     vite-bundle-visualizer: "npm:^1.2.1"
@@ -20940,10 +20940,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tzdata@npm:1.0.54":
-  version: 1.0.54
-  resolution: "tzdata@npm:1.0.54"
-  checksum: 10c0/b6c4ca86b65ce3a7fd2fc84c44986b78b0539fabc61a2b48cdacd488001816754818b59eacb8462c58e019d905654beacd74ab5e4962524772c1215f14374763
+"tzdata@npm:1.0.56":
+  version: 1.0.56
+  resolution: "tzdata@npm:1.0.56"
+  checksum: 10c0/9ea0bd64d02092de2c8ffc836fb50248b0d295ee51bed4930e2130e2609d9d14988674a433267e47f348d86db6198f5ba7bc0625fed9a34d90bd162aab23b333
   languageName: node
   linkType: hard
 
