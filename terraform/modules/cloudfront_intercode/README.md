@@ -105,7 +105,7 @@ distribution's ARN in `cloudfront_distribution_arns`. Otherwise S3 answers with 
 
 Releases upload the build with the `framework-shell-release-hashed` and `framework-shell-release-publish` jobs in
 `.github/workflows/release.yml`, which run `script/uploadFrameworkAssets.sh` in two phases: the hashed files with a long
-`Cache-Control` alongside the Fly deploy, then, once `fly-release` has finished, `index.html` with
+`Cache-Control` alongside the ECS deploy, then, once `ecs-release` has finished, `index.html` with
 `max-age=60` (keep that in step with `static_shell_ttl`) and `stale-while-revalidate=300`, and finally the files that
 release dropped are marked obsolete.
 
