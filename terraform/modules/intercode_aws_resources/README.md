@@ -84,7 +84,8 @@ deployments don't change.
 
 - **Provided by the platform or the build:** `FLY_APP_NAME`, `FLY_PRIVATE_IP`, `FLY_PROCESS_GROUP`, `PORT`, `PUMA_BIND`,
   `PIDFILE`, `BUNDLE_GEMFILE`, `REVISION`, `RAILS_ENV`.
-- **Process shape, set in `fly.toml` because it depends on the VM size:** `RAILS_MAX_THREADS`, `RAILS_MIN_THREADS`,
+- **Process shape, set where the processes are defined (such as an ECS task
+  definition) because it depends on the machine size:** `RAILS_MAX_THREADS`, `RAILS_MIN_THREADS`,
   `WEB_CONCURRENCY`, `RUBY_GC_AUTO_COMPACT`, `JSON_LOGGING`, `RAILS_LOG_TO_STDOUT`, `RAILS_SERVE_STATIC_FILES`.
 - **Derived from other settings:** `AWS_S3_REGION` (the app defaults to `us-east-1`, where the uploads bucket is) and
   `AWS_EMAIL_RECEIVING_REGION` (defaults to `AWS_REGION`).
