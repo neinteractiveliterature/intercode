@@ -44,7 +44,7 @@ gem "civil_service", github: "neinteractiveliterature/civil_service", branch: "n
 
 # File uploading
 gem "aws-sdk-s3", "1.250.0"
-gem "image_processing", "2.3.1"
+gem "image_processing", "2.3.2"
 gem "ruby-vips", "2.3.0"
 
 # Filthy lucre

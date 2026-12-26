@@ -330,7 +330,7 @@ GEM
       ice_cube (~> 0.16)
       logger
     ice_cube (0.17.0)
-    image_processing (2.3.1)
+    image_processing (2.3.2)
     io-console (0.9.6)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -707,7 +707,7 @@ DEPENDENCIES
   graphql-rails_logger (= 1.2.5)
   holidays (= 11.9.1)
   icalendar (= 2.14.0)
-  image_processing (= 2.3.1)
+  image_processing (= 2.3.2)
   liquid (= 5.14.1)
   listen (= 3.10.1)
   lograge (= 0.16.0)
