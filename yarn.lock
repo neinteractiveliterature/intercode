@@ -13341,15 +13341,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next@npm:27.2.16":
-  version: 27.2.16
-  resolution: "i18next@npm:27.2.16"
+"i18next@npm:27.2.17":
+  version: 27.2.17
+  resolution: "i18next@npm:27.2.17"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10c0/7028b5cef87ddd8e6c28287706f375a2119d146c3e7a9ab645b0716b89dec29ca82febefdd74e1c163e79b0eec6f99a7e2a3f20b458e4ad3805446080d223c47
+  checksum: 10c0/dca94c982011c1c29dfe9a325ad82e236761c9020cb0d45896aa011b94f4440e60d57a85273b458dc1fe97ba4284d907454d22a073a4e42f2da4c7c5eacba537
   languageName: node
   linkType: hard
 
@@ -18120,9 +18120,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-i18next@npm:18.0.4":
-  version: 18.0.4
-  resolution: "react-i18next@npm:18.0.4"
+"react-i18next@npm:18.0.5":
+  version: 18.0.5
+  resolution: "react-i18next@npm:18.0.5"
   dependencies:
     html-parse-stringify: "npm:^4.0.1"
   peerDependencies:
@@ -18135,7 +18135,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/e5064b41c3408be46c83844832900646b73bc2230ac09ce282f8f98cf9120f0687f2e37d43de3fbd342b37fea577ac93360281b38e8b952528a580e7f3b491ae
+  checksum: 10c0/fd4f44cd399bebb438722beae17ee7c43a35cfbb256d73f85f77116f1cef01e8837f1b46b6f21b50ef3ff35b6dfec83ad5be2b4ba8dae726fa04f0a66061ff26
   languageName: node
   linkType: hard
 
@@ -19156,7 +19156,7 @@ __metadata:
     history: "npm:5.3.0"
     html-to-react: "npm:1.7.0"
     husky: "npm:9.1.7"
-    i18next: "npm:27.2.16"
+    i18next: "npm:27.2.17"
     i18next-chained-backend: "npm:^5.0.0"
     i18next-intervalplural-postprocessor: "npm:3.0.0"
     i18next-localstorage-backend: "npm:^4.2.0"
@@ -19190,7 +19190,7 @@ __metadata:
     react-cookie-consent: "npm:10.0.2"
     react-dom: "npm:19.3.1"
     react-html-id: "npm:0.1.5"
-    react-i18next: "npm:18.0.4"
+    react-i18next: "npm:18.0.5"
     react-intersection-observer: "npm:11.0.1"
     react-onclickoutside: "npm:6.13.2"
     react-router: "npm:8.5.5"
