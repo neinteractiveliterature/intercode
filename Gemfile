@@ -17,7 +17,7 @@ gem "puma", "8.2.1"
 
 gem "dotenv-rails", "3.2.0", require: "dotenv/load"
 
-gem "with_advisory_lock", "7.6.0"
+gem "with_advisory_lock", "8.0.0"
 
 # Devise for authentication, pundit for authorization, doorkeeper for OAuth providership
 gem "devise", "5.0.4"
