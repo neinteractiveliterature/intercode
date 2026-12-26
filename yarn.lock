@@ -13969,9 +13969,9 @@ __metadata:
   linkType: hard
 
 "isbot@npm:^5, isbot@npm:^5.1.40":
-  version: 5.2.6
-  resolution: "isbot@npm:5.2.6"
-  checksum: 10c0/69a3fc797328691f5e5477d110b9333a7fdc1da5e700282d50d12f20fce52ecd6c218e4679fbb36ad48c155d4df46ef541b1db1398f1c1dcffa7d5711446c5ee
+  version: 5.2.7
+  resolution: "isbot@npm:5.2.7"
+  checksum: 10c0/8f5d48c5ad2148b5a0fbc2f8c63dae22d06a581f66f6b371efbcf1dcc3d57a143ca0f73daf771528e38fb1e3e6429f1818b140fd43541d155a737e9b8afb5f64
   languageName: node
   linkType: hard
 
