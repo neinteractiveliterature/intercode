@@ -53,7 +53,6 @@ class FrameworkShellTest < ApplicationSystemTestCase
       filename: "favicon.svg",
       content_type: "image/svg+xml"
     )
-    # cdn_upload_url refuses to build a URL without an uploads host
     original_uploads_host = ENV.fetch("UPLOADS_HOST", nil)
     ENV["UPLOADS_HOST"] = "uploads.example.test"
 
