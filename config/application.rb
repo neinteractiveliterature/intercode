@@ -49,7 +49,9 @@ module Intercode
     # the framework and any gems in your application.
 
     config.active_job.queue_adapter = :shoryuken
-    config.active_job.queue_name_prefix = "intercode_#{Rails.env}"
+    # A second deployment with the same RAILS_ENV (staging) sets QUEUE_NAME_PREFIX so that it doesn't share queues or
+    # scheduled rules with production
+    config.active_job.queue_name_prefix = ENV["QUEUE_NAME_PREFIX"].presence || "intercode_#{Rails.env}"
 
     config.middleware.insert_after ActionDispatch::Executor, Intercode::FindVirtualHost
     config.middleware.use Rack::Deflater
