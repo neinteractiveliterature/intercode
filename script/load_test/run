@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Plays back the traffic of a signup round against staging (script/load_test/signup_round.js). Reset the rounds first
+# (script/reset_staging_signup_rounds), then run this; it waits until 30 minutes before the next round and runs for 90.
+#
+#   script/load_test/run [extra k6 arguments]
+#
+# NOW=1 starts at once. RATE multiplies how much traffic there is, MINUTES how long each phase lasts, and PEOPLE sets
+# how many are signed in (default 200), so
+# `NOW=1 RATE=0.2 MINUTES=0.02 PEOPLE=20 script/load_test/run` is a two minute trial. To try it against a local server,
+# set BASE_URL, TARGET_DATABASE (a libpq connection string), PASSWORD, INSECURE=1 and AUTH_URL.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/../.."
+
+domain="${DOMAIN:-y-interconlarp-org.staging.neilhosting.net}"
+export BASE_URL="${BASE_URL:-https://$domain}"
+export PASSWORD="${PASSWORD:-$(cat tmp/staging_password)}"
+
+if [[ -z "${TARGET_DATABASE:-}" ]]; then
+  export AWS_PROFILE="${AWS_PROFILE:-neil}"
+  export AWS_REGION="${AWS_REGION:-us-east-1}"
+  host=$(aws rds describe-db-instances --db-instance-identifier neil-production \
+    --query 'DBInstances[0].Endpoint.Address' --output text)
+  TARGET_DATABASE="host=$host port=5432 dbname=intercode_staging user=intercode_staging sslmode=verify-full sslrootcert=rds-global-bundle.pem"
+  PGPASSWORD=$(aws rds generate-db-auth-token --hostname "$host" --port 5432 --username intercode_staging)
+  export PGPASSWORD
+fi
+
+query() {
+  PGOPTIONS='-c default_transaction_read_only=on' \
+    psql "$TARGET_DATABASE" -X -At -v ON_ERROR_STOP=1 -v domain="$domain"
+}
+
+# People with choices waiting, in an arbitrary but repeatable order
+USER_IDS=$(
+  query <<'SQL'
+SELECT coalesce(json_agg(user_id ORDER BY md5(user_id::text)), '[]') FROM (
+  SELECT DISTINCT p.user_id
+  FROM signup_ranked_choices c
+  JOIN user_con_profiles p ON p.id = c.user_con_profile_id
+  JOIN conventions v ON v.id = p.convention_id
+  WHERE v.domain = :'domain' AND c.state = 'pending'
+  LIMIT 400
+) users;
+SQL
+)
+export USER_IDS
+if [[ "$USER_IDS" == "[]" ]]; then
+  echo "Nobody at $domain has a ranked choice waiting." >&2
+  exit 1
+fi
+
+if [[ -z "${NOW:-}" ]]; then
+  wait=$(
+    query <<'SQL'
+SELECT coalesce(ceil(extract(epoch FROM min(r.start) - (now() AT TIME ZONE 'UTC'))) - 1800, -1800)::int
+FROM signup_rounds r JOIN conventions v ON v.id = r.convention_id
+WHERE v.domain = :'domain' AND r.executed_at IS NULL AND r.start > now() AT TIME ZONE 'UTC';
+SQL
+  )
+  if ((wait <= -1800)); then
+    echo "No signup round is coming up. Reset the rounds first, or set NOW=1." >&2
+    exit 1
+  elif ((wait < 0)); then
+    echo "The next round is less than 30 minutes away. Reset the rounds for later, or set NOW=1." >&2
+    exit 1
+  fi
+  echo "Waiting $((wait / 60)) minutes, until 30 minutes before the round."
+  sleep "$wait"
+fi
+
+exec k6 run "$@" script/load_test/signup_round.js
