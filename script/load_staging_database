@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Replaces the staging database with a scrubbed copy of production's. Run it from anywhere, with staging's services at
+# zero tasks:
+#
+#   script/load_staging_database
+#
+# The copy is loaded and scrubbed (script/scrub_staging_database.sql) in one transaction, so if anything fails, staging
+# is left as it was. Production is only read.
+#
+# To try it against local databases, set SOURCE_DATABASE and TARGET_DATABASE to libpq connection strings (the target's
+# name must contain "staging"), and PG_DUMP=pg_dump if the source server is newer than PostgreSQL 17.
+
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+export AWS_PROFILE="${AWS_PROFILE:-neil}"
+export AWS_REGION="${AWS_REGION:-us-east-1}"
+
+# Left out of the copy: sessions and tokens, request logs, analytics and history, none of which a rehearsal needs
+SKIPPED_TABLES=(
+  sessions oauth_access_grants oauth_access_tokens oauth_openid_requests
+  assumed_identity_sessions assumed_identity_request_logs deprecated_graph_ql_usages
+  ahoy_events ahoy_visits form_response_changes email_routes user_activity_alerts
+)
+
+source_password="${PGPASSWORD:-}"
+target_password="${PGPASSWORD:-}"
+
+if [[ -z "${SOURCE_DATABASE:-}" && -z "${TARGET_DATABASE:-}" ]]; then
+  running=$(aws ecs describe-services --cluster neil-staging \
+    --services intercode_staging_web intercode_staging_shoryuken \
+    --query 'sum(services[].[desiredCount, runningCount][])' --output text)
+  if [[ "$running" != "0" && "$running" != "0.0" ]]; then
+    echo "Staging still has tasks running. Set both services to zero first." >&2
+    exit 1
+  fi
+
+  host=$(aws rds describe-db-instances --db-instance-identifier neil-production \
+    --query 'DBInstances[0].Endpoint.Address' --output text)
+  ssl="sslmode=verify-full sslrootcert=rds-global-bundle.pem"
+  SOURCE_DATABASE="host=$host port=5432 dbname=intercode_production user=intercode_production $ssl"
+  TARGET_DATABASE="host=$host port=5432 dbname=intercode_staging user=intercode_staging $ssl"
+
+  token() {
+    aws rds generate-db-auth-token --hostname "$host" --port 5432 --username "$1"
+  }
+  source_password=$(token intercode_production)
+  target_password=$(token intercode_staging)
+
+  # The same major version as the server
+  PG_DUMP="${PG_DUMP:-docker run --rm -e PGPASSWORD -e PGOPTIONS -v $PWD/rds-global-bundle.pem:/rds-global-bundle.pem:ro -w / postgres:17 pg_dump}"
+elif [[ -z "${SOURCE_DATABASE:-}" || -z "${TARGET_DATABASE:-}" ]]; then
+  echo "Set both SOURCE_DATABASE and TARGET_DATABASE, or neither." >&2
+  exit 1
+fi
+
+PG_DUMP="${PG_DUMP:-pg_dump}"
+
+target() {
+  PGPASSWORD="$target_password" psql "$TARGET_DATABASE" -X --quiet -v ON_ERROR_STOP=1 "$@"
+}
+
+# The next step drops the target's schema, so make sure of what it is
+target_name=$(target -Atc 'SELECT current_database()')
+if [[ "$target_name" != *staging* ]]; then
+  echo "Refusing to overwrite \"$target_name\": its name doesn't contain \"staging\"." >&2
+  exit 1
+fi
+
+# One password for every account, so that a load test can sign in as anyone
+mkdir -p tmp
+password_file=tmp/staging_password
+(umask 077 && openssl rand -hex 16 >"$password_file")
+password_hash=$(STAGING_PASSWORD="$(<"$password_file")" bundle exec ruby -rbcrypt \
+  -e 'puts BCrypt::Password.create(ENV.fetch("STAGING_PASSWORD"), cost: 10)')
+
+skip=()
+for table in "${SKIPPED_TABLES[@]}"; do
+  skip+=("--exclude-table-data=public.$table")
+done
+
+echo "Copying into $target_name and scrubbing..."
+
+# COMMIT is only sent once the dump and the scrub have both arrived in full. Otherwise the connection closes with the
+# transaction open, and it rolls back.
+{
+  echo 'BEGIN;'
+  echo 'SET LOCAL client_min_messages = warning;'
+  echo 'DROP SCHEMA public CASCADE;'
+  echo 'CREATE SCHEMA public;'
+  PGPASSWORD="$source_password" PGOPTIONS='-c default_transaction_read_only=on' \
+    $PG_DUMP "$SOURCE_DATABASE" --format=plain --no-owner --no-privileges "${skip[@]}" &&
+    cat script/scrub_staging_database.sql &&
+    echo 'COMMIT;'
+} | target -v password_hash="$password_hash" --output=/dev/null
+
+# The scrub rewrote most rows, so compact the tables and give the query planner fresh statistics
+target -c 'SET client_min_messages = error' -c 'VACUUM (FULL, ANALYZE)'
+
+echo
+target -c "SELECT pg_size_pretty(pg_database_size(current_database())) AS size,
+  (SELECT count(*) FROM users) AS users,
+  (SELECT count(*) FROM signups) AS signups"
+echo "Site admins:"
+target -c "SELECT email FROM users WHERE site_admin ORDER BY id"
+echo "Every account's password is in $PWD/$password_file"
