@@ -46,23 +46,39 @@ class ClientConfigurationControllerTest < ActionDispatch::IntegrationTest
       )
     end
 
-    it "sends the favicon and Open Graph image URLs when attached" do
+    def attach_images
       convention.favicon.attach(
         io: StringIO.new("<svg xmlns='http://www.w3.org/2000/svg'/>"),
         filename: "favicon.svg",
         content_type: "image/svg+xml"
       )
       convention.open_graph_image.attach(io: StringIO.new("png"), filename: "og.png", content_type: "image/png")
+    end
 
-      # cdn_upload_url refuses to build a URL without an uploads host
+    it "sends the favicon and Open Graph image URLs on the uploads host when attached" do
+      attach_images
+
       ENV["UPLOADS_HOST"] = "uploads.example.test"
       get "/client_configuration"
 
       assert_response :ok
       config = response.parsed_body["convention"]
       assert_equal "image/svg+xml", config["favicon_content_type"]
+      assert_equal "uploads.example.test", URI(config["favicon_url"]).host
       assert_includes config["favicon_url"], "favicon.svg"
       assert_includes config["open_graph_image_url"], "og.png"
+    end
+
+    it "sends image URLs on the request's host when there is no uploads host" do
+      attach_images
+
+      ENV.delete("UPLOADS_HOST")
+      get "/client_configuration"
+
+      assert_response :ok
+      config = response.parsed_body["convention"]
+      assert_equal convention.domain, URI(config["favicon_url"]).host
+      assert_equal convention.domain, URI(config["open_graph_image_url"]).host
     end
   end
 end

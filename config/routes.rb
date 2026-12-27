@@ -24,25 +24,18 @@ Intercode::Application.routes.draw do
   get "/healthz" => "health#healthz"
 
   direct :cdn_upload do |model, options|
+    # Without an uploads host, leave :host out entirely (a nil would override it) so links use the request's host
+    uploads_host = ENV["UPLOADS_HOST"].presence
+    options = options.merge(host: uploads_host) if uploads_host
+
     if model.respond_to?(:signed_id)
-      route_for(
-        :rails_service_blob_proxy,
-        model.signed_id,
-        model.filename,
-        options.merge(host: ENV.fetch("UPLOADS_HOST", nil))
-      )
+      route_for(:rails_service_blob_proxy, model.signed_id, model.filename, options)
     else
       signed_blob_id = model.blob.signed_id
       variation_key = model.variation.key
       filename = model.blob.filename
 
-      route_for(
-        :rails_blob_representation_proxy,
-        signed_blob_id,
-        variation_key,
-        filename,
-        options.merge(host: ENV.fetch("UPLOADS_HOST", nil))
-      )
+      route_for(:rails_blob_representation_proxy, signed_blob_id, variation_key, filename, options)
     end
   end
 
