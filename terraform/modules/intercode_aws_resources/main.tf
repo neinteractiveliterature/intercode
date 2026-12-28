@@ -52,7 +52,7 @@ resource "aws_sqs_queue" "ahoy" {
 }
 
 # ---------------------------------------------------------------------------
-# CloudWatch alarm — fires when the oldest message in any queue is > 10 min
+# CloudWatch alarm — fires when the oldest message in any of this deployment's queues is > 10 min
 # ---------------------------------------------------------------------------
 
 resource "aws_sns_topic" "alarms" {
@@ -67,6 +67,17 @@ resource "aws_sns_topic_subscription" "alarms_email" {
   endpoint  = each.value
 }
 
+locals {
+  # The queues that Shoryuken works, keyed by their ids in the queue backup alarm
+  worked_queue_names = {
+    default = aws_sqs_queue.default.name
+    mailers = aws_sqs_queue.mailers.name
+    ahoy    = aws_sqs_queue.ahoy.name
+    # Created by the app's release task rather than here
+    cloudwatch_scheduler = "${var.name}_cloudwatch_scheduler"
+  }
+}
+
 resource "aws_cloudwatch_metric_alarm" "queue_backup" {
   alarm_name          = "${var.name} queue backup"
   alarm_description   = "Oldest message in ${var.name} SQS queue is older than 10 minutes."
@@ -78,16 +89,27 @@ resource "aws_cloudwatch_metric_alarm" "queue_backup" {
   alarm_actions = [aws_sns_topic.alarms.arn]
 
   metric_query {
-    id          = "q1"
+    id          = "oldest"
     label       = "Oldest message age in queue"
-    period      = 300
+    expression  = "MAX([${join(", ", keys(local.worked_queue_names))}])"
     return_data = true
-    expression  = <<-EOT
-      SELECT MAX(ApproximateAgeOfOldestMessage)
-      FROM SCHEMA("AWS/SQS", QueueName)
-      WHERE QueueName != '${aws_sqs_queue.dead_letter.name}'
-        AND QueueName != '${var.name}_cloudwatch_scheduler-failures'
-    EOT
+  }
+
+  # Each queue is listed by name because other deployments in the same AWS account have queues of their own
+  dynamic "metric_query" {
+    for_each = local.worked_queue_names
+
+    content {
+      id = metric_query.key
+
+      metric {
+        namespace   = "AWS/SQS"
+        metric_name = "ApproximateAgeOfOldestMessage"
+        dimensions  = { QueueName = metric_query.value }
+        stat        = "Maximum"
+        period      = 300
+      }
+    }
   }
 }
 
