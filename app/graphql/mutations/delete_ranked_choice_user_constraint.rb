@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::DeleteRankedChoiceUserConstraint < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Delete a RankedChoiceUserConstraint from a user's profile."
 
   field :ranked_choice_user_constraint,
@@ -14,6 +16,8 @@ class Mutations::DeleteRankedChoiceUserConstraint < Mutations::BaseMutation
   load_and_authorize_model_with_id RankedChoiceUserConstraint, :id, :destroy
 
   def resolve(**_args)
+    refuse_during_signup_round!(ranked_choice_user_constraint.user_con_profile.convention)
+
     ranked_choice_user_constraint.destroy!
     { ranked_choice_user_constraint: }
   end

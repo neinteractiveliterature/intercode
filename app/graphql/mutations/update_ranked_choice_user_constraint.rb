@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::UpdateRankedChoiceUserConstraint < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Update a RankedChoiceUserConstraint by ID."
 
   field :ranked_choice_user_constraint,
@@ -17,6 +19,8 @@ class Mutations::UpdateRankedChoiceUserConstraint < Mutations::BaseMutation
   load_and_authorize_model_with_id RankedChoiceUserConstraint, :id, :update
 
   def resolve(**args)
+    refuse_during_signup_round!(ranked_choice_user_constraint.user_con_profile.convention)
+
     ranked_choice_user_constraint.update!(args[:ranked_choice_user_constraint].to_h)
 
     { ranked_choice_user_constraint: }

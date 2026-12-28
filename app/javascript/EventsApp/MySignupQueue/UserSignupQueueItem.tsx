@@ -23,6 +23,7 @@ import { useAppDateTimeFormat } from 'TimeUtils';
 import AppRootContext from 'AppRootContext';
 import { DateTime } from 'luxon';
 import { usePendingChoices } from './usePendingChoices';
+import showErrorInPlace from './showErrorInPlace';
 import { UserConProfileRankedChoiceQueueFieldsFragment } from './queries.generated';
 import styles from './signup-queue.module.css';
 import { PrioritizeWaitlistConfirmation, SkipReason } from './SignupQueueMessages';
@@ -62,13 +63,11 @@ export default function UserSignupQueueItem({
     awaitRefetchQueries: true,
     onCompleted: revalidator.revalidate,
   });
-  const [updateSignupRankedChoicePriority, { loading: updatePriorityLoading }] = useMutation(
-    UpdateSignupRankedChoicePriorityDocument,
-    {
+  const [updateSignupRankedChoicePriority, { loading: updatePriorityLoading, error: updatePriorityError }] =
+    useMutation(UpdateSignupRankedChoicePriorityDocument, {
       refetchQueries,
       awaitRefetchQueries: true,
-    },
-  );
+    });
   const loading = updatePriorityLoading || loadingProp;
 
   const { setNodeRef, isDragging, attributes, listeners, transform, transition } = useSortable({
@@ -78,23 +77,23 @@ export default function UserSignupQueueItem({
   const style = getSortableStyle(transform, transition, isDragging);
 
   const changePriorityButtonClicked = async (...args: Parameters<typeof updateSignupRankedChoicePriority>) => {
-    await updateSignupRankedChoicePriority(...args);
-    if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
-      document.startViewTransition(() => {
-        flushSync(() => revalidator.revalidate());
-      });
-    } else {
-      revalidator.revalidate();
-    }
+    await showErrorInPlace(async () => {
+      await updateSignupRankedChoicePriority(...args);
+      if (typeof document !== 'undefined' && typeof document.startViewTransition === 'function') {
+        document.startViewTransition(() => {
+          flushSync(() => revalidator.revalidate());
+        });
+      } else {
+        revalidator.revalidate();
+      }
+    }, 'ranked-choice-queue');
   };
 
-  const [setPrioritizeWaitlist, { loading: setPrioritizeWaitlistLoading }] = useMutation(
-    SetSignupRankedChoicePrioritizeWaitlistDocument,
-    {
+  const [setPrioritizeWaitlist, { loading: setPrioritizeWaitlistLoading, error: setPrioritizeWaitlistError }] =
+    useMutation(SetSignupRankedChoicePrioritizeWaitlistDocument, {
       refetchQueries,
       awaitRefetchQueries: true,
-    },
-  );
+    });
 
   const [draftPrioritizeWaitlist, setDraftPrioritizeWaitlist] = useState(pendingChoice.prioritize_waitlist);
   const [draftWaitlistPositionCap, setDraftWaitlistPositionCap] = useState<number | null>(
@@ -104,35 +103,41 @@ export default function UserSignupQueueItem({
   const advancedMenuRef = useRef<DropdownMenuRef>(undefined);
 
   const handleAdvancedOk = () => {
-    setPrioritizeWaitlist({
-      variables: {
-        id: pendingChoice.id,
-        prioritizeWaitlist: draftPrioritizeWaitlist,
-        waitlistPositionCap: draftWaitlistPositionCap,
-      },
-      onCompleted(data) {
-        advancedMenuRef.current?.setDropdownOpen(false);
-        setConfirmMessage(
-          <div className="alert alert-success alert-dismissible">
-            <PrioritizeWaitlistConfirmation
-              index={index}
-              userConProfile={userConProfile}
-              prioritizeWaitlist={data.setSignupRankedChoicePrioritzeWaitlist.signup_ranked_choice.prioritize_waitlist}
-              waitlistPositionCap={
-                data.setSignupRankedChoicePrioritzeWaitlist.signup_ranked_choice.waitlist_position_cap ?? null
-              }
-            />
-            <button
-              type="button"
-              className="btn-close"
-              onClick={() => setConfirmMessage(undefined)}
-              aria-label="Close"
-            />
-          </div>,
-        );
-        revalidator.revalidate();
-      },
-    });
+    showErrorInPlace(
+      () =>
+        setPrioritizeWaitlist({
+          variables: {
+            id: pendingChoice.id,
+            prioritizeWaitlist: draftPrioritizeWaitlist,
+            waitlistPositionCap: draftWaitlistPositionCap,
+          },
+          onCompleted(data) {
+            advancedMenuRef.current?.setDropdownOpen(false);
+            setConfirmMessage(
+              <div className="alert alert-success alert-dismissible">
+                <PrioritizeWaitlistConfirmation
+                  index={index}
+                  userConProfile={userConProfile}
+                  prioritizeWaitlist={
+                    data.setSignupRankedChoicePrioritzeWaitlist.signup_ranked_choice.prioritize_waitlist
+                  }
+                  waitlistPositionCap={
+                    data.setSignupRankedChoicePrioritzeWaitlist.signup_ranked_choice.waitlist_position_cap ?? null
+                  }
+                />
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setConfirmMessage(undefined)}
+                  aria-label="Close"
+                />
+              </div>,
+            );
+            revalidator.revalidate();
+          },
+        }),
+      'ranked-choice-queue',
+    );
   };
 
   const handleAdvancedCancel = () => {
@@ -157,6 +162,7 @@ export default function UserSignupQueueItem({
       ref={setNodeRef}
     >
       {confirmMessage}
+      <ErrorDisplay graphQLError={updatePriorityError ?? setPrioritizeWaitlistError} />
       <div className="d-flex align-items-center">
         {enableDragDrop && (
           <div className="me-2" {...attributes} {...listeners}>

@@ -89,6 +89,22 @@ describe('the signup queue', () => {
       { apolloMocks, appRootContextValue: { timezoneName: 'America/New_York' } },
     );
 
+  it('shows why a choice couldn’t be moved', async () => {
+    const message = 'We are currently processing ranked choice signups for this round.';
+    const { getByRole, findByText } = await renderItem(threeChoices(), 1, {
+      apolloMocks: [
+        {
+          request: { query: UpdateSignupRankedChoicePriorityDocument, variables: () => true },
+          result: { errors: [{ message }] },
+        },
+      ],
+    });
+
+    await user.click(getByRole('button', { name: 'Move up in queue' }));
+
+    expect(await findByText(message, { exact: false })).toBeTruthy();
+  });
+
   describe('UserSignupQueue', () => {
     const renderQueue = (profile: QueueProfile, readOnly = false) =>
       render(<UserSignupQueue userConProfile={profile} refetchQueries={[]} readOnly={readOnly} />, {

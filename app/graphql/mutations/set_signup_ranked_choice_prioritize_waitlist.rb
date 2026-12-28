@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::SetSignupRankedChoicePrioritizeWaitlist < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Set whether or not a SignupRankedChoice should prioritize itself if an event is full"
 
   field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
@@ -21,6 +23,8 @@ class Mutations::SetSignupRankedChoicePrioritizeWaitlist < Mutations::BaseMutati
   load_and_authorize_model_with_id SignupRankedChoice, :id, :update
 
   def resolve(prioritize_waitlist:, waitlist_position_cap: :not_provided, **_args)
+    refuse_during_signup_round!(signup_ranked_choice.convention)
+
     attrs = { prioritize_waitlist: }
     attrs[:waitlist_position_cap] = waitlist_position_cap unless waitlist_position_cap == :not_provided
     signup_ranked_choice.update!(attrs)
