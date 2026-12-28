@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::CreateSignupRankedChoice < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Create a new SignupRankedChoice in a user's signup queue"
 
   field :signup_ranked_choice, Types::SignupRankedChoiceType, hash_key: :signup_ranked_choice, null: false do
@@ -28,6 +30,8 @@ class Mutations::CreateSignupRankedChoice < Mutations::BaseMutation
   end
 
   def resolve(**args)
+    refuse_during_signup_round!(target_run.event.convention)
+
     requested_bucket_id = args[:requested_bucket_id]&.to_i || requested_bucket_id_from_key(args)
 
     signup_ranked_choice =

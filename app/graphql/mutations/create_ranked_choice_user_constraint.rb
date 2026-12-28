@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::CreateRankedChoiceUserConstraint < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Create a new RankedChoiceUserConstraint"
 
   field :ranked_choice_user_constraint,
@@ -25,6 +27,8 @@ class Mutations::CreateRankedChoiceUserConstraint < Mutations::BaseMutation
   end
 
   def resolve(**_args)
+    refuse_during_signup_round!(@ranked_choice_user_constraint.user_con_profile.convention)
+
     @ranked_choice_user_constraint.save!
     { ranked_choice_user_constraint: @ranked_choice_user_constraint }
   end

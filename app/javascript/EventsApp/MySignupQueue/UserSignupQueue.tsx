@@ -2,10 +2,11 @@ import { UserConProfileRankedChoiceQueueFieldsFragment } from './queries.generat
 import { InternalRefetchQueriesInclude } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { usePendingChoices } from './usePendingChoices';
+import showErrorInPlace from './showErrorInPlace';
 import UserSignupQueueItem from './UserSignupQueueItem';
 import { useSortableDndSensors } from 'SortableUtils';
 import { closestCorners, DndContext } from '@dnd-kit/core';
-import { useArrayBasicSortableHandlers } from '@neinteractiveliterature/litform';
+import { ErrorDisplay, useArrayBasicSortableHandlers } from '@neinteractiveliterature/litform';
 import { useCallback, useState } from 'react';
 import { UpdateSignupRankedChoicePriorityDocument } from './mutations.generated';
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -25,19 +26,19 @@ function UserSignupQueue({ userConProfile, refetchQueries, readOnly }: UserSignu
   const [enableDragDrop, setEnableDragDrop] = useState(false);
   const { t } = useTranslation();
 
-  const [updateSignupRankedChoicePriority, { loading: updatePriorityLoading }] = useMutation(
-    UpdateSignupRankedChoicePriorityDocument,
-    {
+  const [updateSignupRankedChoicePriority, { loading: updatePriorityLoading, error: updatePriorityError }] =
+    useMutation(UpdateSignupRankedChoicePriorityDocument, {
       refetchQueries,
       awaitRefetchQueries: true,
-    },
-  );
+    });
 
   const moveItem = useCallback(
     async (dragIndex: number, hoverIndex: number) => {
       const itemId = pendingChoices[dragIndex].id;
-      await updateSignupRankedChoicePriority({ variables: { id: itemId, priority: hoverIndex + 1 } });
-      await revalidator.revalidate();
+      await showErrorInPlace(async () => {
+        await updateSignupRankedChoicePriority({ variables: { id: itemId, priority: hoverIndex + 1 } });
+        await revalidator.revalidate();
+      }, 'ranked-choice-queue');
     },
     [pendingChoices, updateSignupRankedChoicePriority, revalidator],
   );
@@ -62,6 +63,11 @@ function UserSignupQueue({ userConProfile, refetchQueries, readOnly }: UserSignu
           </label>
         </div>
       </div>
+      {updatePriorityError && (
+        <div className="px-4 pt-3">
+          <ErrorDisplay graphQLError={updatePriorityError} />
+        </div>
+      )}
       <DndContext sensors={sensors} {...sortableHandlers} collisionDetection={closestCorners}>
         <SortableContext items={pendingChoices.map((choice) => choice.id)} strategy={verticalListSortingStrategy}>
           <ul className="list-group list-group-flush">

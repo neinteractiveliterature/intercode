@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 class Mutations::UpdateUserConProfile < Mutations::BaseMutation
+  include RefusesEditsDuringSignupRounds
+
   description "Update an existing user con profile."
   field :user_con_profile,
         Types::UserConProfileType,
@@ -30,6 +32,8 @@ class Mutations::UpdateUserConProfile < Mutations::BaseMutation
       )
     end
     user_con_profile.assign_attributes(user_con_profile_attrs)
+    refuse_during_signup_round!(user_con_profile.convention) if user_con_profile.ranked_choice_fallback_action_changed?
+
     user_con_profile.needs_update = false
     user_con_profile.save!
 

@@ -9,7 +9,6 @@ import { DateTime } from 'luxon';
 import Timespan from '../../Timespan';
 import { RankedChoiceFallbackAction, RankedChoiceUserConstraint, SignupState } from '../../graphqlTypes.generated';
 import BucketAvailabilityDisplay from '../EventPage/BucketAvailabilityDisplay';
-import { CombinedGraphQLErrors } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';
 import { UpdateUserConProfileDocument } from '../../UserConProfiles/mutations.generated';
 import {
@@ -18,7 +17,7 @@ import {
   UpdateRankedChoiceUserConstraintDocument,
 } from './mutations.generated';
 import { useRevalidator } from 'react-router';
-import errorReporting from '../../ErrorReporting';
+import showErrorInPlace from './showErrorInPlace';
 
 type ConstraintAvailabilityDisplayProps = {
   constraint: Pick<RankedChoiceUserConstraint, 'start' | 'finish' | 'maximum_signups'>;
@@ -136,21 +135,6 @@ function RankedChoiceUserSettings({ data }: { data: MySignupQueueQueryData }) {
   );
   const revalidator = useRevalidator();
 
-  // useMutation's functions reject when the mutation fails, but these are called from event handlers that nothing
-  // awaits, and the failure is already shown below (from the mutation's error state), so don't leave it unhandled.
-  // GraphQL errors have been dealt with by the server; anything else (like a network failure) is still reported.
-  const showErrorInPlace = async (action: () => Promise<unknown>) => {
-    try {
-      await action();
-    } catch (error) {
-      if (!CombinedGraphQLErrors.is(error)) {
-        errorReporting().error(error instanceof Error ? error : String(error), {
-          tags: { context: 'ranked-choice-settings' },
-        });
-      }
-    }
-  };
-
   const [createMyRankedChoiceUserConstraint, { error: createError, loading: createLoading }] = useMutation(
     CreateMyRankedChoiceUserConstraintDocument,
     { onCompleted: revalidator.revalidate },
@@ -236,7 +220,7 @@ function RankedChoiceUserSettings({ data }: { data: MySignupQueueQueryData }) {
       }
 
       revalidator.revalidate();
-    });
+    }, 'ranked-choice-settings');
   };
 
   return (
@@ -269,7 +253,7 @@ function RankedChoiceUserSettings({ data }: { data: MySignupQueueQueryData }) {
                 awaitRefetchQueries: true,
               });
               revalidator.revalidate();
-            })
+            }, 'ranked-choice-settings')
           }
           disabled={profileUpdateLoading}
         />
