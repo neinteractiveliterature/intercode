@@ -139,9 +139,20 @@ resource "aws_s3_bucket" "uploads" {
   bucket = var.s3_bucket_name
 }
 
+# New buckets refuse ACLs until their ownership controls allow them
+resource "aws_s3_bucket_ownership_controls" "uploads" {
+  bucket = aws_s3_bucket.uploads.bucket
+
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
 resource "aws_s3_bucket_acl" "uploads" {
   bucket = aws_s3_bucket.uploads.bucket
   acl    = "private"
+
+  depends_on = [aws_s3_bucket_ownership_controls.uploads]
 }
 
 resource "aws_s3_bucket_cors_configuration" "uploads" {
