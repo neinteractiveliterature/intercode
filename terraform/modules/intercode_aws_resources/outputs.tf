@@ -66,3 +66,11 @@ output "ssm_parameters_version" {
     { for k, p in aws_ssm_parameter.secrets : k => p.version },
   )))
 }
+
+output "ssm_parameter_arns" {
+  description = "Map of environment variable name to the ARN of each SSM parameter managed by this module, for passing to ECS task definitions. Additions and removals show up in the same plan."
+  value = merge(
+    { for k, p in aws_ssm_parameter.params : k => p.arn },
+    { for k, p in aws_ssm_parameter.secrets : k => p.arn },
+  )
+}

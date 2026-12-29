@@ -97,13 +97,14 @@ deployments don't change.
 
 ## Outputs
 
-| Name                    | Description                                                              |
-| ----------------------- | ------------------------------------------------------------------------ |
-| `iam_group_name`        | IAM group name — pass to email modules so they can attach their policies |
-| `s3_bucket_name`        | Uploads bucket name                                                      |
-| `s3_bucket_arn`         | Uploads bucket ARN                                                       |
-| `sqs_queue_urls`        | Map of queue name → URL                                                  |
-| `sqs_queue_arns`        | Map of queue name → ARN                                                  |
-| `alarm_sns_topic_arn`   | CloudWatch alarms SNS topic ARN                                          |
-| `iam_access_key_id`     | App IAM access key ID                                                    |
-| `iam_access_key_secret` | App IAM secret access key (sensitive)                                    |
+| Name                    | Description                                                               |
+| ----------------------- | ------------------------------------------------------------------------- |
+| `iam_group_name`        | IAM group name — pass to email modules so they can attach their policies  |
+| `s3_bucket_name`        | Uploads bucket name                                                       |
+| `s3_bucket_arn`         | Uploads bucket ARN                                                        |
+| `sqs_queue_urls`        | Map of queue name → URL                                                   |
+| `sqs_queue_arns`        | Map of queue name → ARN                                                   |
+| `alarm_sns_topic_arn`   | CloudWatch alarms SNS topic ARN                                           |
+| `iam_access_key_id`     | App IAM access key ID                                                     |
+| `iam_access_key_secret` | App IAM secret access key (sensitive)                                     |
+| `ssm_parameter_arns`    | ARNs of the SSM parameters it manages, keyed by environment variable name |
