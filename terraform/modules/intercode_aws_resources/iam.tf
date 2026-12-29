@@ -72,10 +72,11 @@ resource "aws_iam_group_policy" "this" {
         ]
       },
       {
+        # cloudwatch_scheduler names each rule "<task>-<queue name>", so this only covers this deployment's own rules
         Sid      = "CloudwatchSchedulerAccess"
         Effect   = "Allow"
         Action   = ["events:PutRule", "events:PutTargets"]
-        Resource = "*"
+        Resource = "arn:aws:events:${local.region}:${local.account_id}:rule/*-${var.name}_cloudwatch_scheduler"
       },
       {
         Sid    = "SsmParameterAccess"
