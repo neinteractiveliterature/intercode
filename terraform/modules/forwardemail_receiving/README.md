@@ -32,6 +32,7 @@ module "my_domain_forwardemail" {
 
 ## Outputs
 
-| Name                             | Description                              |
-| -------------------------------- | ---------------------------------------- |
-| `verification_records_by_domain` | Map of domain name → verification record |
+| Name                             | Description                                                               |
+| -------------------------------- | ------------------------------------------------------------------------- |
+| `verification_records_by_domain` | Map of domain name → verification record                                  |
+| `ssm_parameter_arns`             | ARNs of the SSM parameters it manages, keyed by environment variable name |
