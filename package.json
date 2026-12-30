@@ -219,7 +219,7 @@
   },
   "resolutions": {
     "graphql-config/minimatch": "11.0.27",
-    "node-gyp/tar": "8.2.1",
+    "node-gyp/tar": "8.2.2",
     "react-bootstrap4-modal": "3.0.11",
     "rollup": "^5.0.0",
     "serialize-javascript": "7.1.6",
