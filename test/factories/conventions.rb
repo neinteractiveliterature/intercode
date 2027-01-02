@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective
 # == Schema Information
 #
@@ -21,6 +22,7 @@
 #  name                                     :string
 #  open_graph_image                         :text
 #  queue_no_ticket_reminder_advance_seconds :integer
+#  ranked_choice_max_total_signups          :integer
 #  show_event_list                          :string           default("no"), not null
 #  show_schedule                            :string           default("no"), not null
 #  signup_automation_mode                   :string

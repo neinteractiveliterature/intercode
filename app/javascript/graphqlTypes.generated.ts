@@ -969,6 +969,11 @@ export type Convention = CmsParent & {
    * queued but no ticket.  If null, no reminders will be sent.
    */
   queue_no_ticket_reminder_advance_seconds?: Maybe<Scalars['Int']['output']>;
+  /**
+   * The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,
+   * defaults to 10.
+   */
+  ranked_choice_max_total_signups?: Maybe<Scalars['Int']['output']>;
   /** A sub-object containing various reports that can be generated for this convention. */
   reports: ConventionReports;
   /** All the rooms in this convention. */
@@ -1598,6 +1603,11 @@ export type ConventionInput = {
    * queued but no ticket.  If null, no reminders will be sent.
    */
   queue_no_ticket_reminder_advance_seconds?: InputMaybe<Scalars['Int']['input']>;
+  /**
+   * The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,
+   * defaults to 10.
+   */
+  ranked_choice_max_total_signups?: InputMaybe<Scalars['Int']['input']>;
   /** The ID of the Page to serve at the root path (/) of this convention site. */
   rootPageId?: InputMaybe<Scalars['ID']['input']>;
   /** Who should be able to see the event catalog? */
@@ -5034,10 +5044,7 @@ export type MutationWithdrawUserSignupArgs = {
 /** A report grouping convention attendees into those new to the organization and those who have attended before. */
 export type NewAndReturningAttendees = {
   __typename: 'NewAndReturningAttendees';
-  /**
-   * Attendance counts per attendee across all conventions in the organization,
-   * used to distinguish new attendees from returning ones.
-   */
+  /** Attendance counts per attendee across all conventions in the organization, used to distinguish new attendees from returning ones. */
   organization_attendance_counts: Array<OrganizationAttendanceCount>;
 };
 
@@ -6806,10 +6813,7 @@ export type SetSignupRankedChoicePrioritizeWaitlistInput = {
   id: Scalars['ID']['input'];
   /** Should this SignupRankedChoice prioritize itself for full events? */
   prioritizeWaitlist: Scalars['Boolean']['input'];
-  /**
-   * Only prioritize waitlisting if the resulting position would be at or below
-   * this number. Null means no cap.  Only relevant when prioritize_waitlist is true.
-   */
+  /** Only prioritize waitlisting if the resulting position would be at or below this number. Null means no cap.  Only relevant when prioritize_waitlist is true. */
   waitlistPositionCap?: InputMaybe<Scalars['Int']['input']>;
 };
 

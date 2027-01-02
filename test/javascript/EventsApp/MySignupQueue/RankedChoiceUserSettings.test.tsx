@@ -156,6 +156,31 @@ describe('RankedChoiceUserSettings', () => {
       expect(options[11]).toBe('10 at most');
     });
 
+    it('offers totals up to the convention’s maximum, leaving the days at 10', async () => {
+      const data = buildMySignupQueueData();
+      data.convention.ranked_choice_max_total_signups = 3;
+      const result = await render(<RankedChoiceUserSettings data={data} />, {
+        appRootContextValue: {
+          timezoneName: 'America/New_York',
+          conventionTimespan: Timespan.finiteFromStrings(FRIDAY_START, MONDAY_START),
+        },
+      });
+
+      const values = (label: RegExp) => Array.from(selectIn(rowFor(result, label)).options).map((o) => o.value);
+      expect(values(/Total event signups/)).toEqual(['NO_LIMIT', '0', '1', '2', '3']);
+      expect(values(/Friday event signups/)).toHaveLength(12);
+    });
+
+    it('still shows a total limit that is above the convention’s maximum', async () => {
+      const data = buildMySignupQueueData({
+        ranked_choice_user_constraints: [buildQueueConstraint({ id: '1', maximum_signups: 6 })],
+      });
+      data.convention.ranked_choice_max_total_signups = 3;
+      const result = await render(<RankedChoiceUserSettings data={data} />);
+
+      expect(selectIn(rowFor(result, /Total event signups/))).toHaveValue('6');
+    });
+
     it('only treats a limit as a convention day’s if it exactly matches the day', async () => {
       const result = await renderSettings({
         constraints: [buildQueueConstraint({ id: '2', start: FRIDAY_START, finish: SUNDAY_START, maximum_signups: 2 })],

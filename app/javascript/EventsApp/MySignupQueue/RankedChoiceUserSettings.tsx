@@ -51,13 +51,26 @@ function ConstraintAvailabilityDisplay({ constraint, mySignups }: ConstraintAvai
   );
 }
 
+const DEFAULT_MAXIMUM_SIGNUPS_CHOICE = 10;
+
 type MaximumSignupsLimitSelectProps = HTMLProps<HTMLSelectElement> & {
   value: number | null | undefined;
+  maximumChoice?: number;
   onValueChange: React.Dispatch<number | null | undefined>;
 };
 
-function MaximumSignupsLimitSelect({ value, onValueChange, ...props }: MaximumSignupsLimitSelectProps) {
+function MaximumSignupsLimitSelect({
+  value,
+  maximumChoice = DEFAULT_MAXIMUM_SIGNUPS_CHOICE,
+  onValueChange,
+  ...props
+}: MaximumSignupsLimitSelectProps) {
   const { t } = useTranslation();
+  const numberChoices = Array.from({ length: maximumChoice }, (n, index) => index + 1);
+  // A limit saved before the convention lowered its maximum still has to show as what it is
+  if (value != null && value > maximumChoice) {
+    numberChoices.push(value);
+  }
 
   return (
     <select
@@ -74,7 +87,7 @@ function MaximumSignupsLimitSelect({ value, onValueChange, ...props }: MaximumSi
     >
       <option value="NO_LIMIT">{t('signups.mySignupQueue.noLimit')}</option>
       <option value="0">{t('signups.mySignupQueue.zeroLimit')}</option>
-      {Array.from({ length: 10 }, (n, index) => index + 1).map((n) => (
+      {numberChoices.map((n) => (
         <option key={n} value={n}>
           {t('signups.mySignupQueue.maximumSignupsLimit', { number: n })}
         </option>
@@ -90,9 +103,18 @@ type SignupConstraintRowProps = {
   help?: React.ReactNode;
   onChange: (newValue: number | null | undefined) => void;
   loading: boolean;
+  maximumChoice?: number;
 };
 
-function SignupConstraintRow({ constraint, mySignups, label, help, onChange, loading }: SignupConstraintRowProps) {
+function SignupConstraintRow({
+  constraint,
+  mySignups,
+  label,
+  help,
+  onChange,
+  loading,
+  maximumChoice,
+}: SignupConstraintRowProps) {
   const rowId = useId();
 
   return (
@@ -109,6 +131,7 @@ function SignupConstraintRow({ constraint, mySignups, label, help, onChange, loa
           <MaximumSignupsLimitSelect
             id={`${rowId}-select`}
             value={constraint?.maximum_signups}
+            maximumChoice={maximumChoice}
             onValueChange={(newValue) => onChange(newValue)}
             disabled={loading}
           />
@@ -272,6 +295,7 @@ function RankedChoiceUserSettings({ data }: { data: MySignupQueueQueryData }) {
                 onChange={(newValue) => constraintChanged(totalSignupsConstraint, undefined, undefined, newValue)}
                 loading={loading}
                 mySignups={data.convention.my_profile?.signups ?? []}
+                maximumChoice={data.convention.ranked_choice_max_total_signups ?? undefined}
               />
 
               {conventionDays.map((conventionDay) => (

@@ -80,6 +80,7 @@ export function buildMySignupQueueData(
       __typename: 'Convention',
       id: '1',
       ticket_mode: TicketMode.RequiredForSignup,
+      ranked_choice_max_total_signups: null,
       blockPartial: null,
       signup_rounds: [],
       my_profile:

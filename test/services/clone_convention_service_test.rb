@@ -22,6 +22,7 @@ class CloneConventionServiceTest < ActiveSupport::TestCase
       accepting_proposals: true,
       maximum_tickets: 500,
       ticket_name: "penguin",
+      ranked_choice_max_total_signups: 4,
       timezone_name: "America/Chicago",
       stripe_account_id: "acct_12345",
       clickwrap_agreement: "I agree to abide by the {{ convention.name }} code of conduct."
@@ -35,6 +36,7 @@ class CloneConventionServiceTest < ActiveSupport::TestCase
     assert_not result.convention.accepting_proposals
     assert_equal 500, result.convention.maximum_tickets
     assert_equal "penguin", result.convention.ticket_name
+    assert_equal 4, result.convention.ranked_choice_max_total_signups
     assert_equal "America/Chicago", result.convention.timezone_name
     assert_equal "acct_12345", result.convention.stripe_account_id
     assert_equal(

@@ -55,6 +55,11 @@ export type ConventionInput = {
    * queued but no ticket.  If null, no reminders will be sent.
    */
   queue_no_ticket_reminder_advance_seconds?: number | null | undefined;
+  /**
+   * The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,
+   * defaults to 10.
+   */
+  ranked_choice_max_total_signups?: number | null | undefined;
   /** The ID of the Page to serve at the root path (/) of this convention site. */
   rootPageId?: string | number | null | undefined;
   /** Who should be able to see the event catalog? */

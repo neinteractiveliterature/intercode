@@ -22,6 +22,7 @@
 #  name                                     :string
 #  open_graph_image                         :text
 #  queue_no_ticket_reminder_advance_seconds :integer
+#  ranked_choice_max_total_signups          :integer
 #  show_event_list                          :string           default("no"), not null
 #  show_schedule                            :string           default("no"), not null
 #  signup_automation_mode                   :string
@@ -132,6 +133,7 @@ class Convention < ApplicationRecord
   validates :signup_automation_mode, inclusion: { in: SIGNUP_AUTOMATION_MODES }, presence: true
   validates :site_mode, inclusion: { in: SITE_MODES }, presence: true
   validates :email_mode, inclusion: { in: EMAIL_MODES }, presence: true
+  validates :ranked_choice_max_total_signups, numericality: { only_integer: true, in: 1..100, allow_nil: true }
   validate :timezone_name_must_be_valid
   validate :site_mode_must_be_possible
   validate :show_event_list_must_be_at_least_as_permissive_as_show_schedule
