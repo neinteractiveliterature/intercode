@@ -262,7 +262,7 @@ GEM
     domain_prefix (1.0.20241203)
       json
       simpleidn (>= 0.0.5)
-    doorkeeper (5.9.10)
+    doorkeeper (6.0.1)
       railties (>= 5)
     doorkeeper-jwt (0.4.5)
       doorkeeper (>= 5.4)
@@ -274,7 +274,7 @@ GEM
     dotenv-rails (3.2.0)
       dotenv (= 3.2.0)
       railties (>= 6.1)
-    drb (2.3.0)
+    drb (2.3.2)
     erb (6.1.0)
     erubi (1.13.1)
     eu_central_bank (2.0.0)
@@ -411,9 +411,9 @@ GEM
     net-smtp (0.5.2)
       net-protocol
     nio4r (2.7.5)
-    nokogiri (1.19.7-arm64-darwin)
+    nokogiri (1.20.0-arm64-darwin)
       racc (~> 1.4)
-    nokogiri (1.19.7-x86_64-linux-gnu)
+    nokogiri (1.20.0-x86_64-linux-gnu)
       racc (~> 1.4)
     oj (3.17.8)
       bigdecimal (>= 3.0)
@@ -654,7 +654,7 @@ GEM
     xpath (3.2.0)
       nokogiri (~> 1.8)
     yard (0.9.47)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   arm64-darwin-23
@@ -694,7 +694,7 @@ DEPENDENCIES
   devise-doorkeeper (= 1.2.0)
   devise-encryptable (= 0.3.0)
   domain_prefix (= 1.0.20241203)
-  doorkeeper (= 5.9.10)
+  doorkeeper (= 6.0.1)
   doorkeeper-jwt (= 0.4.5)
   doorkeeper-openid_connect (= 2.1.1)
   dotenv-rails (= 3.2.0)
