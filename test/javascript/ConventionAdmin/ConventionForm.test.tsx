@@ -189,6 +189,34 @@ describe('ConventionForm', () => {
     expect(getMultipleChoiceInput('Accepting event proposals', 'Yes')?.checked).toBe(true);
   });
 
+  test('sets or clears the highest total signups limit in ranked choice conventions', async () => {
+    const saveConvention = vi.fn();
+    const { getByText, getByLabelText } = await renderConventionForm(
+      { saveConvention },
+      { signup_automation_mode: SignupAutomationMode.RankedChoice },
+    );
+    await user.click(getByText('Events'));
+    const input = getByLabelText('Highest total event signups limit');
+    const save = () => user.click(getByText('Save settings', { selector: 'button' }));
+
+    await user.type(input, '15');
+    await save();
+    await waitFor(() => expect(saveConvention).toHaveBeenCalledTimes(1));
+    expect(saveConvention.mock.calls[0][0].ranked_choice_max_total_signups).toBe(15);
+
+    await user.clear(input);
+    await save();
+    await waitFor(() => expect(saveConvention).toHaveBeenCalledTimes(2));
+    expect(saveConvention.mock.calls[1][0].ranked_choice_max_total_signups).toBeNull();
+  });
+
+  test('disables the total signups limit without ranked choice', async () => {
+    const { getByText, getByLabelText } = await renderConventionForm();
+    await user.click(getByText('Events'));
+
+    expect(getByLabelText('Highest total event signups limit')).toBeDisabled();
+  });
+
   test('onClickSave', async () => {
     const saveConvention = vi.fn();
     const { getByText } = await renderConventionForm({ saveConvention });
