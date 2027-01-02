@@ -65,6 +65,12 @@ class Types::ConventionInputType < Types::BaseInputObject
       queued but no ticket.  If null, no reminders will be sent.
     MARKDOWN
   end
+  argument :ranked_choice_max_total_signups, Integer, required: false, camelize: false do
+    description <<~MARKDOWN
+      The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,
+      defaults to 10.
+    MARKDOWN
+  end
   argument :root_page_id, ID, required: false, camelize: true do
     description "The ID of the Page to serve at the root path (/) of this convention site."
   end

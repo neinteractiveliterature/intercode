@@ -27,6 +27,7 @@ fragment ConventionAdminConventionFields on Convention {
   signup_automation_mode
   signup_requests_open
   queue_no_ticket_reminder_advance_seconds
+  ranked_choice_max_total_signups
   stripe_account_ready_to_charge
 
   favicon {

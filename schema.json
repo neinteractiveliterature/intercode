@@ -5659,6 +5659,18 @@
               "deprecationReason": null
             },
             {
+              "name": "ranked_choice_max_total_signups",
+              "description": "The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,\ndefaults to 10.\n",
+              "args": [],
+              "type": {
+                "kind": "SCALAR",
+                "name": "Int",
+                "ofType": null
+              },
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
               "name": "reports",
               "description": "A sub-object containing various reports that can be generated for this convention.",
               "args": [],
@@ -6938,6 +6950,18 @@
             {
               "name": "queue_no_ticket_reminder_advance_seconds",
               "description": "How many seconds before the first automated signup round to send a reminder to attendees who have ranked choices\nqueued but no ticket.  If null, no reminders will be sent.\n",
+              "type": {
+                "kind": "SCALAR",
+                "name": "Int",
+                "ofType": null
+              },
+              "defaultValue": null,
+              "isDeprecated": false,
+              "deprecationReason": null
+            },
+            {
+              "name": "ranked_choice_max_total_signups",
+              "description": "The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,\ndefaults to 10.\n",
               "type": {
                 "kind": "SCALAR",
                 "name": "Int",

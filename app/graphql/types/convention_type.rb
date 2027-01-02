@@ -252,6 +252,12 @@ class Types::ConventionType < Types::BaseObject
       queued but no ticket.  If null, no reminders will be sent.
     MARKDOWN
   end
+  field :ranked_choice_max_total_signups, Integer, null: true do
+    description <<~MARKDOWN
+      The highest limit on total event signups that attendees can choose in their signup queue settings.  If null,
+      defaults to 10.
+    MARKDOWN
+  end
   field :reports, Types::ConventionReportsType, resolve_each: true, null: false do
     description "A sub-object containing various reports that can be generated for this convention."
     authorize_action :view_reports

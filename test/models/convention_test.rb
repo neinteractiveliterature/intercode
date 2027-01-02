@@ -1,3 +1,4 @@
+# frozen_string_literal: true
 # rubocop:disable Layout/LineLength, Lint/RedundantCopDisableDirective
 # == Schema Information
 #
@@ -21,6 +22,7 @@
 #  name                                     :string
 #  open_graph_image                         :text
 #  queue_no_ticket_reminder_advance_seconds :integer
+#  ranked_choice_max_total_signups          :integer
 #  show_event_list                          :string           default("no"), not null
 #  show_schedule                            :string           default("no"), not null
 #  signup_automation_mode                   :string
@@ -65,7 +67,17 @@
 require "test_helper"
 
 class ConventionTest < ActiveSupport::TestCase
-  # test "the truth" do
-  #   assert true
-  # end
+  it "only accepts a ranked choice total signups maximum from 1 to 100, or none" do
+    convention = create(:convention)
+
+    [nil, 1, 100].each do |value|
+      convention.ranked_choice_max_total_signups = value
+      assert convention.valid?, "expected #{value.inspect} to be valid"
+    end
+
+    [0, 101].each do |value|
+      convention.ranked_choice_max_total_signups = value
+      assert_not convention.valid?, "expected #{value.inspect} to be invalid"
+    end
+  end
 end

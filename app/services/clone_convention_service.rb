@@ -19,6 +19,7 @@ class CloneConventionService < CivilService::Service
           timezone_name
           timezone_mode
           signup_automation_mode
+          ranked_choice_max_total_signups
           stripe_account_id
           clickwrap_agreement
           hidden

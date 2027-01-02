@@ -89,6 +89,7 @@ query MySignupQueueQuery {
   convention: conventionByRequestHost {
     id
     ticket_mode
+    ranked_choice_max_total_signups
 
     blockPartial(name: MY_SIGNUP_QUEUE_TEXT) {
       id

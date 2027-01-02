@@ -1,5 +1,11 @@
 import * as React from 'react';
-import { BooleanInput, MultipleChoiceInput, usePropertySetters } from '@neinteractiveliterature/litform';
+import {
+  BooleanInput,
+  BootstrapFormInput,
+  MultipleChoiceInput,
+  parseIntOrNull,
+  usePropertySetters,
+} from '@neinteractiveliterature/litform';
 
 import type { ConventionFormConvention } from './ConventionForm';
 import { ShowSchedule, SignupAutomationMode, SignupMode } from '../graphqlTypes.generated';
@@ -34,6 +40,7 @@ function ConventionFormEventsSection({
     setShowEventList,
     setShowSchedule,
     setQueueNoTicketReminderAdvanceSeconds,
+    setRankedChoiceMaxTotalSignups,
   ] = usePropertySetters(
     setConvention,
     'signup_mode',
@@ -43,6 +50,7 @@ function ConventionFormEventsSection({
     'show_event_list',
     'show_schedule',
     'queue_no_ticket_reminder_advance_seconds',
+    'ranked_choice_max_total_signups',
   );
 
   return (
@@ -82,6 +90,18 @@ function ConventionFormEventsSection({
         value={convention.signup_automation_mode}
         onChange={(newValue: string) => setSignupAutomationMode(newValue as SignupAutomationMode)}
         disabled={disabled}
+      />
+
+      <BootstrapFormInput
+        name="ranked_choice_max_total_signups"
+        label={t('admin.convention.rankedChoiceMaxTotalSignups.label')}
+        helpText={t('admin.convention.rankedChoiceMaxTotalSignups.help')}
+        type="number"
+        min={1}
+        max={100}
+        value={convention.ranked_choice_max_total_signups ?? ''}
+        onTextChange={(newValue) => setRankedChoiceMaxTotalSignups(parseIntOrNull(newValue))}
+        disabled={disabled || convention.signup_automation_mode !== SignupAutomationMode.RankedChoice}
       />
 
       <MultipleChoiceInput

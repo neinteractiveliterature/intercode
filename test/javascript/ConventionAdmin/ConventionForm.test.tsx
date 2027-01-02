@@ -68,6 +68,7 @@ describe('ConventionForm', () => {
     catch_all_staff_position: null,
     favicon: null,
     queue_no_ticket_reminder_advance_seconds: null,
+    ranked_choice_max_total_signups: null,
     stripe_account: null,
     signup_requests_open: false,
     stripe_account_ready_to_charge: true,

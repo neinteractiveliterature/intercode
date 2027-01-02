@@ -57,6 +57,10 @@
       "ticketModeRequiredForSignup": "{{ ticketNamePlural, capitalize }} are sold and required for event signups",
       "ticketModeTicketPerEvent": "Each event in this convention sells {{ ticketNamePlural }} separately",
       "ticketNameLabel": "Name for “ticket” at this convention",
+      "rankedChoiceMaxTotalSignups": {
+        "help": "The highest limit attendees can choose for their total event signups in their signup queue settings. Leave blank for 10.",
+        "label": "Highest total event signups limit"
+      },
       "queueNoTicketReminder": {
         "caption": "Queue without ticket reminder",
         "disabled": "Disabled (do not send reminders)",

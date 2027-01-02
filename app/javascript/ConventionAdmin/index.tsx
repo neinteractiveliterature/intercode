@@ -48,6 +48,7 @@ export const clientAction = async ({ context, request }: Route.ClientActionArgs)
         'clickwrap_agreement',
         'language',
         'queue_no_ticket_reminder_advance_seconds',
+        'ranked_choice_max_total_signups',
       ]),
       defaultLayoutId: convention.defaultLayout?.id.toString(),
       rootPageId: convention.rootPage.id.toString(),
